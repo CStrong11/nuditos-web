@@ -36,26 +36,7 @@ onMounted(() => {
       <slot />
     </main>
 
-    <footer style="background:#fff;border-top:1px solid #ECE3D6;padding:34px 22px;margin-top:40px">
-      <div style="max-width:1160px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between">
-        <a href="/" style="display:flex;align-items:center;gap:10px;color:inherit">
-          <img src="/logo-web.webp" alt="" style="width:38px">
-          <span style="font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:20px;color:#C06B86">nuditoscol</span>
-        </a>
-        <nav style="display:flex;flex-wrap:wrap;gap:20px;font-size:14px;font-weight:600;color:#7d7368">
-          <NuxtLink v-if="idioma === 'es'" to="/catalogo">Catálogo</NuxtLink>
-          <NuxtLink v-if="idioma === 'es'" to="/calculadora-precio-amigurumi">Calculadora</NuxtLink>
-          <NuxtLink v-if="idioma === 'es'" to="/guias">Guías</NuxtLink>
-          <NuxtLink v-if="idioma === 'es'" to="/blog">Blog</NuxtLink>
-          <NuxtLink v-if="idioma === 'es'" to="/sobre-nosotros">Sobre nosotros</NuxtLink>
-          <NuxtLink to="/terminos">Términos</NuxtLink>
-          <NuxtLink to="/privacidad">Privacidad</NuxtLink>
-          <NuxtLink to="/reembolsos">Reembolsos</NuxtLink>
-          <NuxtLink to="/ayuda">Ayuda</NuxtLink>
-        </nav>
-        <p style="margin:0;font-size:13px;color:#A69C90">© 2026 NuditosCol</p>
-      </div>
-    </footer>
+    <PiePublico :idioma="idioma" />
   </div>
 </template>
 

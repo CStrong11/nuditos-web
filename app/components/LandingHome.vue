@@ -125,8 +125,8 @@ const T = {
     insPcP: 'Es la misma cuenta y los mismos datos. Agregas los hilos sentada en el escritorio y registras los usos desde el sofá, con el teléfono.',
     testT: 'Lo que dicen las tejedoras',
     test1: '«Antes le ponía precio a ojo. Ahora sé que ese conejo me costó $9.400 y cobro tranquila.»',
-    test2: '«Dejé de comprar hilo repetido. Miro la app en la tienda y ya sé qué me falta.»',
-    test3: '«Lo de los ojitos por pares me salvó. Nunca me cuadraban las cuentas.»',
+    test2: '«Antes compraba hilo sin saber cuánto me quedaba. Ahora reviso la app antes de salir y compro solo lo que me falta.»',
+    test3: '«Lo que más me costaba era ponerle precio a mis amigurumis. Ahora veo cuánto gasté en materiales y horas, y cobro con más seguridad.»',
     prBadge: '14 días gratis, sin tarjeta', prT: 'Cuesta menos que un ovillo al mes',
     prP: 'Prueba todo durante dos semanas. Después eliges el plan que te acomode: mientras más largo, más barato el mes.',
     prMensual: 'Mensual', prTrim: 'Trimestral', prSem: 'Semestral', prAnual: 'Anual',
@@ -140,11 +140,6 @@ const T = {
     ctaT: 'La próxima vez que te pregunten el precio, tú ya lo sabes',
     ctaP: 'Empieza con 14 días gratis. Sin tarjeta, sin descargar nada.',
     ctaBtn2: 'Entrar con Google',
-    ftTagline: 'Inventario de hilos, insumos y costos reales para tejedoras. Tus datos viajan contigo entre el teléfono y el computador.',
-    ftProducto: 'Producto', ftAyuda: 'Ayuda', ftLegal: 'Legal',
-    ftCentroAyuda: 'Centro de ayuda', ftSoporte: 'Escribir a soporte',
-    ftTerminos: 'Términos', ftPrivacidad: 'Privacidad', ftReembolsos: 'Reembolsos',
-    ftCopy: '© 2026 NuditosCol · Hecho con hilo y cariño 🧶',
   },
   en: {
     funciones: 'Features', instalar: 'Install', precios: 'Pricing',
@@ -193,8 +188,8 @@ const T = {
     insPcP: 'Same account, same data. Add your yarns at your desk and log uses from the couch, on your phone.',
     testT: 'What makers are saying',
     test1: '“I used to price by eye. Now I know that bunny cost me $9,400 and I charge with confidence.”',
-    test2: '“I stopped buying duplicate yarn. I check the app at the store and I know what I’m missing.”',
-    test3: '“Safety eyes by pair saved me. My counts never added up before.”',
+    test2: '“I used to buy yarn without knowing how much I had left. Now I check the app before I go out and only buy what I need.”',
+    test3: '“The hardest part was pricing my amigurumis. Now I can see what I spent on materials and hours, and I charge with more confidence.”',
     prBadge: '14 days free, no card', prT: 'Less than one skein a month',
     prP: 'Try everything for two weeks. Then pick the plan that suits you: the longer it is, the cheaper the month.',
     prMensual: 'Monthly', prTrim: 'Quarterly', prSem: 'Six months', prAnual: 'Annual',
@@ -208,11 +203,6 @@ const T = {
     ctaT: 'Next time someone asks your price, you already know it',
     ctaP: 'Start with 14 days free. No card, nothing to download.',
     ctaBtn2: 'Sign in with Google',
-    ftTagline: 'Yarn, supplies and real costs for makers. Your data travels with you between your phone and your computer.',
-    ftProducto: 'Product', ftAyuda: 'Help', ftLegal: 'Legal',
-    ftCentroAyuda: 'Help center', ftSoporte: 'Contact support',
-    ftTerminos: 'Terms', ftPrivacidad: 'Privacy', ftReembolsos: 'Refunds',
-    ftCopy: '© 2026 NuditosCol · Made with yarn and love 🧶',
   },
   pt: {
     funciones: 'Recursos', instalar: 'Instalar', precios: 'Preços',
@@ -261,8 +251,8 @@ const T = {
     insPcP: 'A mesma conta e os mesmos dados. Adicione os fios sentada na mesa e registre os usos do sofá, pelo celular.',
     testT: 'O que as artesãs dizem',
     test1: '«Antes eu chutava o preço. Agora sei que aquele coelho custou $9.400 e cobro tranquila.»',
-    test2: '«Parei de comprar fio repetido. Olho o app na loja e já sei o que falta.»',
-    test3: '«Os olhinhos por pares me salvaram. Minhas contas nunca fechavam.»',
+    test2: '«Antes eu comprava fio sem saber quanto ainda tinha. Agora olho o app antes de sair e compro só o que falta.»',
+    test3: '«O mais difícil para mim era dar preço aos meus amigurumis. Agora vejo quanto gastei em materiais e horas, e cobro com mais segurança.»',
     prBadge: '14 dias grátis, sem cartão', prT: 'Custa menos que um novelo por mês',
     prP: 'Teste tudo por duas semanas. Depois escolha o plano que combina: quanto mais longo, mais barato o mês.',
     prMensual: 'Mensal', prTrim: 'Trimestral', prSem: 'Semestral', prAnual: 'Anual',
@@ -276,11 +266,6 @@ const T = {
     ctaT: 'Da próxima vez que perguntarem o preço, você já sabe',
     ctaP: 'Comece com 14 dias grátis. Sem cartão, sem baixar nada.',
     ctaBtn2: 'Entrar com Google',
-    ftTagline: 'Estoque de fios, insumos e custos reais para artesãs. Seus dados viajam com você entre o celular e o computador.',
-    ftProducto: 'Produto', ftAyuda: 'Ajuda', ftLegal: 'Jurídico',
-    ftCentroAyuda: 'Central de ajuda', ftSoporte: 'Falar com o suporte',
-    ftTerminos: 'Termos', ftPrivacidad: 'Privacidade', ftReembolsos: 'Reembolsos',
-    ftCopy: '© 2026 NuditosCol · Feito com fio e carinho 🧶',
   },
   fr: {
     funciones: 'Fonctionnalités', instalar: 'Installer', precios: 'Tarifs',
@@ -329,8 +314,8 @@ const T = {
     insPcP: 'Le même compte et les mêmes données. Ajoutez vos fils au bureau et notez les utilisations depuis le canapé, sur le téléphone.',
     testT: 'Ce que disent les créatrices',
     test1: '« Avant je fixais le prix au pif. Maintenant je sais que ce lapin m’a coûté 9 400 $ et je facture sereinement. »',
-    test2: '« J’ai arrêté d’acheter du fil en double. Je regarde l’appli en boutique et je sais ce qu’il me manque. »',
-    test3: '« Les yeux à la paire m’ont sauvée. Mes comptes ne tombaient jamais juste. »',
+    test2: '« Avant, j’achetais du fil sans savoir combien il m’en restait. Maintenant, je regarde l’appli avant de sortir et je n’achète que ce qu’il me manque. »',
+    test3: '« Le plus difficile pour moi, c’était de fixer le prix de mes amigurumis. Maintenant, je vois ce que j’ai dépensé en matériel et en heures, et je fixe mes prix avec plus d’assurance. »',
     prBadge: '14 jours gratuits, sans carte', prT: 'Moins qu’une pelote par mois',
     prP: 'Essayez tout pendant deux semaines. Ensuite choisissez le plan qui vous convient : plus il est long, moins le mois coûte cher.',
     prMensual: 'Mensuel', prTrim: 'Trimestriel', prSem: 'Semestriel', prAnual: 'Annuel',
@@ -344,11 +329,6 @@ const T = {
     ctaT: 'La prochaine fois qu’on vous demande le prix, vous le savez déjà',
     ctaP: 'Commencez avec 14 jours gratuits. Sans carte, sans rien télécharger.',
     ctaBtn2: 'Se connecter avec Google',
-    ftTagline: 'Stock de fils, fournitures et coûts réels pour les créatrices. Vos données vous suivent entre le téléphone et l’ordinateur.',
-    ftProducto: 'Produit', ftAyuda: 'Aide', ftLegal: 'Mentions légales',
-    ftCentroAyuda: 'Centre d’aide', ftSoporte: 'Contacter le support',
-    ftTerminos: 'Conditions', ftPrivacidad: 'Confidentialité', ftReembolsos: 'Remboursements',
-    ftCopy: '© 2026 NuditosCol · Fait avec du fil et de l’amour 🧶',
   },
 } as const
 
@@ -717,11 +697,11 @@ onBeforeUnmount(() => {
           </figure>
           <figure style="margin:0;border-radius:30px;background:#DCEDD8;padding:28px">
             <p style="margin:0;font-family:'Baloo 2',Nunito,sans-serif;font-size:24px;line-height:1.3;letter-spacing:-.01em;color:#3d6339">{{ t.test2 }}</p>
-            <figcaption style="margin-top:18px;font-size:15px;font-weight:700;color:#4E7A4A">Maira</figcaption>
+            <figcaption style="margin-top:18px;font-size:15px;font-weight:700;color:#4E7A4A">KiraCrochet</figcaption>
           </figure>
           <figure style="margin:0;border-radius:30px;background:#D6E6F2;padding:28px">
             <p style="margin:0;font-family:'Baloo 2',Nunito,sans-serif;font-size:24px;line-height:1.3;letter-spacing:-.01em;color:#3a6484">{{ t.test3 }}</p>
-            <figcaption style="margin-top:18px;font-size:15px;font-weight:700;color:#4A7BA6">Cristian</figcaption>
+            <figcaption style="margin-top:18px;font-size:15px;font-weight:700;color:#4A7BA6">Amiguby</figcaption>
           </figure>
         </div>
       </div>
@@ -828,44 +808,7 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
-    <footer style="background:#fff;border-top:1px solid #ECE3D6;padding:44px 22px 36px">
-      <div style="max-width:1160px;margin:0 auto;display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between;align-items:flex-start" data-stagger="left|right" data-paso="130">
-        <div style="flex:0 1 300px">
-          <div style="display:flex;align-items:center;gap:10px">
-            <img src="/logo-web.webp" alt="" style="width:42px">
-            <span style="font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:24px;color:#C06B86">nuditoscol</span>
-          </div>
-          <p style="margin:12px 0 0;font-size:14px;line-height:1.6;color:#9A9085">{{ t.ftTagline }}</p>
-        </div>
-        <nav style="display:flex;flex-wrap:wrap;gap:36px;font-size:14px;line-height:2" data-stagger="suave" data-paso="95">
-          <div style="display:flex;flex-direction:column">
-            <span style="font-weight:800;color:#4A443D;margin-bottom:4px">{{ t.ftProducto }}</span>
-            <a href="#funciones">{{ t.funciones }}</a>
-            <a href="#instalar">{{ t.instalar }}</a>
-            <a href="#precios">{{ t.precios }}</a>
-            <NuxtLink to="/tienda-de-patrones">{{ t.tienda }}</NuxtLink>
-            <NuxtLink v-if="idioma === 'es'" to="/catalogo">Catálogo por encargo</NuxtLink>
-            <NuxtLink v-if="idioma === 'es'" to="/calculadora-precio-amigurumi">Calculadora de precio</NuxtLink>
-            <NuxtLink v-if="idioma === 'es'" to="/guias">Guías</NuxtLink>
-            <NuxtLink v-if="idioma === 'es'" to="/blog">Blog</NuxtLink>
-          </div>
-          <div style="display:flex;flex-direction:column">
-            <span style="font-weight:800;color:#4A443D;margin-bottom:4px">{{ t.ftAyuda }}</span>
-            <NuxtLink v-if="idioma === 'es'" to="/sobre-nosotros">Sobre nosotros</NuxtLink>
-            <NuxtLink to="/ayuda">{{ t.ftCentroAyuda }}</NuxtLink>
-            <a href="mailto:cristianvabusiness@gmail.com?subject=Ayuda%20con%20NuditosCol">{{ t.ftSoporte }}</a>
-            <a :href="INSTAGRAM" target="_blank" rel="noopener me">Instagram</a>
-          </div>
-          <div style="display:flex;flex-direction:column">
-            <span style="font-weight:800;color:#4A443D;margin-bottom:4px">{{ t.ftLegal }}</span>
-            <NuxtLink to="/terminos">{{ t.ftTerminos }}</NuxtLink>
-            <NuxtLink to="/privacidad">{{ t.ftPrivacidad }}</NuxtLink>
-            <NuxtLink to="/reembolsos">{{ t.ftReembolsos }}</NuxtLink>
-          </div>
-        </nav>
-      </div>
-      <p style="max-width:1160px;margin:32px auto 0;padding-top:20px;border-top:1px solid #ECE3D6;font-size:13px;color:#9A9085">{{ t.ftCopy }}</p>
-    </footer>
+    <PiePublico :idioma="idioma" />
   </div>
 </template>
 

@@ -45,7 +45,7 @@ const HACEMOS = [
             <h1>NuditosCol nació de unas <em>cuentas enredadas</em></h1>
             <p>Somos dos amigos: Maira teje y Cristian programa. Esto es lo que salió de juntar las dos cosas.</p>
           </div>
-          <img src="/nosotros/maira.webp" width="800" height="815" alt="Ilustración de Maira, de NuditosCol" fetchpriority="high">
+          <img src="/nosotros/maira-y-cristian.webp" width="880" height="942" alt="Maira con su aguja de crochet y Cristian dibujado como un gatito con un ovillo" class="equipo" fetchpriority="high">
         </div>
         <div class="hilo-ancho" aria-hidden="true" />
       </section>
@@ -86,16 +86,17 @@ const HACEMOS = [
 
       <section class="ancho" aria-labelledby="h-quien">
         <h2 id="h-quien">Quién hace qué</h2>
+        <p class="bajada">Así nos vas a ver por toda la página: Maira es Maira, y Cristian es el gatito.</p>
         <div class="dos">
           <article class="persona rosa">
-            <img src="/nosotros/pinguino-azul.webp" width="720" height="480" alt="Mano sosteniendo un pingüinito azul tejido a crochet" loading="lazy">
+            <img src="/nosotros/maira.webp" width="800" height="815" alt="Dibujo de Maira" class="dibujo" loading="lazy">
             <div>
               <h3>Maira</h3>
               <p>Diseña los patrones de la tienda y teje a mano los amigurumis del catálogo.</p>
             </div>
           </article>
           <article class="persona azul">
-            <img src="/nosotros/gatito.webp" width="560" height="556" alt="Ilustración de un gatito jugando con un ovillo verde" class="dibujo" loading="lazy">
+            <img src="/nosotros/gatito.webp" width="560" height="556" alt="Dibujo de Cristian como gatito, con su ovillo" class="dibujo" loading="lazy">
             <div>
               <h3>Cristian</h3>
               <p>Desarrolla la app y esta página, para que las cuentas no se vuelvan a enredar.</p>
@@ -148,18 +149,18 @@ h3 { font-size: 23px; line-height: 1.2; }
 /* Portada: rosa que termina en una hebra de hilo */
 .portada { background: #F6D7E0; }
 .portada-in { display: grid; gap: 20px; align-items: center; padding-top: clamp(34px, 5vw, 60px); padding-bottom: 20px; }
-.portada-in img { width: min(340px, 78vw); margin: 0 auto; }
+.equipo { width: min(330px, 80vw); height: auto; margin: 0 auto; }
 .chip { display: inline-block; padding: 7px 14px; border-radius: 999px; background: #fff; font-size: 14px; font-weight: 800; color: var(--rosa); }
 h1 { margin-top: 16px; font-size: clamp(38px, 6vw, 64px); line-height: 1.02; }
 h1 em { font-style: normal; color: var(--rosa); }
 .portada-in p { margin-top: 16px; max-width: 30em; font-size: 19px; color: #5f4a50; }
-@media (min-width: 820px) { .portada-in { grid-template-columns: 1.25fr 1fr; gap: 40px; } .portada-in img { width: 400px; } }
-.hilo-ancho { height: 48px; background: #FDF8F1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='48'%3E%3Cpath d='M0 0V24C60 0 60 0 120 24S180 48 240 24V0Z' fill='%23F6D7E0'/%3E%3Cg fill='none' stroke-width='9'%3E%3Cpath d='M0 24C60 0 60 0 120 24S180 48 240 24' stroke='%23C06B86'/%3E%3Cpath d='M0 24C60 0 60 0 120 24S180 48 240 24' stroke='%23E3A2B7' stroke-dasharray='3 5'/%3E%3C/g%3E%3C/svg%3E") repeat-x center top; }
+@media (min-width: 820px) { .portada-in { grid-template-columns: 1.25fr 1fr; gap: 40px; } .equipo { width: 410px; } }
+.hilo-ancho { height: 48px; background: #FDF8F1 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='48'%3E%3Cpath d='M0 0V24C60 0 60 0 120 24S180 48 240 24V0Z' fill='%23F6D7E0'/%3E%3Cg fill='none' stroke-width='9'%3E%3Cpath d='M-240 24C-180 0 -180 0 -120 24S-60 48 0 24S60 0 120 24S180 48 240 24S300 0 360 24S420 48 480 24' pathLength='720' stroke='%23C06B86'/%3E%3Cpath d='M-240 24C-180 0 -180 0 -120 24S-60 48 0 24S60 0 120 24S180 48 240 24S300 0 360 24S420 48 480 24' pathLength='720' stroke='%23E3A2B7' stroke-dasharray='2.5 5'/%3E%3C/g%3E%3C/svg%3E") repeat-x center top; }
 
 /* Historia: los pasos cuelgan de la hebra */
 .historia h2 { text-align: center; }
 .historia ol { position: relative; margin: 34px 0 0; padding: 0; list-style: none; display: grid; gap: 26px; }
-.historia ol::before { content: ''; position: absolute; top: 0; bottom: -10px; left: 0; width: 36px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='180'%3E%3Cg fill='none' stroke-width='7'%3E%3Cpath d='M18 0C2 45 2 45 18 90S34 135 18 180' stroke='%23C06B86'/%3E%3Cpath d='M18 0C2 45 2 45 18 90S34 135 18 180' stroke='%23E3A2B7' stroke-dasharray='3 5'/%3E%3C/g%3E%3C/svg%3E") repeat-y center top; }
+.historia ol::before { content: ''; position: absolute; top: 0; bottom: -10px; left: 0; width: 36px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='180'%3E%3Cg fill='none' stroke-width='7'%3E%3Cpath d='M18 -180C2 -135 2 -135 18 -90S34 -45 18 0S2 45 18 90S34 135 18 180S2 225 18 270S34 315 18 360' pathLength='540' stroke='%23C06B86'/%3E%3Cpath d='M18 -180C2 -135 2 -135 18 -90S34 -45 18 0S2 45 18 90S34 135 18 180S2 225 18 270S34 315 18 360' pathLength='540' stroke='%23E3A2B7' stroke-dasharray='2.5 5'/%3E%3C/g%3E%3C/svg%3E") repeat-y center top; }
 .historia li { position: relative; padding-left: 52px; }
 .paso { overflow: hidden; border-radius: 24px; background: #fff; border: 1px solid var(--borde); }
 .paso > div { padding: 20px 22px 22px; }
@@ -191,6 +192,7 @@ h1 em { font-style: normal; color: var(--rosa); }
 @media (min-width: 820px) { .preguntas-in { grid-template-columns: 1.4fr 1fr; } }
 
 /* Personas */
+.sn .bajada { margin-top: 8px; font-size: 18px; }
 .dos { display: grid; gap: 22px; margin-top: 26px; }
 @media (min-width: 720px) { .dos { grid-template-columns: 1fr 1fr; } }
 .persona { overflow: hidden; border-radius: 28px; }
