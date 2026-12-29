@@ -20,4 +20,7 @@ defineProps<{ color: string }>()
 .ph :deep(.ph-chip) { display: inline-block; padding: 7px 14px; border-radius: 999px; background: #fff; font-size: 14px; font-weight: 800; color: #A94F6D; }
 .ph :deep(h1) { margin: 16px 0 0; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: clamp(36px, 5.6vw, 60px); line-height: 1.03; letter-spacing: -.03em; color: #4A443D; text-wrap: balance; }
 .ph :deep(.ph-in p) { margin: 14px 0 0; font-size: 19px; line-height: 1.55; color: #57494c; }
+.ph :deep(.art-hero) { max-width: 676px; margin: 0 auto; }
+.ph :deep(.art-hero h1) { margin: 14px 0 18px; font-size: clamp(32px, 5vw, 48px); line-height: 1.07; overflow-wrap: anywhere; }
+.ph :deep(.volver) { font-size: 15px; font-weight: 800; color: #6b4a2c; }
 </style>

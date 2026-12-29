@@ -75,13 +75,13 @@ const chipOff = 'padding:11px 16px;border-radius:14px;border:1.5px solid #ECE3D6
         <h1>{{ t.heroTitulo }}</h1>
         <p>{{ t.heroSub }}</p>
       </div>
-      <!-- Tejidos de nuestros propios patrones, recortados de las fotos de Maira. -->
+      <!-- Personajes de la marca, basados en los patrones de Maira. -->
       <template #asoma>
         <div class="t-asoma" aria-hidden="true">
-          <img src="/amigurumis/catrin.webp" alt="" width="295" height="560" class="a-catrin">
-          <img src="/amigurumis/pinguino-rosa.webp" alt="" width="514" height="380" class="a-rosa">
-          <img src="/amigurumis/pinguino-gris.webp" alt="" width="495" height="380" class="a-gris">
-          <img src="/amigurumis/globo-sapo.webp" alt="" width="438" height="560" class="a-sapo">
+          <img src="/personajes/catrin.svg" alt="" width="260" height="466" class="a-catrin">
+          <img src="/personajes/pinguino-rosa.svg" alt="" width="340" height="268" class="a-rosa">
+          <img src="/personajes/pinguino-gris.svg" alt="" width="340" height="268" class="a-gris">
+          <img src="/personajes/abejita.svg" alt="" width="330" height="302" class="a-abeja">
         </div>
       </template>
     </PortadaHilo>
@@ -193,21 +193,21 @@ const chipOff = 'padding:11px 16px;border-radius:14px;border:1.5px solid #ECE3D6
 .t-asoma img { position: absolute; height: auto; }
 .a-catrin { left: calc(50% - 570px); bottom: -40px; width: 172px; }
 .a-rosa { left: calc(50% - 425px); bottom: 14px; width: 150px; }
-.a-gris { right: calc(50% - 425px); bottom: 10px; width: 140px; transform: scaleX(-1); }
-.a-sapo { right: calc(50% - 580px); bottom: -4px; width: 210px; }
+.a-gris { right: calc(50% - 425px); bottom: 10px; width: 142px; }
+.a-abeja { right: calc(50% - 575px); bottom: 168px; width: 176px; transform: rotate(-8deg) scaleX(-1); }
 @media (max-width: 1179px) {
   .t-hero { padding-bottom: 116px; }
-  .a-catrin { left: 8%; width: 112px; bottom: -70px; }
+  .a-catrin { left: 8%; width: 104px; bottom: -44px; }
   .a-rosa { left: 32%; width: 110px; }
   .a-gris { right: 27%; width: 104px; }
-  .a-sapo { right: 4%; width: 118px; bottom: -8px; }
+  .a-abeja { right: 5%; width: 112px; bottom: 62px; }
 }
 @media (max-width: 599px) {
   .t-hero { padding-bottom: 92px; }
-  .a-catrin { left: 4%; width: 86px; bottom: -58px; }
+  .a-catrin { left: 4%; width: 84px; bottom: -34px; }
   .a-rosa { left: 28%; width: 98px; }
   .a-gris { display: none; }
-  .a-sapo { right: 5%; width: 104px; }
+  .a-abeja { right: 6%; width: 98px; bottom: 58px; }
 }
 .t-info { max-width: 760px; margin: 0 auto; padding: 0 22px 40px; font-size: 16px; line-height: 1.65; color: #6b6258; }
 .t-info h2 { margin: 0; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: 28px; line-height: 1.15; color: #4A443D; }

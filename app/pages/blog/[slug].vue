@@ -26,8 +26,8 @@ if (import.meta.server && !data.value) setResponseStatus(useRequestEvent()!, 404
 
 const a = computed(() => data.value?.a)
 const sigue = computed(() => [
-  ...(data.value?.otros ?? []).map(o => ({ a: `/blog/${o.slug}`, texto: o.titulo })),
-  ...GUIAS.map(g => ({ a: `/guias/${g.slug}`, texto: `${g.emoji} ${g.titulo}` })),
+  ...(data.value?.otros ?? []).map(o => ({ a: `/blog/${o.slug}`, emoji: '🧶', titulo: o.titulo })),
+  ...GUIAS.map(g => ({ a: `/guias/${g.slug}`, emoji: g.emoji, titulo: g.titulo })),
 ].slice(0, 4))
 
 useSeo(() => {
@@ -66,16 +66,20 @@ useSeo(() => {
 
 <template>
   <TiendaShell solo-es>
+    <PortadaHilo color="#FBE9C9">
+      <div class="art-hero">
+        <NuxtLink to="/blog" class="volver">← Blog</NuxtLink>
+        <template v-if="data && a">
+          <h1>{{ a.titulo }}</h1>
+          <span class="ph-chip"><time :datetime="a.publicado_en!">{{ fechaLarga(a.publicado_en!) }}</time> · {{ data.minutos }} min de lectura</span>
+        </template>
+        <h1 v-else>No encontramos este artículo</h1>
+      </div>
+    </PortadaHilo>
     <article class="pag">
-      <NuxtLink to="/blog" class="volver">← Blog</NuxtLink>
-
-      <div v-if="!data || !a" class="nada">No encontramos este artículo. Puede que ya no esté publicado.</div>
+      <div v-if="!data || !a" class="nada">Puede que ya no esté publicado. Mira los demás en el <NuxtLink to="/blog">blog</NuxtLink>.</div>
 
       <template v-else>
-        <h1>{{ a.titulo }}</h1>
-        <p class="meta">
-          <time :datetime="a.publicado_en!">{{ fechaLarga(a.publicado_en!) }}</time> · {{ data.minutos }} min de lectura
-        </p>
         <FotoLiviana v-if="a.portada" bucket="blog" :path="a.portada" :alt="a.portada_alt ?? ''" prioridad tamanos="(min-width: 760px) 676px, 92vw" class="portada" />
         <!-- Markdown del panel con el HTML desactivado (app/utils/blog.ts). -->
         <div class="articulo articulo-blog" v-html="data.html" />
@@ -83,24 +87,17 @@ useSeo(() => {
         <CierreArticulo />
 
         <h2 class="sub">Sigue leyendo</h2>
-        <ul class="otros">
-          <li v-for="o in sigue" :key="o.a"><NuxtLink :to="o.a">{{ o.texto }}</NuxtLink></li>
-        </ul>
+        <TarjetasColor :items="sigue" />
       </template>
     </article>
   </TiendaShell>
 </template>
 
 <style scoped>
-.pag { max-width: 720px; margin: 0 auto; padding: clamp(28px, 5vw, 56px) 22px 20px; }
-.volver { font-size: 14px; font-weight: 700; color: #7d7368; }
+.pag { max-width: 720px; margin: 0 auto; padding: 10px 22px 20px; }
+.nada a { font-weight: 800; color: #A94F6D; }
 .nada { margin-top: 14px; padding: 56px 22px; border-radius: 22px; background: #fff; border: 1px solid #ECE3D6; text-align: center; color: #7d7368; }
-h1 { margin: 14px 0 0; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: clamp(30px, 5vw, 44px); line-height: 1.08; letter-spacing: -.02em; overflow-wrap: anywhere; }
-.meta { margin: 10px 0 0; font-size: 14px; color: #7d7368; }
 .portada { display: block; width: 100%; margin-top: 22px; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 24px; background: #F9EFE6; }
 .pag .articulo { margin-top: 22px; }
-.sub { margin: 40px 0 0; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: 22px; }
-.otros { margin: 10px 0 0; padding: 0; list-style: none; }
-.otros li { padding: 10px 0; border-top: 1px solid #ECE3D6; }
-.otros a { font-weight: 700; color: #C06B86; }
+.sub { margin: 40px 0 16px; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: 26px; }
 </style>

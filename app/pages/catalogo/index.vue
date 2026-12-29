@@ -44,8 +44,8 @@ useSeo(() => ({
           <a href="#personalizado" class="boton">Cuéntanos tu idea</a>
         </div>
         <div class="vuelo" aria-hidden="true">
-          <svg viewBox="0 0 460 300" fill="none" stroke="#C06B86" stroke-width="5" stroke-linecap="round" stroke-dasharray="12 13"><path d="M4 262C70 296 150 262 138 196S58 128 84 186S214 246 262 170" /></svg>
-          <img src="/amigurumis/abejita.webp" alt="" width="480" height="590">
+          <svg viewBox="0 0 460 300" fill="none" stroke="#C06B86" stroke-width="5" stroke-linecap="round" stroke-dasharray="12 13"><path d="M4 262C70 296 150 262 138 196S58 128 84 186S196 218 216 118" /></svg>
+          <img src="/personajes/abejita.svg" alt="" width="330" height="302">
         </div>
       </div>
     </PortadaHilo>
@@ -70,7 +70,7 @@ useSeo(() => ({
         </NuxtLink>
       </div>
       <div v-else class="vacio">
-        <img src="/amigurumis/pinguino-azul.webp" alt="Pingüinito azul tejido a crochet" width="457" height="356" loading="lazy">
+        <img src="/personajes/pinguino-azul.svg" alt="" width="340" height="268" loading="lazy">
         <div>
           <h2>Estamos preparando las fotos</h2>
           <p>Mientras tanto, cuéntanos qué te gustaría y te lo cotizamos.</p>
@@ -104,9 +104,9 @@ h2 { margin: 0; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; co
 .boton:hover { transform: translateY(2px); box-shadow: 0 2px 0 #7E3F55; }
 .vuelo { position: relative; width: min(330px, 88%); margin: 0 auto; aspect-ratio: 460 / 330; }
 .vuelo svg { position: absolute; left: 0; bottom: 0; width: 100%; }
-.vuelo img { position: absolute; right: 2%; top: 0; width: 45%; height: auto; animation: vuela 4.5s ease-in-out infinite; }
-@keyframes vuela { 0%, 100% { transform: rotate(7deg); } 50% { transform: translateY(-9px) rotate(3deg); } }
-@media (prefers-reduced-motion: reduce) { .vuelo img { animation: none; transform: rotate(6deg); } .boton { transition: none; } }
+.vuelo img { position: absolute; right: 0; top: 0; width: 53%; height: auto; animation: vuela 4.5s ease-in-out infinite; }
+@keyframes vuela { 0%, 100% { transform: rotate(-3deg); } 50% { transform: translateY(-9px) rotate(-7deg); } }
+@media (prefers-reduced-motion: reduce) { .vuelo img { animation: none; transform: rotate(-4deg); } .boton { transition: none; } }
 @media (min-width: 860px) { .hero { grid-template-columns: 1.15fr 1fr; gap: 40px; align-items: center; } .vuelo { width: 460px; max-width: 100%; } }
 .cuerpo { max-width: 1160px; margin: 0 auto; padding: 26px 22px clamp(30px, 4vw, 48px); }
 .cuerpo > h2, .medida h2 { font-size: clamp(26px, 3.4vw, 36px); line-height: 1.12; }

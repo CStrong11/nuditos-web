@@ -95,13 +95,19 @@ useSeo(() => ({
 
 <template>
   <TiendaShell solo-es>
-    <div style="max-width:1060px;margin:0 auto;padding:clamp(30px,5vw,60px) 22px 20px">
-      <div style="text-align:center;max-width:680px;margin:0 auto">
-        <span style="display:inline-block;padding:6px 14px;border-radius:999px;background:#DCEDD8;color:#4E7A4A;font-size:13px;font-weight:800">Gratis y sin registro</span>
-        <h1 style="margin:14px 0 0;font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:clamp(32px,5.2vw,52px);line-height:1.05;letter-spacing:-.025em;color:#4A443D">¿Cuánto cobrar por tu amigurumi?</h1>
-        <p style="margin:12px 0 0;font-size:18px;line-height:1.6;color:#7d7368">Pon lo que gastaste y las horas que tejiste. Esta calculadora te da el costo real y el precio sugerido.</p>
+    <PortadaHilo color="#DCEDD8">
+      <div class="c-hero">
+        <span class="ph-chip">Gratis y sin registro</span>
+        <h1>¿Cuánto cobrar por tu amigurumi?</h1>
+        <p>Pon lo que gastaste y las horas que tejiste. Esta calculadora te da el costo real y el precio sugerido.</p>
       </div>
+      <template #asoma>
+        <div class="c-etiquetas" aria-hidden="true"><span>¿$30.000?</span><span>¿$60.000?</span></div>
+        <img src="/nosotros/gatito.webp" alt="" width="560" height="556" class="c-gato">
+      </template>
+    </PortadaHilo>
 
+    <div style="max-width:1060px;margin:0 auto;padding:0 22px 20px">
       <div class="c-grid">
         <form class="c-form" @submit.prevent>
           <div class="c-fila" style="align-items:flex-end">
@@ -190,7 +196,18 @@ useSeo(() => ({
 </template>
 
 <style scoped>
-.c-grid { margin-top: 32px; display: grid; gap: 22px; align-items: start; }
+.c-hero { max-width: 600px; margin: 0 auto; text-align: center; }
+.c-gato { position: absolute; z-index: 2; right: calc(50% - 535px); bottom: 4px; width: 205px; height: auto; }
+/* Etiquetas de precio colgadas del hilo del navbar: la duda de siempre. */
+.c-etiquetas span { position: absolute; top: 118px; left: calc(50% - 480px); padding: 12px 18px 12px 34px; border-radius: 14px; background: #fff; font: 800 22px/1 'Baloo 2', Nunito, sans-serif; color: #A94F6D; transform-origin: 17px -118px; animation: mece 5s ease-in-out infinite; }
+.c-etiquetas span::before { content: ''; position: absolute; left: 14px; bottom: calc(50% - 2px); width: 4px; height: 142px; border-radius: 4px; background: repeating-linear-gradient(#C06B86 0 5px, #E3A2B7 5px 8px); }
+.c-etiquetas span::after { content: ''; position: absolute; left: 11px; top: calc(50% - 5px); width: 10px; height: 10px; border-radius: 50%; background: #C06B86; }
+.c-etiquetas span + span { top: 216px; left: calc(50% - 540px); background: #F6D7E0; color: #7E3F55; transform-origin: 17px -222px; animation-delay: -2s; }
+.c-etiquetas span + span::before { height: 246px; }
+@keyframes mece { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+@media (prefers-reduced-motion: reduce) { .c-etiquetas span { animation: none; } }
+@media (max-width: 1119px) { .c-etiquetas { display: none; } .c-hero { padding-bottom: 104px; } .c-gato { right: 0; left: 0; margin: 0 auto; width: 142px; } }
+.c-grid { margin-top: 26px; display: grid; gap: 22px; align-items: start; }
 @media (min-width: 860px) { .c-grid { grid-template-columns: 1.55fr 1fr; } .c-res { position: sticky; top: 92px; } }
 .c-form { background: #fff; border: 1px solid #ECE3D6; border-radius: 26px; padding: clamp(18px, 3vw, 28px); display: grid; gap: 22px; }
 fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
