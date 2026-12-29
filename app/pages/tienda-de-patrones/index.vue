@@ -69,23 +69,25 @@ const chipOff = 'padding:11px 16px;border-radius:14px;border:1.5px solid #ECE3D6
 
 <template>
   <TiendaShell>
-    <!-- Hero -->
-    <section style="position:relative;overflow:hidden;text-align:center;padding:clamp(48px,7vw,84px) 22px 36px">
-      <div style="position:absolute;top:18%;left:10%;font-size:clamp(34px,4vw,60px);color:#F0D3DD;pointer-events:none">🧶</div>
-      <div style="position:absolute;top:26%;right:12%;font-size:clamp(28px,3.5vw,50px);color:#DCEDD8;pointer-events:none">✿</div>
-      <div style="position:relative;max-width:720px;margin:0 auto">
-        <span style="display:inline-block;padding:6px 14px;border-radius:999px;background:#F6D7E0;color:#C06B86;font-size:13px;font-weight:800">{{ t.heroBadge }}</span>
-        <h1 style="margin:16px 0 0;font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:clamp(34px,5.5vw,58px);line-height:1.04;letter-spacing:-.03em;color:#4A443D">
-          {{ t.heroTitulo }}
-        </h1>
-        <p style="margin:14px 0 0;font-size:18px;line-height:1.6;color:#7d7368">
-          {{ t.heroSub }}
-        </p>
+    <PortadaHilo color="#F6D7E0">
+      <div class="t-hero">
+        <span class="ph-chip">{{ t.heroBadge }}</span>
+        <h1>{{ t.heroTitulo }}</h1>
+        <p>{{ t.heroSub }}</p>
       </div>
-    </section>
+      <!-- Tejidos de nuestros propios patrones, recortados de las fotos de Maira. -->
+      <template #asoma>
+        <div class="t-asoma" aria-hidden="true">
+          <img src="/amigurumis/catrin.webp" alt="" width="295" height="560" class="a-catrin">
+          <img src="/amigurumis/pinguino-rosa.webp" alt="" width="514" height="380" class="a-rosa">
+          <img src="/amigurumis/pinguino-gris.webp" alt="" width="495" height="380" class="a-gris">
+          <img src="/amigurumis/globo-sapo.webp" alt="" width="438" height="560" class="a-sapo">
+        </div>
+      </template>
+    </PortadaHilo>
 
     <!-- Filtros -->
-    <section style="max-width:1160px;margin:0 auto;padding:0 22px">
+    <section style="max-width:1160px;margin:0 auto;padding:22px 22px 0">
       <div style="background:#fff;border:1px solid #ECE3D6;border-radius:20px;padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
         <div style="position:relative;flex:1 1 240px;min-width:200px">
           <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#B5A99B">🔍</span>
@@ -187,6 +189,26 @@ const chipOff = 'padding:11px 16px;border-radius:14px;border:1.5px solid #ECE3D6
 </template>
 
 <style scoped>
+.t-hero { max-width: 540px; margin: 0 auto; text-align: center; }
+.t-asoma img { position: absolute; height: auto; }
+.a-catrin { left: calc(50% - 570px); bottom: -40px; width: 172px; }
+.a-rosa { left: calc(50% - 425px); bottom: 14px; width: 150px; }
+.a-gris { right: calc(50% - 425px); bottom: 10px; width: 140px; transform: scaleX(-1); }
+.a-sapo { right: calc(50% - 580px); bottom: -4px; width: 210px; }
+@media (max-width: 1179px) {
+  .t-hero { padding-bottom: 116px; }
+  .a-catrin { left: 8%; width: 112px; bottom: -70px; }
+  .a-rosa { left: 32%; width: 110px; }
+  .a-gris { right: 27%; width: 104px; }
+  .a-sapo { right: 4%; width: 118px; bottom: -8px; }
+}
+@media (max-width: 599px) {
+  .t-hero { padding-bottom: 92px; }
+  .a-catrin { left: 4%; width: 86px; bottom: -58px; }
+  .a-rosa { left: 28%; width: 98px; }
+  .a-gris { display: none; }
+  .a-sapo { right: 5%; width: 104px; }
+}
 .t-info { max-width: 760px; margin: 0 auto; padding: 0 22px 40px; font-size: 16px; line-height: 1.65; color: #6b6258; }
 .t-info h2 { margin: 0; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: 28px; line-height: 1.15; color: #4A443D; }
 .t-info h3 { margin: 20px 0 0; font-weight: 800; font-size: 17px; color: #4A443D; }
