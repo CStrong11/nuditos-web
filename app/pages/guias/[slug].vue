@@ -47,11 +47,11 @@ useSeo(() => ({
     </PortadaHilo>
     <article style="max-width:720px;margin:0 auto;padding:10px 22px 20px">
       <!-- Contenido propio y fijo (shared/utils/guias.ts), no viene de usuarias. -->
-      <div class="articulo" style="margin-top:14px" v-html="guia.html" />
+      <div class="articulo" data-entra style="margin-top:14px" v-html="guia.html" />
 
       <CierreArticulo />
 
-      <h2 style="margin:40px 0 16px;font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:26px;color:#4A443D">Sigue leyendo</h2>
+      <h2 data-entra style="margin:40px 0 16px;font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:26px;color:#4A443D">Sigue leyendo</h2>
       <TarjetasColor :items="otras" />
     </article>
   </TiendaShell>

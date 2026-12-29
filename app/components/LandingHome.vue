@@ -40,6 +40,8 @@ const DURACION_CARGA = 1900
 // Al cambiar de idioma se navega a otra dirección: la pantalla de carga solo
 // sale la primera vez.
 const yaCargo = useState('landing-cargo', () => false)
+// Solo al abrir el sitio: si viene navegando desde otra página, no hace falta.
+if (import.meta.client && !useNuxtApp().isHydrating) yaCargo.value = true
 const cargando = ref(!yaCargo.value)
 const salirCarga = ref(false)
 

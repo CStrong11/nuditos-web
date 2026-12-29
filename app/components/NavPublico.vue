@@ -48,7 +48,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', fuera))
 <template>
   <header class="np">
     <div class="np-barra">
-      <a :href="inicio" class="np-logo"><img src="/logo-web.webp" alt="" width="46"><span>nuditoscol</span></a>
+      <NuxtLink :to="inicio" class="np-logo"><img src="/logo-web.webp" alt="" width="46"><span>nuditoscol</span></NuxtLink>
 
       <nav ref="nav" class="np-enlaces np-ancho" @keydown.esc="desplegado = null" @focusout="$event.relatedTarget && fuera({ target: $event.relatedTarget } as any)">
         <template v-for="g in grupos" :key="g.id">
@@ -61,7 +61,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', fuera))
             <div class="np-lista" :class="{ 'np-ver': desplegado === g.id }">
               <div>
                 <template v-for="e in g.enlaces" :key="e.a">
-                  <a v-if="e.seccion" :href="e.a" @click="desplegado = null"><i aria-hidden="true">{{ e.icono }}</i><span>{{ e.texto }}<em>{{ e.frase }}</em></span></a>
+                  <NuxtLink v-if="e.seccion" :to="e.a" @click="desplegado = null"><i aria-hidden="true">{{ e.icono }}</i><span>{{ e.texto }}<em>{{ e.frase }}</em></span></NuxtLink>
                   <NuxtLink v-else :to="e.a" :class="{ 'np-activo': activo(e.a) }" :hreflang="e.soloEs ? 'es' : undefined" @click="desplegado = null"><i aria-hidden="true">{{ e.icono }}</i><span>{{ e.texto }}<small v-if="e.soloEs && idioma !== 'es'">ES</small><em>{{ e.frase }}</em></span></NuxtLink>
                 </template>
               </div>
@@ -87,7 +87,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', fuera))
         <div v-for="g in grupos" :key="g.id" class="np-bloque">
           <p v-if="g.enlaces.length > 1">{{ g.texto }}</p>
           <template v-for="e in g.enlaces" :key="e.a">
-            <a v-if="e.seccion" :href="e.a" @click="abierto = false"><i aria-hidden="true">{{ e.icono }}</i><span>{{ e.texto }}<em>{{ e.frase }}</em></span></a>
+            <NuxtLink v-if="e.seccion" :to="e.a" @click="abierto = false"><i aria-hidden="true">{{ e.icono }}</i><span>{{ e.texto }}<em>{{ e.frase }}</em></span></NuxtLink>
             <NuxtLink v-else :to="e.a" :class="{ 'np-activo': activo(e.a) }" :hreflang="e.soloEs ? 'es' : undefined" @click="abierto = false"><i aria-hidden="true">{{ e.icono }}</i><span>{{ e.texto }}<small v-if="e.soloEs && idioma !== 'es'">ES</small><em>{{ e.frase }}</em></span></NuxtLink>
           </template>
         </div>

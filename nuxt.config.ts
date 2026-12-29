@@ -5,7 +5,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   modules: ['@nuxtjs/supabase', '@nuxtjs/tailwindcss', '@vite-pwa/nuxt', '@vercel/analytics/nuxt'],
-  css: ['~/assets/css/tema.css', 'driver.js/dist/driver.css', '~/assets/css/tour.css'],
+  css: ['~/assets/css/tema.css', 'driver.js/dist/driver.css', '~/assets/css/tour.css', '~/assets/css/entradas.css'],
   // La raíz "/" es el landing público; la app vive en "/inicio".
   // Enlaces viejos a /landing redirigen a la raíz.
   routeRules: {
@@ -65,6 +65,9 @@ export default defineNuxtConfig({
     },
   },
   app: {
+    // Animaciones en app/assets/css/entradas.css. La duración va escrita porque lo
+    // que se anima son los hijos de la página, no la página misma.
+    pageTransition: { name: 'pag', mode: 'out-in', duration: { leave: 130, enter: 600 } },
     head: {
       title: 'NuditosCol — tu inventario de hilos',
       htmlAttrs: { lang: 'es' },

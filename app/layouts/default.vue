@@ -8,6 +8,7 @@ const tabs = [
 ]
 
 const route = useRoute()
+const entrando = useEntradaPlantilla()
 const user = useSupabaseUser()
 const supabase = useSupabaseClient()
 const { cargar: cargarSuscripcion } = useSuscripcion()
@@ -29,7 +30,7 @@ function activa(to: string): boolean {
 </script>
 
 <template>
-  <div class="pb-24">
+  <div class="pb-24" :class="{ 'pag-enter-active': entrando }">
     <!-- Aviso de trial / modo solo lectura -->
     <AccesoBanner v-if="user" class="pt-3" />
 
@@ -49,7 +50,7 @@ function activa(to: string): boolean {
           :class="activa(tab.to) ? 'text-rosa' : 'text-texto2'"
         >
           <span class="relative">
-            <span class="text-xl" :class="activa(tab.to) ? '' : 'grayscale opacity-60'">{{ tab.icon }}</span>
+            <span class="text-xl" :class="activa(tab.to) ? 'salta inline-block' : 'inline-block grayscale opacity-60'">{{ tab.icon }}</span>
           </span>
           {{ tab.label }}
         </NuxtLink>
@@ -57,3 +58,9 @@ function activa(to: string): boolean {
     </nav>
   </div>
 </template>
+
+<style scoped>
+/* El ícono de la pestaña da un saltico al entrar. */
+@media (prefers-reduced-motion: no-preference) { .salta { animation: salta .45s cubic-bezier(.3, 1.5, .5, 1); } }
+@keyframes salta { 35% { transform: translateY(-6px) scale(1.14) rotate(-6deg); } }
+</style>

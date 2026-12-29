@@ -43,7 +43,7 @@ useSeo(() => ({
           <p>Elige el que te guste, cuéntanos cómo lo quieres y pídelo por WhatsApp.</p>
           <a href="#personalizado" class="boton">Cuéntanos tu idea</a>
         </div>
-        <div class="vuelo" aria-hidden="true">
+        <div class="vuelo" data-entra aria-hidden="true">
           <svg viewBox="0 0 460 300" fill="none" stroke="#C06B86" stroke-width="5" stroke-linecap="round" stroke-dasharray="12 13"><path d="M4 262C70 296 150 262 138 196S58 128 84 186S196 218 216 118" /></svg>
           <img src="/personajes/abejita.svg" alt="" width="330" height="302">
         </div>
@@ -56,7 +56,7 @@ useSeo(() => ({
         <button v-for="c in categorias" :key="c" type="button" :class="{ on: categoria === c }" @click="categoria = c">{{ c }}</button>
       </div>
 
-      <div v-if="visibles.length" class="grilla">
+      <div v-if="visibles.length" class="grilla" data-entra="hijos">
         <NuxtLink v-for="(p, i) in visibles" :key="p.id" :to="`/catalogo/${p.slug}`" class="carta">
           <div class="foto">
             <FotoLiviana v-if="p.fotos[0]" bucket="catalogo" :path="p.fotos[0]" :alt="`${p.titulo}, tejido a mano`" :prioridad="i < 2" tamanos="(min-width: 1160px) 360px, (min-width: 760px) 31vw, 46vw" />
@@ -69,7 +69,7 @@ useSeo(() => ({
           </div>
         </NuxtLink>
       </div>
-      <div v-else class="vacio">
+      <div v-else class="vacio" data-entra>
         <img src="/personajes/pinguino-azul.svg" alt="" width="340" height="268" loading="lazy">
         <div>
           <h2>Estamos preparando las fotos</h2>
@@ -79,15 +79,15 @@ useSeo(() => ({
     </section>
 
     <section class="cuerpo pasos">
-      <h2>¿Cómo funciona?</h2>
-      <ol>
+      <h2 data-entra>¿Cómo funciona?</h2>
+      <ol data-entra="hijos">
         <li><b>Cotiza y pide.</b> Eliges la cantidad y los detalles, y tu pedido llega por WhatsApp ya escrito.</li>
         <li><b>Paga el 50% para iniciar.</b> Maira te confirma el precio y el tiempo de entrega, y empieza a tejer.</li>
         <li><b>Paga el otro 50% al momento de la entrega.</b> Cuando tu pedido esté listo.</li>
       </ol>
     </section>
 
-    <section id="personalizado" class="cuerpo medida">
+    <section id="personalizado" class="cuerpo medida" data-entra="hijos">
       <div>
         <h2>¿No ves lo que buscas?</h2>
         <p>Tu mascota, un personaje propio o un regalo especial. Descríbelo y te lo cotizamos. Si tienes una foto, envíala después en el chat.</p>

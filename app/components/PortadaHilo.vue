@@ -23,4 +23,14 @@ defineProps<{ color: string }>()
 .ph :deep(.art-hero) { max-width: 676px; margin: 0 auto; }
 .ph :deep(.art-hero h1) { margin: 14px 0 18px; font-size: clamp(32px, 5vw, 48px); line-height: 1.07; overflow-wrap: anywhere; }
 .ph :deep(.volver) { font-size: 15px; font-weight: 800; color: #6b4a2c; }
+/* Lo que se asoma sale de atrás de la hebra, y la hebra corre un poquito. */
+@media (prefers-reduced-motion: no-preference) {
+  .ph > :deep(img), .ph > :deep(:not(.ph-in, .ph-hilo) > img) { animation: ph-asoma .75s cubic-bezier(.3, 1.35, .5, 1) .2s backwards; }
+  .ph > :deep(:not(.ph-in, .ph-hilo) > img:nth-child(2)) { animation-delay: .3s; }
+  .ph > :deep(:not(.ph-in, .ph-hilo) > img:nth-child(3)) { animation-delay: .4s; }
+  .ph > :deep(:not(.ph-in, .ph-hilo) > img:nth-child(4)) { animation-delay: .5s; }
+  .ph-hilo { animation: ph-corre 1.3s cubic-bezier(.2, .7, .2, 1) backwards; }
+}
+@keyframes ph-asoma { from { translate: 0 75%; } }
+@keyframes ph-corre { from { background-position-x: calc(50% - 240px); } }
 </style>

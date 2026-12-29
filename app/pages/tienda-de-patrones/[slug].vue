@@ -134,7 +134,7 @@ async function comprar() {
       <template v-else>
         <NuxtLink to="/tienda-de-patrones" style="font-size:14px;font-weight:700;color:#7d7368">← {{ t.volver }}</NuxtLink>
 
-        <div style="margin-top:14px;display:grid;gap:clamp(20px,4vw,40px);grid-template-columns:1fr" class="t-detalle">
+        <div style="margin-top:14px;display:grid;gap:clamp(20px,4vw,40px);grid-template-columns:1fr" class="t-detalle" data-entra="hijos">
           <!-- Galería -->
           <div>
             <div style="position:relative;aspect-ratio:1/1;border:1px solid #ECE3D6;border-radius:24px;overflow:hidden;background:#F9EFE6">

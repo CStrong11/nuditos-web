@@ -16,6 +16,8 @@ useHead({
 const props = defineProps<{ soloEs?: boolean }>()
 const { idioma } = useTiendaI18n(props.soloEs ? 'es' : undefined)
 const { elegir, elegido } = useElegirIdioma()
+const raiz = ref<HTMLElement | null>(null)
+useEntradas(raiz)
 function cambiar(nuevo: Idioma) {
   elegir(nuevo)
   if (props.soloEs && nuevo !== 'es') navigateTo(`/${nuevo}`)
@@ -28,7 +30,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="tienda">
+  <div ref="raiz" class="tienda">
     <AvisoIdioma v-if="!soloEs" :idioma="idioma" @cambiar="cambiar" />
     <NavPublico :idioma="idioma" @cambiar="cambiar" />
 

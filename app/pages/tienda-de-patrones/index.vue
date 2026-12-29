@@ -87,7 +87,7 @@ const chipOff = 'padding:11px 16px;border-radius:14px;border:1.5px solid #ECE3D6
     </PortadaHilo>
 
     <!-- Filtros -->
-    <section style="max-width:1160px;margin:0 auto;padding:22px 22px 0">
+    <section data-entra style="max-width:1160px;margin:0 auto;padding:22px 22px 0">
       <div style="background:#fff;border:1px solid #ECE3D6;border-radius:20px;padding:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center">
         <div style="position:relative;flex:1 1 240px;min-width:200px">
           <span style="position:absolute;left:14px;top:50%;transform:translateY(-50%);color:#B5A99B">🔍</span>
@@ -143,7 +143,7 @@ const chipOff = 'padding:11px 16px;border-radius:14px;border:1.5px solid #ECE3D6
         <template v-else>{{ t.vacioFiltro }}</template>
       </div>
 
-      <div v-else class="t-grid">
+      <div v-else class="t-grid" data-entra="hijos">
         <NuxtLink
           v-for="p in filtrados"
           :key="p.slug"
@@ -174,7 +174,7 @@ const chipOff = 'padding:11px 16px;border-radius:14px;border:1.5px solid #ECE3D6
       </div>
     </section>
 
-    <section v-if="idioma === 'es'" class="t-info">
+    <section v-if="idioma === 'es'" class="t-info" data-entra>
       <h2>Patrones de amigurumi en PDF, explicados paso a paso</h2>
       <p>Cada patrón indica su nivel para que elijas según tu experiencia. Los de principiante son buenos para empezar, y varios son gratis.</p>
       <h3>¿Cómo recibo el patrón?</h3>

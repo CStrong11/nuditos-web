@@ -22,10 +22,10 @@ const columnas = computed(() => {
 <template>
   <footer class="pie">
     <div class="pie-hilo" aria-hidden="true" />
-    <img src="/nosotros/gatito.webp" alt="" class="pie-gato" width="560" height="556" loading="lazy">
+    <img src="/nosotros/gatito.webp" alt="" class="pie-gato" data-entra width="560" height="556" loading="lazy">
     <div class="pie-in">
       <div class="pie-marca">
-        <a :href="inicioPublico(idioma)" class="pie-logo"><span><img src="/logo-web.webp" alt="" width="44" loading="lazy"></span>nuditoscol</a>
+        <NuxtLink :to="inicioPublico(idioma)" class="pie-logo"><span><img src="/logo-web.webp" alt="" width="44" loading="lazy"></span>nuditoscol</NuxtLink>
         <p>{{ t.frase }}</p>
         <a :href="INSTAGRAM" target="_blank" rel="noopener me" class="pie-insta">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" /><circle cx="12" cy="12" r="4.2" /><circle cx="17.4" cy="6.6" r=".9" fill="currentColor" /></svg>
@@ -36,7 +36,7 @@ const columnas = computed(() => {
         <div v-for="g in columnas" :key="g.id">
           <p>{{ g.texto }}</p>
           <template v-for="e in g.enlaces" :key="e.a">
-            <a v-if="e.seccion" :href="e.a">{{ e.texto }}</a>
+            <NuxtLink v-if="e.seccion" :to="e.a">{{ e.texto }}</NuxtLink>
             <NuxtLink v-else :to="e.a" :hreflang="e.soloEs ? 'es' : undefined">{{ e.texto }}<small v-if="e.soloEs && idioma !== 'es'">ES</small></NuxtLink>
           </template>
         </div>

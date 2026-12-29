@@ -58,7 +58,7 @@ useSeo(() => {
         No encontramos este producto. Puede que ya no esté en el catálogo.
       </div>
 
-      <div v-else class="detalle">
+      <div v-else class="detalle" data-entra="hijos">
         <div class="galeria">
           <div class="grande">
             <FotoLiviana v-if="fotos.length" bucket="catalogo" :path="fotos[activa]!" :alt="`${producto.titulo}, tejido a mano`" prioridad tamanos="(min-width: 1080px) 500px, (min-width: 860px) 47vw, 92vw" />

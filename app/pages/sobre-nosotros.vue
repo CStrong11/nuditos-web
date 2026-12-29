@@ -39,7 +39,7 @@ const HACEMOS = [
   <TiendaShell solo-es>
     <div class="sn">
       <section class="portada">
-        <div class="ancho portada-in">
+        <div class="ancho portada-in" data-entra="hijos">
           <div>
             <span class="chip">Montería, Córdoba · Colombia</span>
             <h1>NuditosCol nació de unas <em>cuentas enredadas</em></h1>
@@ -51,8 +51,8 @@ const HACEMOS = [
       </section>
 
       <section class="ancho historia" aria-labelledby="h-historia">
-        <h2 id="h-historia">Todo cuelga de un hilo</h2>
-        <ol>
+        <h2 id="h-historia" data-entra>Todo cuelga de un hilo</h2>
+        <ol data-entra="hijos">
           <li v-for="h in HISTORIA" :key="h.titulo">
             <div class="paso">
               <img v-if="h.foto" :src="`/nosotros/${h.foto}.webp`" :alt="h.alt" width="720" height="480" loading="lazy">
@@ -68,7 +68,7 @@ const HACEMOS = [
       </section>
 
       <section class="preguntas">
-        <div class="ancho preguntas-in">
+        <div class="ancho preguntas-in" data-entra="hijos">
           <div>
             <h2>Tres preguntas sin respuesta</h2>
             <p class="intro">Eran las de Maira, y son las de casi toda persona que teje para vender. Por eso existe la app.</p>
@@ -78,16 +78,16 @@ const HACEMOS = [
                 <dd>{{ q.r }}</dd>
               </div>
             </dl>
-            <a href="/" class="boton claro">Conocer la app</a>
+            <NuxtLink to="/" class="boton claro">Conocer la app</NuxtLink>
           </div>
           <div class="telefono"><img src="/capturas/proyectos.jpg" width="739" height="1600" alt="Proyectos en la app de NuditosCol, con el hilo usado y lo gastado en cada uno" loading="lazy"></div>
         </div>
       </section>
 
       <section class="ancho" aria-labelledby="h-quien">
-        <h2 id="h-quien">Quién hace qué</h2>
-        <p class="bajada">Así nos vas a ver por toda la página: Maira es Maira, y Cristian es el gatito.</p>
-        <div class="dos">
+        <h2 id="h-quien" data-entra>Quién hace qué</h2>
+        <p class="bajada" data-entra>Así nos vas a ver por toda la página: Maira es Maira, y Cristian es el gatito.</p>
+        <div class="dos" data-entra="hijos">
           <article class="persona rosa">
             <img src="/nosotros/maira.webp" width="800" height="815" alt="Dibujo de Maira" class="dibujo" loading="lazy">
             <div>
@@ -106,10 +106,10 @@ const HACEMOS = [
       </section>
 
       <section class="ancho" aria-labelledby="h-hacemos">
-        <h2 id="h-hacemos">Lo que encuentras aquí</h2>
-        <ul class="hacemos">
+        <h2 id="h-hacemos" data-entra>Lo que encuentras aquí</h2>
+        <ul class="hacemos" data-entra="hijos">
           <li v-for="h in HACEMOS" :key="h.a">
-            <NuxtLink :to="h.a" :external="h.a === '/'" :style="{ background: h.fondo }">
+            <NuxtLink :to="h.a" :style="{ background: h.fondo }">
               <span aria-hidden="true">{{ h.emoji }}</span>
               <strong>{{ h.titulo }}</strong>
               {{ h.texto }}
@@ -119,7 +119,7 @@ const HACEMOS = [
       </section>
 
       <section class="ancho">
-        <div class="cierre">
+        <div class="cierre" data-entra>
           <img src="/nosotros/abejita-frente.webp" width="720" height="480" alt="Abejita amarilla tejida a crochet, de frente" loading="lazy">
           <div>
             <h2>¿Te tejemos algo?</h2>

@@ -50,7 +50,7 @@ useSeo(() => ({
       </template>
     </PortadaHilo>
     <div class="pag">
-      <div v-if="articulos.length" class="lista">
+      <div v-if="articulos.length" class="lista" data-entra="hijos">
         <NuxtLink v-for="(a, i) in articulos" :key="a.slug" :to="`/blog/${a.slug}`" class="tarjeta">
           <FotoLiviana v-if="a.portada" bucket="blog" :path="a.portada" :alt="a.portada_alt ?? ''" :prioridad="i === 0" tamanos="(min-width: 900px) 330px, (min-width: 620px) 46vw, 92vw" />
           <div>
@@ -60,9 +60,9 @@ useSeo(() => ({
           </div>
         </NuxtLink>
       </div>
-      <p v-else class="vacio">Estamos escribiendo los primeros artículos. 🧶 Mientras tanto, aquí tienes nuestras guías.</p>
+      <p v-else class="vacio" data-entra>Estamos escribiendo los primeros artículos. 🧶 Mientras tanto, aquí tienes nuestras guías.</p>
 
-      <h2 class="sub">Guías para vender tus tejidos</h2>
+      <h2 class="sub" data-entra>Guías para vender tus tejidos</h2>
       <TarjetasColor :items="TARJETAS_GUIAS" />
     </div>
   </TiendaShell>

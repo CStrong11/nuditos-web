@@ -108,7 +108,7 @@ useSeo(() => ({
     </PortadaHilo>
 
     <div style="max-width:1060px;margin:0 auto;padding:0 22px 20px">
-      <div class="c-grid">
+      <div class="c-grid" data-entra="hijos">
         <form class="c-form" @submit.prevent>
           <div class="c-fila" style="align-items:flex-end">
             <label>Moneda
@@ -170,11 +170,11 @@ useSeo(() => ({
           </dl>
           <p v-if="sinHoras" class="c-aviso">Todavía no estás cobrando tu tiempo. Agrega tus horas para ver el precio completo.</p>
           <button type="button" class="c-copiar" :disabled="!listo" @click="copiar">{{ copiado ? '¡Copiado!' : 'Copiar resultado' }}</button>
-          <p class="c-app">¿Cansada de llenar esto cada vez? <a href="/">NuditosCol</a> guarda tus hilos y saca la cuenta sola.</p>
+          <p class="c-app">¿Cansada de llenar esto cada vez? <NuxtLink to="/">NuditosCol</NuxtLink> guarda tus hilos y saca la cuenta sola.</p>
         </aside>
       </div>
 
-      <div class="articulo" style="max-width:720px;margin:44px auto 0">
+      <div class="articulo" data-entra style="max-width:720px;margin:44px auto 0">
         <h2 style="margin-top:0">Cómo hace la cuenta</h2>
         <p class="formula">Precio = (materiales + horas × valor de tu hora + gastos) + ganancia</p>
         <ul>

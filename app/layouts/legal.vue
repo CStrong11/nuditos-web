@@ -1,9 +1,10 @@
 <script setup lang="ts">
 const user = useSupabaseUser()
+const entrando = useEntradaPlantilla()
 </script>
 
 <template>
-  <div class="min-h-screen">
+  <div class="min-h-screen" :class="{ 'pag-enter-active': entrando }">
     <header class="border-b border-borde bg-blanco">
       <div class="mx-auto flex max-w-3xl items-center gap-3 px-4 py-4">
         <NuxtLink :to="user ? '/perfil' : '/login'" class="text-texto2 hover:text-rosa">

@@ -80,13 +80,13 @@ useSeo(() => {
       <div v-if="!data || !a" class="nada">Puede que ya no esté publicado. Mira los demás en el <NuxtLink to="/blog">blog</NuxtLink>.</div>
 
       <template v-else>
-        <FotoLiviana v-if="a.portada" bucket="blog" :path="a.portada" :alt="a.portada_alt ?? ''" prioridad tamanos="(min-width: 760px) 676px, 92vw" class="portada" />
+        <FotoLiviana v-if="a.portada" bucket="blog" :path="a.portada" :alt="a.portada_alt ?? ''" prioridad tamanos="(min-width: 760px) 676px, 92vw" class="portada" data-entra />
         <!-- Markdown del panel con el HTML desactivado (app/utils/blog.ts). -->
-        <div class="articulo articulo-blog" v-html="data.html" />
+        <div class="articulo articulo-blog" data-entra v-html="data.html" />
 
         <CierreArticulo />
 
-        <h2 class="sub">Sigue leyendo</h2>
+        <h2 class="sub" data-entra>Sigue leyendo</h2>
         <TarjetasColor :items="sigue" />
       </template>
     </article>

@@ -5,7 +5,7 @@ withDefaults(defineProps<{ items: TarjetaColor[], nivel?: 'h2' | 'h3' }>(), { ni
 </script>
 
 <template>
-  <div class="tc">
+  <div class="tc" data-entra="hijos">
     <NuxtLink v-for="i in items" :key="i.a" :to="i.a">
       <span v-if="i.emoji" class="tc-emoji" aria-hidden="true">{{ i.emoji }}</span>
       <component :is="nivel">{{ i.titulo }}</component>
