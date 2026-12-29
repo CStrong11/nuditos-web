@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'legal' })
-useHead({ title: 'Política de Privacidad — Nuditos' })
+useSeo(() => ({ titulo: 'Política de Privacidad — Nuditos', descripcion: 'Qué datos guarda Nuditos, para qué los usa y cómo puedes pedir que se corrijan o eliminen.', ruta: '/privacidad' }))
 </script>
 
 <template>

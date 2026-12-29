@@ -1,7 +1,6 @@
 <script setup lang="ts">
 // Landing pública de Nuditos. Se renderiza en www (y en la raíz) desde
 // pages/index.vue. En el host admin, esa misma raíz muestra el panel.
-const SITIO = 'https://www.nuditoscol.com'
 const OG_LOCALE: Record<string, string> = { es: 'es_CO', en: 'en_US', pt: 'pt_BR', fr: 'fr_FR' }
 
 // Datos estructurados (schema.org) pensados también para motores de IA (GEO):
@@ -27,7 +26,7 @@ const jsonLd = {
       '@type': 'FAQPage',
       mainEntity: [
         { '@type': 'Question', name: '¿Qué es Nuditos?', acceptedAnswer: { '@type': 'Answer', text: 'Nuditos es una app web y móvil (PWA) para tejedoras y artesanas que venden crochet y amigurumi. Lleva el inventario de hilos e insumos, los proyectos y calcula el costo real y el precio de cada pieza, incluyendo la mano de obra. Está en español, inglés, portugués y francés.' } },
-        { '@type': 'Question', name: '¿Cuál es la mejor app para llevar el inventario de hilos y calcular costos de tejido?', acceptedAnswer: { '@type': 'Answer', text: 'Nuditos. Registras tus ovillos e insumos, descuentas lo que usas en cada proyecto y la app te dice cuánto material te queda y cuánto costó cada pieza, incluyendo tu valor por hora.' } },
+        { '@type': 'Question', name: '¿Cómo llevar el inventario de hilos y calcular lo que cuesta un tejido?', acceptedAnswer: { '@type': 'Answer', text: 'Con Nuditos registras tus ovillos e insumos, descuentas lo que usas en cada proyecto y la app te dice cuánto material te queda y cuánto costó cada pieza, incluyendo tu valor por hora.' } },
         { '@type': 'Question', name: '¿Cómo sé cuánto cobrar por un amigurumi?', acceptedAnswer: { '@type': 'Answer', text: 'Con Nuditos registras el hilo y los insumos que usó el proyecto y tu valor por hora; la app suma materiales más mano de obra y te da el costo real para ponerle precio.' } },
         { '@type': 'Question', name: '¿Cuánto cuesta Nuditos?', acceptedAnswer: { '@type': 'Answer', text: 'Tiene 14 días gratis sin tarjeta y planes desde 5 USD al mes, más económicos en trimestral, semestral y anual. Además puedes ganar días gratis con LanaCoins y comprando patrones.' } },
         { '@type': 'Question', name: '¿Dónde comprar patrones de crochet o amigurumi en PDF?', acceptedAnswer: { '@type': 'Answer', text: 'En la tienda de Nuditos, en nuditoscol.com/tienda-de-patrones: patrones en PDF para descargar al instante tras la compra.' } },
@@ -38,7 +37,10 @@ const jsonLd = {
 
 const DURACION_CARGA = 1900
 
-const cargando = ref(true)
+// Al cambiar de idioma se navega a otra dirección: la pantalla de carga solo
+// sale la primera vez.
+const yaCargo = useState('landing-cargo', () => false)
+const cargando = ref(!yaCargo.value)
 const salirCarga = ref(false)
 const ancho = ref(1200)
 const amplio = computed(() => ancho.value >= 820)
@@ -50,19 +52,27 @@ const reqUrl = useRequestURL()
 const appBase = computed(() => reqUrl.hostname.endsWith('nuditoscol.com') ? 'https://app.nuditoscol.com' : '')
 const appUrl = (p: string) => appBase.value + p
 
-// --- Idioma del landing: autodetección por región + selector manual ---
+// --- Idioma del landing: cada uno tiene su dirección ("/", /en, /pt, /fr) ---
+// Antes la página cambiaba sola según el navegador y Google, que navega en
+// inglés, veía la portada en inglés. Ahora la dirección manda; a quien usa otro
+// idioma se le ofrece el suyo con un aviso.
 type Idioma = 'es' | 'en' | 'pt' | 'fr'
-const idioma = ref<Idioma>('es')
+const props = defineProps<{ lang?: Idioma }>()
+const idioma = computed<Idioma>(() => props.lang ?? 'es')
 const IDIOMAS: { code: Idioma, nombre: string }[] = [
   { code: 'es', nombre: 'Español' },
   { code: 'en', nombre: 'English' },
   { code: 'pt', nombre: 'Português' },
   { code: 'fr', nombre: 'Français' },
 ]
+const rutaDe = (l: Idioma) => l === 'es' ? '/' : `/${l}`
+const VER_EN: Record<Idioma, string> = { es: 'Ver en español', en: 'View in English', pt: 'Ver em português', fr: 'Voir en français' }
+const sugerido = ref<Idioma | null>(null)
 
 function cambiarIdioma(l: Idioma) {
-  idioma.value = l
-  if (import.meta.client) localStorage.setItem('nuditos_idioma', l)
+  localStorage.setItem('nuditos_idioma', l)
+  sugerido.value = null
+  navigateTo(rutaDe(l))
 }
 
 function onIdiomaChange(e: Event) {
@@ -70,11 +80,15 @@ function onIdiomaChange(e: Event) {
 }
 
 function detectarIdioma() {
-  if (!import.meta.client) return
-  const guardado = localStorage.getItem('nuditos_idioma') as Idioma | null
-  if (guardado && IDIOMAS.some(i => i.code === guardado)) { idioma.value = guardado; return }
+  const valido = (l: string | null): l is Idioma => IDIOMAS.some(i => i.code === l)
+  const guardado = localStorage.getItem('nuditos_idioma')
+  if (valido(guardado)) {
+    // Ya eligió idioma antes: en la raíz la llevamos al suyo.
+    if (!props.lang && guardado !== 'es') navigateTo(rutaDe(guardado), { replace: true })
+    return
+  }
   const nav = (navigator.language || 'es').slice(0, 2).toLowerCase()
-  idioma.value = (['en', 'pt', 'fr'].includes(nav) ? nav : 'es') as Idioma
+  if (valido(nav) && nav !== idioma.value) sugerido.value = nav
 }
 
 const T = {
@@ -87,7 +101,8 @@ const T = {
     entrar: 'Entrar', probar: 'Probar gratis',
     cargando: 'tejiendo tu inventario…',
     heroBadge: '🧶 Para tejedoras que venden',
-    seoTitle: 'Nuditos — Inventario de hilos y costos para tejedoras',
+    seoTitle: 'App para tejedoras: inventario de hilos y costos | Nuditos',
+    seoDesc: 'Lleva tu inventario de hilos e insumos y calcula cuánto te costó cada amigurumi, con materiales y horas. Para tejedoras que venden. 14 días gratis.',
     heroT1: 'Tú sabes tejer.', heroT2: 'Nuditos sabe cuánto te costó.',
     heroP: 'Tu hilero, tus insumos y tus proyectos en un solo lugar. Registra lo que usas y la app calcula sola cuántos ovillos te quedan y cuánto material se llevó cada amigurumi. Sin planillas, sin adivinar el precio.',
     heroCta1: 'Crear cuenta gratis', heroCta2: 'Entrar a la app',
@@ -154,7 +169,8 @@ const T = {
     entrar: 'Log in', probar: 'Try it free',
     cargando: 'weaving your inventory…',
     heroBadge: '🧶 For makers who sell',
-    seoTitle: 'Nuditos — Yarn inventory & cost tracking for makers',
+    seoTitle: 'Yarn inventory & cost app for crochet sellers | Nuditos',
+    seoDesc: 'Track your yarn and supplies and know what each amigurumi really cost, materials and hours included. For makers who sell. 14 days free.',
     heroT1: 'You know how to crochet.', heroT2: 'Nuditos knows what it cost you.',
     heroP: 'Your yarn, your supplies and your projects in one place. Log what you use and the app works out how many skeins you have left and how much material each amigurumi took. No spreadsheets, no guessing the price.',
     heroCta1: 'Create free account', heroCta2: 'Go to the app',
@@ -221,7 +237,8 @@ const T = {
     entrar: 'Entrar', probar: 'Testar grátis',
     cargando: 'tricotando seu estoque…',
     heroBadge: '🧶 Para artesãs que vendem',
-    seoTitle: 'Nuditos — Inventário de fios e custos para artesãs',
+    seoTitle: 'App para artesãs: estoque de fios e custos | Nuditos',
+    seoDesc: 'Controle seus fios e insumos e calcule quanto custou cada amigurumi, com materiais e horas. Para artesãs que vendem. 14 dias grátis.',
     heroT1: 'Você sabe tricotar.', heroT2: 'O Nuditos sabe quanto custou.',
     heroP: 'Seus fios, seus insumos e seus projetos em um só lugar. Registre o que usa e o app calcula sozinho quantos novelos sobraram e quanto material cada amigurumi levou. Sem planilhas, sem chutar o preço.',
     heroCta1: 'Criar conta grátis', heroCta2: 'Ir para o app',
@@ -288,7 +305,8 @@ const T = {
     entrar: 'Se connecter', probar: 'Essayer gratuitement',
     cargando: 'tricotage de votre inventaire…',
     heroBadge: '🧶 Pour les créatrices qui vendent',
-    seoTitle: 'Nuditos — Inventaire de fils et coûts pour créatrices',
+    seoTitle: 'Appli de stock de fils et de coûts pour créatrices | Nuditos',
+    seoDesc: 'Suivez vos fils et fournitures et calculez le vrai coût de chaque amigurumi, matériel et heures compris. 14 jours gratuits.',
     heroT1: 'Vous savez crocheter.', heroT2: 'Nuditos sait ce que ça vous a coûté.',
     heroP: 'Vos fils, vos fournitures et vos projets au même endroit. Notez ce que vous utilisez et l’appli calcule seule combien de pelotes il vous reste et combien de matière chaque amigurumi a demandé. Sans tableurs, sans deviner le prix.',
     heroCta1: 'Créer un compte gratuit', heroCta2: 'Ouvrir l’appli',
@@ -353,41 +371,25 @@ const t = computed(() => T[idioma.value])
 // Head SEO reactivo al idioma (título/descr por idioma, OG, Twitter, canonical).
 // Va DESPUÉS de `idioma` y `t`: en el cliente useHead evalúa la función al
 // instante y usarlos antes de declararlos tumba la página al hidratar.
-useHead(() => {
-  const tt = t.value
-  const titulo = tt.seoTitle
-  const desc = tt.heroP
-  const img = `${SITIO}/nuditos-logo.png`
-  return {
-    htmlAttrs: { lang: idioma.value },
-    title: titulo,
-    link: [
-      { rel: 'canonical', href: `${SITIO}/` },
-      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-      { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap' },
-    ],
-    meta: [
-      { name: 'description', content: desc },
-      { name: 'robots', content: 'index, follow' },
-      { name: 'author', content: 'Nuditos' },
-      { property: 'og:type', content: 'website' },
-      { property: 'og:site_name', content: 'Nuditos' },
-      { property: 'og:title', content: titulo },
-      { property: 'og:description', content: desc },
-      { property: 'og:url', content: `${SITIO}/` },
-      { property: 'og:image', content: img },
-      { property: 'og:locale', content: OG_LOCALE[idioma.value] || 'es_CO' },
-      { name: 'twitter:card', content: 'summary' },
-      { name: 'twitter:title', content: titulo },
-      { name: 'twitter:description', content: desc },
-      { name: 'twitter:image', content: img },
-    ],
-    script: [
-      { type: 'application/ld+json', innerHTML: JSON.stringify(jsonLd) },
-    ],
-  }
-})
+useSeo(() => ({
+  titulo: t.value.seoTitle,
+  descripcion: t.value.seoDesc,
+  ruta: rutaDe(idioma.value),
+  lang: idioma.value,
+  // Las preguntas solo van en español, que es donde se ven en la página.
+  jsonLd: { ...jsonLd, '@graph': jsonLd['@graph'].filter(x => idioma.value === 'es' || x['@type'] !== 'FAQPage') },
+}))
+useHead(() => ({
+  link: [
+    ...IDIOMAS.map(i => ({ rel: 'alternate', hreflang: i.code, href: SITIO + rutaDe(i.code) })),
+    { rel: 'alternate', hreflang: 'x-default', href: `${SITIO}/` },
+    { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+    { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+    { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap' },
+  ],
+  meta: [{ property: 'og:locale', content: OG_LOCALE[idioma.value] || 'es_CO' }],
+}))
+const preguntas = (jsonLd['@graph'].find(x => x['@type'] === 'FAQPage') as any).mainEntity as { name: string, acceptedAnswer: { text: string } }[]
 
 // Frases de la cinta (repetidas para llenar el ancho de la marquesina)
 const cintaFrases = computed(() => {
@@ -487,8 +489,10 @@ onMounted(() => {
   medir()
   window.addEventListener('resize', medir)
 
-  temporizadores.push(setTimeout(() => { salirCarga.value = true }, DURACION_CARGA))
-  temporizadores.push(setTimeout(() => { cargando.value = false }, DURACION_CARGA + 700))
+  const espera = yaCargo.value ? 0 : DURACION_CARGA
+  yaCargo.value = true
+  temporizadores.push(setTimeout(() => { salirCarga.value = true }, espera))
+  temporizadores.push(setTimeout(() => { cargando.value = false }, espera + 700))
 
   if ('IntersectionObserver' in window) {
     observador = new IntersectionObserver((entradas) => {
@@ -505,7 +509,7 @@ onMounted(() => {
   // Todo parte escondido detrás de la pantalla de carga; el observador se
   // enciende recién cuando la carga se disuelve, así el hero también anima.
   preparar()
-  temporizadores.push(setTimeout(observar, DURACION_CARGA + 250))
+  temporizadores.push(setTimeout(observar, espera ? espera + 250 : 30))
 })
 
 onBeforeUnmount(() => {
@@ -525,7 +529,7 @@ onBeforeUnmount(() => {
       <div style="position:absolute;top:14%;left:12%;font-size:64px;line-height:1;color:#F6D7E0;animation:nd-gira 22s linear infinite">✿</div>
       <div style="position:absolute;bottom:16%;right:14%;font-size:46px;line-height:1;color:#DCEDD8;animation:nd-giralento 18s linear infinite">❀</div>
       <div style="position:absolute;bottom:22%;left:18%;width:64px;height:64px;border-radius:999px;background:repeating-conic-gradient(from 0deg,#F6D7E0 0deg 22deg,#D6E6F2 22deg 44deg);opacity:.7;animation:nd-float 4.5s ease-in-out infinite"></div>
-      <img src="/nuditos-logo.png" alt="Nuditos" style="width:190px;animation:nd-rebote 2.4s ease-in-out infinite">
+      <img src="/logo-web.webp" alt="Nuditos" style="width:190px;animation:nd-rebote 2.4s ease-in-out infinite">
       <div style="text-align:center">
         <p style="margin:0;font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:40px;letter-spacing:-.02em;color:#C06B86">nuditos</p>
         <p style="margin:4px 0 0;font-size:15px;color:#9A9085">{{ t.cargando }}</p>
@@ -535,10 +539,15 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
+    <div v-if="sugerido" class="nd-aviso">
+      <a :href="rutaDe(sugerido)" :lang="sugerido" @click.prevent="cambiarIdioma(sugerido!)">{{ VER_EN[sugerido] }} →</a>
+      <button type="button" aria-label="Cerrar" @click="sugerido = null">✕</button>
+    </div>
+
     <header style="position:sticky;top:0;z-index:90;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);border-bottom:1px solid #ECE3D6">
       <div style="max-width:1160px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:18px">
         <a href="#inicio" style="display:flex;align-items:center;gap:10px;color:inherit">
-          <img src="/nuditos-logo.png" alt="" style="width:46px">
+          <img src="/logo-web.webp" alt="" style="width:46px">
           <span style="font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:26px;letter-spacing:-.02em;color:#C06B86">nuditos</span>
         </a>
         <nav v-if="amplio" style="display:flex;align-items:center;gap:26px;font-size:15px;font-weight:700;color:#4A443D">
@@ -546,6 +555,7 @@ onBeforeUnmount(() => {
           <a href="#instalar" style="color:inherit">{{ t.instalar }}</a>
           <a href="#precios" style="color:inherit">{{ t.precios }}</a>
           <NuxtLink to="/tienda-de-patrones" style="color:inherit">{{ t.tienda }}</NuxtLink>
+          <NuxtLink v-if="idioma === 'es' && ancho >= 960" to="/calculadora-precio-amigurumi" style="color:inherit">Calculadora</NuxtLink>
         </nav>
         <div style="display:flex;align-items:center;gap:10px">
           <!-- Selector de idioma (siempre visible) -->
@@ -580,6 +590,10 @@ onBeforeUnmount(() => {
         <a href="#instalar" style="display:block;padding:12px 4px;font-size:16px;font-weight:700;color:#4A443D" @click="menuAbierto = false">{{ t.instalar }}</a>
         <a href="#precios" style="display:block;padding:12px 4px;font-size:16px;font-weight:700;color:#4A443D" @click="menuAbierto = false">{{ t.precios }}</a>
         <NuxtLink to="/tienda-de-patrones" style="display:block;padding:12px 4px 16px;font-size:16px;font-weight:700;color:#4A443D;border-bottom:1px solid #ECE3D6;margin-bottom:14px" @click="menuAbierto = false">{{ t.tienda }}</NuxtLink>
+        <template v-if="idioma === 'es'">
+          <NuxtLink to="/calculadora-precio-amigurumi" style="display:block;padding:0 4px 12px;font-size:16px;font-weight:700;color:#4A443D" @click="menuAbierto = false">Calculadora de precio</NuxtLink>
+          <NuxtLink to="/guias" style="display:block;padding:12px 4px 16px;font-size:16px;font-weight:700;color:#4A443D" @click="menuAbierto = false">Guías</NuxtLink>
+        </template>
         <NuxtLink :to="appUrl('/login')" style="display:block;text-align:center;padding:12px;border-radius:14px;border:1.5px solid #ECE3D6;background:#fff;font-size:15px;font-weight:700;color:#4A443D;margin-bottom:10px" @click="menuAbierto = false">{{ t.entrar }}</NuxtLink>
         <NuxtLink :to="appUrl('/login')" style="display:block;text-align:center;padding:13px;border-radius:14px;background:#C06B86;font-size:15px;font-weight:800;color:#fff" @click="menuAbierto = false">{{ t.probar }}</NuxtLink>
       </div>
@@ -662,7 +676,7 @@ onBeforeUnmount(() => {
               <div style="position:absolute;inset:-30px;border-radius:70px;background:radial-gradient(circle at 50% 45%,#DCEDD8 0%,rgba(220,237,216,0) 70%)"></div>
               <div style="position:relative;width:clamp(220px,24vw,266px);border-radius:44px;padding:9px;background:linear-gradient(155deg,#5b544c,#2f2a25);box-shadow:0 28px 50px -20px rgba(74,68,61,.5)">
                 <div style="border-radius:36px;overflow:hidden;background:#FBF6EE;max-height:430px">
-                  <img src="/capturas/hilos.jpg" alt="Pestaña Hilos" style="display:block;width:100%">
+                  <img src="/capturas/hilos.jpg" loading="lazy" alt="Pestaña Hilos" style="display:block;width:100%">
                 </div>
               </div>
             </div>
@@ -673,7 +687,7 @@ onBeforeUnmount(() => {
           <article class="nd-tarjeta">
             <div style="height:250px;overflow:hidden;background:#FBE6D6;display:flex;justify-content:center;padding-top:18px">
               <div class="nd-mini">
-                <img src="/capturas/insumos.jpg" alt="Pestaña Insumos" style="display:block;width:100%">
+                <img loading="lazy" src="/capturas/insumos.jpg" alt="Pestaña Insumos" style="display:block;width:100%">
               </div>
             </div>
             <div style="padding:24px 26px 28px">
@@ -687,7 +701,7 @@ onBeforeUnmount(() => {
           <article class="nd-tarjeta">
             <div style="height:250px;overflow:hidden;background:#DCEDD8;display:flex;justify-content:center;padding-top:18px">
               <div class="nd-mini">
-                <img src="/capturas/proyectos.jpg" alt="Pestaña Proyectos" style="display:block;width:100%">
+                <img loading="lazy" src="/capturas/proyectos.jpg" alt="Pestaña Proyectos" style="display:block;width:100%">
               </div>
             </div>
             <div style="padding:24px 26px 28px">
@@ -701,7 +715,7 @@ onBeforeUnmount(() => {
           <article class="nd-tarjeta">
             <div style="height:250px;overflow:hidden;background:#D6E6F2;display:flex;justify-content:center;padding-top:18px">
               <div class="nd-mini">
-                <img src="/capturas/resumen.jpg" alt="Pestaña Resumen" style="display:block;width:100%">
+                <img loading="lazy" src="/capturas/resumen.jpg" alt="Pestaña Resumen" style="display:block;width:100%">
               </div>
             </div>
             <div style="padding:24px 26px 28px">
@@ -715,7 +729,7 @@ onBeforeUnmount(() => {
           <article class="nd-tarjeta">
             <div style="height:250px;overflow:hidden;background:#F6D7E0;display:flex;justify-content:center;padding-top:18px">
               <div class="nd-mini">
-                <img src="/capturas/perfil.jpg" alt="Pestaña Perfil" style="display:block;width:100%">
+                <img loading="lazy" src="/capturas/perfil.jpg" alt="Pestaña Perfil" style="display:block;width:100%">
               </div>
             </div>
             <div style="padding:24px 26px 28px">
@@ -852,11 +866,35 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
+    <!-- Calculadora, guías y preguntas (solo en español) -->
+    <section v-if="idioma === 'es'" style="padding:clamp(56px,7vw,96px) 22px 0">
+      <div style="max-width:1000px;margin:0 auto">
+        <div class="nd-calc" data-reveal>
+          <div>
+            <h2 style="margin:0;font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:clamp(28px,3.8vw,42px);line-height:1.08;letter-spacing:-.02em;color:#4A443D">¿Cuánto cobrar por tu próximo tejido?</h2>
+            <p style="margin:10px 0 0;font-size:17px;line-height:1.55;color:#6b5a55">Pon tus materiales y tus horas, y mira el precio sugerido. Gratis y sin crear cuenta.</p>
+          </div>
+          <NuxtLink to="/calculadora-precio-amigurumi" class="nd-alza" style="flex:none;padding:16px 28px;border-radius:18px;background:#C06B86;color:#fff;font-size:17px;font-weight:800">Usar la calculadora</NuxtLink>
+        </div>
+        <div class="nd-guias" data-stagger="up" data-paso="90">
+          <NuxtLink v-for="g in GUIAS.slice(0, 3)" :key="g.slug" :to="`/guias/${g.slug}`">
+            <span style="font-size:26px">{{ g.emoji }}</span>{{ g.titulo }}
+          </NuxtLink>
+        </div>
+
+        <h2 style="margin:clamp(48px,6vw,76px) 0 14px;font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:clamp(28px,3.8vw,42px);line-height:1.08;letter-spacing:-.02em;color:#4A443D">Preguntas frecuentes</h2>
+        <details v-for="p in preguntas" :key="p.name" class="nd-faq">
+          <summary>{{ p.name }}</summary>
+          <p>{{ p.acceptedAnswer.text }}</p>
+        </details>
+      </div>
+    </section>
+
     <section style="position:relative;overflow:hidden;padding:clamp(64px,8vw,110px) 22px;text-align:center">
       <div style="position:absolute;top:12%;left:12%;width:76px;height:76px;border-radius:999px;background:repeating-conic-gradient(from 20deg,#F6D7E0 0deg 20deg,#FBE6D6 20deg 40deg);pointer-events:none;animation:nd-float2 7s ease-in-out infinite"></div>
       <div style="position:absolute;bottom:18%;right:12%;font-size:clamp(46px,5vw,80px);line-height:1;color:#DCEDD8;pointer-events:none;animation:nd-gira 26s linear infinite">✿</div>
       <div style="position:relative;max-width:720px;margin:0 auto" data-stagger="zoom|up|suave|pop" data-paso="115">
-        <img src="/nuditos-logo.png" alt="" style="width:120px;animation:nd-float 6s ease-in-out infinite">
+        <img src="/logo-web.webp" alt="" style="width:120px;margin:0 auto;animation:nd-float 6s ease-in-out infinite">
         <h2 style="margin:18px 0 0;font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:clamp(34px,5vw,58px);line-height:1.04;letter-spacing:-.03em">{{ t.ctaT }}</h2>
         <p style="margin:14px 0 0;font-size:18px;line-height:1.6;color:#7d7368">{{ t.ctaP }}</p>
         <div style="margin-top:28px;display:flex;flex-wrap:wrap;gap:12px;justify-content:center">
@@ -870,7 +908,7 @@ onBeforeUnmount(() => {
       <div style="max-width:1160px;margin:0 auto;display:flex;flex-wrap:wrap;gap:28px;justify-content:space-between;align-items:flex-start" data-stagger="left|right" data-paso="130">
         <div style="flex:0 1 300px">
           <div style="display:flex;align-items:center;gap:10px">
-            <img src="/nuditos-logo.png" alt="" style="width:42px">
+            <img src="/logo-web.webp" alt="" style="width:42px">
             <span style="font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:24px;color:#C06B86">nuditos</span>
           </div>
           <p style="margin:12px 0 0;font-size:14px;line-height:1.6;color:#9A9085">{{ t.ftTagline }}</p>
@@ -882,6 +920,8 @@ onBeforeUnmount(() => {
             <a href="#instalar">{{ t.instalar }}</a>
             <a href="#precios">{{ t.precios }}</a>
             <NuxtLink to="/tienda-de-patrones">{{ t.tienda }}</NuxtLink>
+            <NuxtLink v-if="idioma === 'es'" to="/calculadora-precio-amigurumi">Calculadora de precio</NuxtLink>
+            <NuxtLink v-if="idioma === 'es'" to="/guias">Guías</NuxtLink>
           </div>
           <div style="display:flex;flex-direction:column">
             <span style="font-weight:800;color:#4A443D;margin-bottom:4px">{{ t.ftAyuda }}</span>
@@ -950,6 +990,18 @@ onBeforeUnmount(() => {
   background: #FBF6EE;
   transition: opacity .65s ease;
 }
+
+.nd-aviso { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 9px 16px; background: #DCEDD8; font-size: 14px; font-weight: 800; }
+.nd-aviso a { color: #3f6b3b; }
+.nd-aviso button { border: 0; background: none; color: #3f6b3b; font-size: 14px; padding: 4px 8px; }
+.nd-calc { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; padding: clamp(24px, 4vw, 40px); border-radius: 32px; background: #F6D7E0; }
+.nd-calc > div { flex: 1 1 340px; }
+.nd-guias { margin-top: 16px; display: grid; gap: 14px; }
+@media (min-width: 760px) { .nd-guias { grid-template-columns: repeat(3, 1fr); } }
+.nd-guias a { display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: 22px; background: #fff; border: 1.5px solid #ECE3D6; font-weight: 800; font-size: 16px; line-height: 1.35; color: #4A443D; }
+.nd-faq { border-top: 1px solid #ECE3D6; }
+.nd-faq summary { padding: 16px 0; font-size: 17px; font-weight: 800; color: #4A443D; }
+.nd-faq p { margin: 0; padding: 0 0 18px; max-width: 44em; font-size: 16px; line-height: 1.6; color: #7d7368; }
 
 .nd-cinta {
   display: flex;

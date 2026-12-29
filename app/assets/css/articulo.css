@@ -1,0 +1,17 @@
+/* Texto largo de las páginas públicas (guías y calculadora). */
+.articulo { font-size: 17px; line-height: 1.7; color: #5f574e; }
+.articulo h2 { margin: 34px 0 0; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.2; color: #4A443D; }
+.articulo h3 { margin: 22px 0 0; font-weight: 800; font-size: 18px; color: #4A443D; }
+.articulo p, .articulo ul, .articulo ol, .articulo table, .articulo blockquote { margin: 12px 0 0; }
+.articulo ul, .articulo ol { padding-left: 22px; }
+.articulo ul { list-style: disc; }
+.articulo ol { list-style: decimal; }
+.articulo li { margin-top: 6px; }
+.articulo a { color: #C06B86; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.articulo .formula { padding: 14px 18px; border-radius: 16px; background: #F6D7E0; color: #7E3F55; font-weight: 700; }
+.articulo blockquote { padding: 14px 18px; border-radius: 6px 18px 18px 18px; background: #E4F1E0; color: #3f5c3c; }
+.articulo table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #ECE3D6; border-radius: 16px; overflow: hidden; font-size: 16px; }
+.articulo td, .articulo th { padding: 11px 16px; border-top: 1px solid #F1E9DD; text-align: left; }
+.articulo tr:first-child td { border-top: none; }
+.articulo th { background: #FDF6EC; color: #4A443D; }
+.articulo td:last-child, .articulo th:last-child { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }

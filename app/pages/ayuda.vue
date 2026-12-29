@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useHead({ title: 'Ayuda — Nuditos' })
+useSeo(() => ({ titulo: 'Ayuda: cómo usar Nuditos paso a paso', descripcion: 'Tutoriales y respuestas rápidas para usar Nuditos: agregar hilos e insumos, registrar lo que usas, crear proyectos y calcular su costo.', ruta: '/ayuda' }))
 
 const abierta = ref<string | null>('empezar')
 function alternar(id: string) {

@@ -16,6 +16,11 @@ function esRutaPanelOAuth(path: string): boolean {
   return false
 }
 
+function esPaginaFija(path: string): boolean {
+  return ['/', '/en', '/pt', '/fr', '/calculadora-precio-amigurumi', '/guias'].includes(path)
+    || GUIAS.some((g) => path === `/guias/${g.slug}`)
+}
+
 export default defineEventHandler((event) => {
   const host = getRequestHost(event, { xForwardedHost: true })
   const path = getRequestURL(event).pathname
@@ -23,6 +28,18 @@ export default defineEventHandler((event) => {
   // La app y el panel no deben indexarse en buscadores (solo el landing/tienda).
   if (host === 'app.nuditoscol.com' || host === 'admin.nuditoscol.com') {
     setResponseHeader(event, 'X-Robots-Tag', 'noindex, nofollow')
+  }
+
+  // Páginas públicas pero privadas de cada persona: fuera de los buscadores.
+  if (/^\/(login|confirm|verificado|descargar|tienda-de-patrones\/gracias)(\/|$)/.test(path)) {
+    setResponseHeader(event, 'X-Robots-Tag', 'noindex, nofollow')
+  }
+
+  // Páginas iguales para todo el mundo: la red de Vercel guarda una copia para
+  // que carguen al instante. NUNCA con sesión: el HTML llevaría datos de la
+  // usuaria. Y solo en www, porque "/" es otra página en app. y admin.
+  if (host === 'www.nuditoscol.com' && esPaginaFija(path) && !(getHeader(event, 'cookie') ?? '').includes('sb-')) {
+    setResponseHeader(event, 'Vercel-CDN-Cache-Control', 'max-age=3600, stale-while-revalidate=86400')
   }
 
   if (host === 'app.nuditoscol.com') {

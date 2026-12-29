@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'legal' })
-useHead({ title: 'Política de Reembolsos — Nuditos' })
+useSeo(() => ({ titulo: 'Política de Reembolsos — Nuditos', descripcion: 'Cuándo y cómo pedir un reembolso de tu plan de Nuditos o de un patrón de la tienda.', ruta: '/reembolsos' }))
 </script>
 
 <template>

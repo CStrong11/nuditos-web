@@ -10,7 +10,7 @@ const T = {
     entrar: 'Entrar', probar: 'Probar gratis',
     heroBadge: 'Tienda',
     heroTitulo: 'Tienda de Patrones de NuditosCol',
-    heroSub: 'Patrones en PDF listos para descargar. Págalo una vez, téjelo mil veces. 🧶',
+    heroSub: 'Patrones de amigurumi y crochet en PDF, listos para descargar. Págalo una vez, téjelo mil veces. 🧶',
     buscar: 'Buscar por nombre…',
     ordRecientes: 'Más recientes', ordAsc: 'Precio: menor a mayor', ordDesc: 'Precio: mayor a menor',
     chipPreventa: 'Preventa', chipOfertas: 'Ofertas', limpiar: 'Limpiar',
@@ -107,7 +107,11 @@ const T = {
   },
 } as const
 
-export function useTiendaI18n() {
+// `fijo`: páginas que solo existen en un idioma (guías, calculadora). No tocan
+// la preferencia guardada, así su HTML es igual para todos y se puede cachear.
+export function useTiendaI18n(fijo?: Idioma) {
+  if (fijo) return { idioma: ref<Idioma>(fijo), cambiar: (_: Idioma) => {}, t: computed(() => T[fijo] as (typeof T)[Idioma]) }
+
   const cookie = useCookie<Idioma>('nd_idioma', { maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
 
   const idioma = useState<Idioma>('nd_idioma', () => {

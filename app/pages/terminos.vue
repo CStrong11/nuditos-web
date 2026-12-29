@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'legal' })
-useHead({ title: 'Términos y Condiciones — Nuditos' })
+useSeo(() => ({ titulo: 'Términos y Condiciones — Nuditos', descripcion: 'Términos y condiciones de uso de Nuditos, la app de inventario de hilos y costos para tejedoras, y de su tienda de patrones.', ruta: '/terminos' }))
 </script>
 
 <template>

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: false })
-const { t } = useTiendaI18n()
-useHead(() => ({ title: t.value.heroTitulo }))
+const { t, idioma } = useTiendaI18n()
 
 const supabase = useSupabaseClient()
 
@@ -21,6 +20,26 @@ function thumbUrl(path: string | null): string | null {
   return supabase.storage.from('patrones-thumbs').getPublicUrl(path).data.publicUrl
 }
 function efectivo(p: any): number { return Number(p.precio_descuento ?? p.precio) }
+
+// En español (lo que ven los buscadores) el título dice qué se vende, no solo la marca.
+useSeo(() => ({
+  titulo: idioma.value === 'es' ? 'Patrones de amigurumi en PDF: gratis y de pago | Nuditos' : t.value.heroTitulo,
+  descripcion: idioma.value === 'es'
+    ? 'Descarga patrones de amigurumi y crochet en PDF, con fotos del paso a paso. Hay opciones gratis y para cada nivel. Llegan a tu correo, sin crear cuenta.'
+    : t.value.heroSub,
+  ruta: '/tienda-de-patrones',
+  imagen: '/og/tienda.jpg',
+  jsonLd: {
+    '@context': 'https://schema.org',
+    '@graph': [
+      migas([['Nuditos', '/'], ['Patrones de amigurumi', '/tienda-de-patrones']]),
+      {
+        '@type': 'ItemList',
+        itemListElement: (patrones.value ?? []).map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.titulo, url: `${SITIO}/tienda-de-patrones/${p.slug}` })),
+      },
+    ],
+  },
+}))
 
 // --- Filtros ---
 const busqueda = ref('')
@@ -134,7 +153,7 @@ const chipOff = 'padding:11px 16px;border-radius:14px;border:1.5px solid #ECE3D6
           class="t-card t-alza"
         >
           <div class="t-thumb">
-            <img v-if="thumbUrl(p.thumbnail_path)" :src="thumbUrl(p.thumbnail_path)!" :alt="p.titulo" loading="lazy">
+            <img v-if="thumbUrl(p.thumbnail_path)" :src="thumbUrl(p.thumbnail_path)!" :alt="`Patrón de amigurumi ${p.titulo}`" loading="lazy">
             <div v-else class="t-thumb-ph">🧶</div>
             <span v-if="p.estado === 'preventa'" class="t-badge" style="background:#C06B86">{{ t.bPreventa }}</span>
             <span v-else-if="efectivo(p) === 0" class="t-badge" style="background:#4E7A4A">{{ t.bGratis }}</span>
@@ -156,10 +175,27 @@ const chipOff = 'padding:11px 16px;border-radius:14px;border:1.5px solid #ECE3D6
         </NuxtLink>
       </div>
     </section>
+
+    <section v-if="idioma === 'es'" class="t-info">
+      <h2>Patrones de amigurumi en PDF, explicados paso a paso</h2>
+      <p>Cada patrón indica su nivel para que elijas según tu experiencia. Los de principiante son buenos para empezar, y varios son gratis.</p>
+      <h3>¿Cómo recibo el patrón?</h3>
+      <p>Escribes tu correo y ahí te llega el enlace para descargar el PDF. No necesitas crear una cuenta.</p>
+      <h3>¿Los patrones gratis piden tarjeta?</h3>
+      <p>No. Solo tu correo, para enviarte el PDF.</p>
+      <h3>¿Qué es una preventa?</h3>
+      <p>Reservas el patrón antes de que salga y lo recibes en tu correo el día del lanzamiento.</p>
+      <p>¿Vas a vender lo que tejas? Usa la <NuxtLink to="/calculadora-precio-amigurumi">calculadora de precio para amigurumis</NuxtLink> o lee <NuxtLink to="/guias/cuanto-cobrar-por-un-amigurumi">cuánto cobrar por un amigurumi</NuxtLink>.</p>
+    </section>
   </TiendaShell>
 </template>
 
 <style scoped>
+.t-info { max-width: 760px; margin: 0 auto; padding: 0 22px 40px; font-size: 16px; line-height: 1.65; color: #6b6258; }
+.t-info h2 { margin: 0; font-family: 'Baloo 2', Nunito, sans-serif; font-weight: 800; font-size: 28px; line-height: 1.15; color: #4A443D; }
+.t-info h3 { margin: 20px 0 0; font-weight: 800; font-size: 17px; color: #4A443D; }
+.t-info p { margin: 6px 0 0; }
+.t-info a { color: #C06B86; font-weight: 800; }
 .t-alza { transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
 .t-grid {
   display: grid;

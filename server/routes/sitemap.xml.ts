@@ -3,7 +3,7 @@ import { supabaseAdmin } from '../utils/admin'
 // Sitemap dinámico: páginas fijas de la landing/legal + los patrones
 // publicados de la tienda (para que Google los indexe a medida que salen).
 const SITIO = 'https://www.nuditoscol.com'
-const ESTATICAS = ['/', '/tienda-de-patrones', '/terminos', '/privacidad', '/reembolsos', '/ayuda']
+const ESTATICAS = ['/', '/en', '/pt', '/fr', '/calculadora-precio-amigurumi', '/tienda-de-patrones', '/guias', '/ayuda', '/terminos', '/privacidad', '/reembolsos']
 
 export default defineEventHandler(async (event) => {
   let patrones: Array<{ slug: string; actualizado_en: string | null }> = []
@@ -19,6 +19,7 @@ export default defineEventHandler(async (event) => {
 
   const urls = [
     ...ESTATICAS.map((p) => ({ loc: SITIO + p, lastmod: null as string | null })),
+    ...GUIAS.map((g) => ({ loc: `${SITIO}/guias/${g.slug}`, lastmod: g.fecha as string | null })),
     ...patrones.map((p) => ({ loc: `${SITIO}/tienda-de-patrones/${p.slug}`, lastmod: p.actualizado_en })),
   ]
 

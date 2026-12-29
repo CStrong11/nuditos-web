@@ -38,9 +38,12 @@ export default defineNuxtConfig({
     redirectOptions: {
       login: '/login',
       callback: '/confirm',
-      // Públicas: el landing (raíz), legales, ayuda, API, y las rutas del panel
-      // admin (su acceso lo controla el middleware global host-isolation).
-      exclude: ['/', '/verificado', '/terminos', '/privacidad', '/reembolsos', '/ayuda', '/api/**', '/sin-acceso', '/patron/**', '/tienda-de-patrones', '/tienda-de-patrones/**', '/descargar/**'],
+      // Solo estas pantallas piden sesión. Todo lo demás es público y una
+      // dirección que no existe responde 404 (antes mandaba al login, y los
+      // buscadores no podían saber que la página no existía). El panel admin
+      // lo controla el middleware global host-isolation.
+      // OJO: al crear una pantalla privada nueva, agregarla aquí.
+      include: ['/inicio*', '/hilos*', '/insumos*', '/proyectos*', '/resumen*', '/perfil*', '/plan*', '/lanacoins*'],
     },
   },
   app: {

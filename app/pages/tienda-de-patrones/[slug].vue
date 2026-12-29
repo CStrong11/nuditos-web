@@ -5,7 +5,7 @@ const route = useRoute()
 const supabase = useSupabaseClient()
 const user = useSupabaseUser()
 const slug = route.params.slug as string
-const { t } = useTiendaI18n()
+const { t, idioma } = useTiendaI18n()
 
 const { data } = await useAsyncData(`patron-${slug}`, async () => {
   const { data: p, error } = await supabase
@@ -27,7 +27,8 @@ const { data } = await useAsyncData(`patron-${slug}`, async () => {
 
 const patron = computed(() => data.value?.patron ?? null)
 
-useHead(() => ({ title: patron.value ? `${patron.value.titulo} — Nuditos` : 'Patrón — Nuditos' }))
+// Un patrón que no existe (o se despublicó) responde 404, no una página vacía.
+if (import.meta.server && !patron.value) setResponseStatus(useRequestEvent()!, 404)
 
 function thumbUrl(path: string | null): string | null {
   if (!path) return null
@@ -45,6 +46,47 @@ const galeria = computed<string[]>(() => {
 })
 const imgActiva = ref(0)
 watch(patron, () => { imgActiva.value = 0 })
+
+// Título como la gente lo busca: "Patrón de amigurumi Abejita en PDF gratis".
+const nombre = computed(() => (patron.value?.titulo ?? '').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/[\s.]+$/, '').trim())
+useSeo(() => {
+  const p = patron.value
+  const ruta = `/tienda-de-patrones/${slug}`
+  if (!p) return { titulo: 'Patrón no encontrado — Nuditos', ruta, indexar: false }
+  const base = /^patr[oó]n/i.test(nombre.value) ? `${nombre.value} de amigurumi` : `Patrón de amigurumi ${nombre.value}`
+  const precio = esGratis.value ? 'Gratis' : `$${efectivo.value.toFixed(2)} USD`
+  const descripcion = `${base} en PDF. ${precio}${p.dificultad ? `, nivel ${p.dificultad}` : ''}. ${p.descripcion ?? ''}`
+  const imagenes = galeria.value.map(i => thumbUrl(i)!)
+  return {
+    titulo: idioma.value === 'es' ? `${base} en PDF${esGratis.value ? ' gratis' : ''} | Nuditos` : `${nombre.value} — Nuditos`,
+    descripcion,
+    ruta,
+    imagen: imagenes[0],
+    tipo: 'product',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        migas([['Nuditos', '/'], ['Patrones de amigurumi', '/tienda-de-patrones'], [nombre.value, ruta]]),
+        {
+          '@type': 'Product',
+          name: `${base} (PDF)`,
+          description: recortar(p.descripcion || descripcion, 500),
+          image: imagenes,
+          sku: p.slug,
+          category: 'Patrones de amigurumi',
+          brand: { '@type': 'Brand', name: 'Nuditos.Col' },
+          offers: {
+            '@type': 'Offer',
+            url: SITIO + ruta,
+            price: efectivo.value.toFixed(2),
+            priceCurrency: 'USD',
+            availability: `https://schema.org/${p.estado === 'preventa' ? 'PreOrder' : 'InStock'}`,
+          },
+        },
+      ],
+    },
+  }
+})
 
 // --- Compra ---
 const modalAbierto = ref(false)
@@ -96,7 +138,7 @@ async function comprar() {
           <!-- Galería -->
           <div>
             <div style="position:relative;aspect-ratio:1/1;border:1px solid #ECE3D6;border-radius:24px;overflow:hidden;background:#F9EFE6">
-              <img v-if="galeria.length" :src="thumbUrl(galeria[imgActiva])!" :alt="patron.titulo" style="width:100%;height:100%;object-fit:cover">
+              <img v-if="galeria.length" :src="thumbUrl(galeria[imgActiva])!" :alt="`Patrón de amigurumi ${nombre}`" style="width:100%;height:100%;object-fit:cover">
               <div v-else style="display:flex;align-items:center;justify-content:center;height:100%;font-size:72px">🧶</div>
               <span v-if="patron.estado === 'preventa'" style="position:absolute;left:14px;top:14px;padding:5px 14px;border-radius:999px;background:#C06B86;color:#fff;font-size:13px;font-weight:800">{{ t.bPreventa }}</span>
             </div>
