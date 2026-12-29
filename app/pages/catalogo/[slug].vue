@@ -19,11 +19,11 @@ const fotos = computed(() => producto.value?.fotos ?? [])
 useSeo(() => {
   const p = producto.value
   const ruta = `/catalogo/${slug}`
-  if (!p) return { titulo: 'Producto no encontrado — Nuditos', ruta, indexar: false }
+  if (!p) return { titulo: 'Producto no encontrado — NuditosCol', ruta, indexar: false }
   const imagenes = fotos.value.map(f => supabase.storage.from('catalogo').getPublicUrl(f).data.publicUrl)
   const descripcion = `${p.titulo}, tejido a mano por encargo. ${precioCatalogo(p)}${p.precio != null ? ' COP' : ''}. ${p.descripcion ?? ''}`
   return {
-    titulo: `${p.titulo} · Tejido a mano por encargo | Nuditos`,
+    titulo: `${p.titulo} · Tejido a mano por encargo | NuditosCol`,
     descripcion,
     ruta,
     imagen: imagenes[0],
@@ -31,7 +31,7 @@ useSeo(() => {
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
-        migas([['Nuditos', '/'], ['Catálogo', '/catalogo'], [p.titulo, ruta]]),
+        migas([['NuditosCol', '/'], ['Catálogo', '/catalogo'], [p.titulo, ruta]]),
         // Google exige precio en los productos: sin precio no se declara.
         ...(p.precio != null ? [{
           '@type': 'Product',
@@ -40,7 +40,7 @@ useSeo(() => {
           image: imagenes,
           sku: p.slug,
           ...(p.categoria ? { category: p.categoria } : {}),
-          brand: { '@type': 'Brand', name: 'Nuditos.Col' },
+          brand: { '@type': 'Brand', name: 'NuditosCol' },
           offers: { '@type': 'Offer', url: SITIO + ruta, price: String(p.precio), priceCurrency: 'COP', availability: 'https://schema.org/MadeToOrder' },
         }] : []),
       ],

@@ -10,7 +10,7 @@ const { data: producto } = await useAsyncData(`admin-catalogo-${id}`, async () =
   return data as FilaCatalogo | null
 })
 
-useHead({ title: () => `${producto.value?.titulo ?? 'Producto'} — Admin Nuditos` })
+useHead({ title: () => `${producto.value?.titulo ?? 'Producto'} — Admin NuditosCol` })
 
 const confirmar = ref(false)
 const borrando = ref(false)

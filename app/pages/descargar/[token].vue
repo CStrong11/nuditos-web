@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: false })
-useHead({ title: 'Descargar patrón — Nuditos' })
+useHead({ title: 'Descargar patrón — NuditosCol' })
 
 const route = useRoute()
 const token = route.params.token as string
@@ -31,7 +31,7 @@ onMounted(pedir)
 <template>
   <main class="flex min-h-screen items-center justify-center bg-crema px-4">
     <div class="w-full max-w-sm rounded-3xl border border-borde bg-blanco p-8 text-center">
-      <div class="text-2xl font-bold text-rosa">nuditos</div>
+      <div class="text-2xl font-bold text-rosa">nuditoscol</div>
 
       <template v-if="cargando">
         <p class="mt-6 text-sm text-texto2">Preparando tu descarga…</p>

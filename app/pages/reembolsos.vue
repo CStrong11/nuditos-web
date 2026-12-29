@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'legal' })
-useSeo(() => ({ titulo: 'Política de Reembolsos — Nuditos', descripcion: 'Cuándo y cómo pedir un reembolso de tu plan de Nuditos o de un patrón de la tienda.', ruta: '/reembolsos' }))
+useSeo(() => ({ titulo: 'Política de Reembolsos — NuditosCol', descripcion: 'Cuándo y cómo pedir un reembolso de tu plan de NuditosCol o de un patrón de la tienda.', ruta: '/reembolsos' }))
 </script>
 
 <template>
@@ -10,7 +10,7 @@ useSeo(() => ({ titulo: 'Política de Reembolsos — Nuditos', descripcion: 'Cu�
 
     <p>
       Esta política explica en qué casos puedes solicitar la devolución del dinero de tu suscripción a
-      Nuditos. Se rige por la <strong>Ley 1480 de 2011 (Estatuto del Consumidor)</strong> de Colombia.
+      NuditosCol. Se rige por la <strong>Ley 1480 de 2011 (Estatuto del Consumidor)</strong> de Colombia.
     </p>
 
     <h2>1. Prueba gratuita: paga solo si te convence</h2>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const props = defineProps<{ error: { statusCode?: number } }>()
 const noExiste = computed(() => props.error?.statusCode === 404)
-useHead({ title: 'Nuditos', meta: [{ name: 'robots', content: 'noindex' }] })
+useHead({ title: 'NuditosCol', meta: [{ name: 'robots', content: 'noindex' }] })
 </script>
 
 <template>

@@ -3,7 +3,7 @@ import { supabaseAdmin } from '../utils/admin'
 // Sitemap dinámico: páginas fijas de la landing/legal + los patrones
 // publicados de la tienda (para que Google los indexe a medida que salen).
 const SITIO = 'https://www.nuditoscol.com'
-const ESTATICAS = ['/', '/en', '/pt', '/fr', '/calculadora-precio-amigurumi', '/tienda-de-patrones', '/guias', '/ayuda', '/terminos', '/privacidad', '/reembolsos']
+const ESTATICAS = ['/', '/en', '/pt', '/fr', '/calculadora-precio-amigurumi', '/tienda-de-patrones', '/guias', '/sobre-nosotros', '/ayuda', '/terminos', '/privacidad', '/reembolsos']
 
 export default defineEventHandler(async (event) => {
   let patrones: Array<{ slug: string; actualizado_en: string | null }> = []
@@ -24,12 +24,20 @@ export default defineEventHandler(async (event) => {
     catalogo = data ?? []
   } catch { /* sin service key (local) */ }
 
+  let blog: Array<{ slug: string; actualizado_en: string | null }> = []
+  try {
+    const { data } = await supabaseAdmin().from('blog').select('slug, actualizado_en').eq('estado', 'publicado')
+    blog = data ?? []
+  } catch { /* sin service key (local) */ }
+
   const urls = [
     ...ESTATICAS.map((p) => ({ loc: SITIO + p, lastmod: null as string | null })),
     ...GUIAS.map((g) => ({ loc: `${SITIO}/guias/${g.slug}`, lastmod: g.fecha as string | null })),
     ...patrones.map((p) => ({ loc: `${SITIO}/tienda-de-patrones/${p.slug}`, lastmod: p.actualizado_en })),
     ...(catalogo.length ? [{ loc: `${SITIO}/catalogo`, lastmod: null as string | null }] : []),
     ...catalogo.map((p) => ({ loc: `${SITIO}/catalogo/${p.slug}`, lastmod: p.actualizado_en })),
+    ...(blog.length ? [{ loc: `${SITIO}/blog`, lastmod: null as string | null }] : []),
+    ...blog.map((a) => ({ loc: `${SITIO}/blog/${a.slug}`, lastmod: a.actualizado_en })),
   ]
 
   const cuerpo = urls

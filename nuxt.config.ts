@@ -66,7 +66,7 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
-      title: 'Nuditos — tu inventario de hilos',
+      title: 'NuditosCol — tu inventario de hilos',
       htmlAttrs: { lang: 'es' },
       meta: [
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
@@ -74,7 +74,7 @@ export default defineNuxtConfig({
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
-        { name: 'apple-mobile-web-app-title', content: 'Nuditos' },
+        { name: 'apple-mobile-web-app-title', content: 'NuditosCol' },
         { name: 'theme-color', content: '#FBF6EE' },
       ],
       link: [
@@ -87,8 +87,8 @@ export default defineNuxtConfig({
     registerType: 'autoUpdate',
     manifest: {
       id: '/',
-      name: 'Nuditos — tu inventario de hilos',
-      short_name: 'Nuditos',
+      name: 'NuditosCol — tu inventario de hilos',
+      short_name: 'NuditosCol',
       description: 'Inventario de hilos, proyectos de tejido y gastos',
       lang: 'es',
       display: 'standalone',

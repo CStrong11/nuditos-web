@@ -9,11 +9,11 @@ const OG_LOCALE: Record<string, string> = { es: 'es_CO', en: 'en_US', pt: 'pt_BR
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'Organization', '@id': `${SITIO}/#org`, name: 'Nuditos', url: SITIO, logo: `${SITIO}/nuditos-logo.png` },
-    { '@type': 'WebSite', '@id': `${SITIO}/#web`, url: SITIO, name: 'Nuditos', inLanguage: 'es', publisher: { '@id': `${SITIO}/#org` } },
+    ORGANIZACION,
+    { '@type': 'WebSite', '@id': `${SITIO}/#web`, url: SITIO, name: MARCA, alternateName: ['Nuditos Col', 'nuditoscol.com'], inLanguage: 'es', publisher: { '@id': `${SITIO}/#org` } },
     {
       '@type': 'SoftwareApplication',
-      name: 'Nuditos',
+      name: 'NuditosCol',
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'Web, iOS, Android (PWA)',
       url: SITIO,
@@ -25,11 +25,11 @@ const jsonLd = {
     {
       '@type': 'FAQPage',
       mainEntity: [
-        { '@type': 'Question', name: '¿Qué es Nuditos?', acceptedAnswer: { '@type': 'Answer', text: 'Nuditos es una app web y móvil (PWA) para tejedoras y artesanas que venden crochet y amigurumi. Lleva el inventario de hilos e insumos, los proyectos y calcula el costo real y el precio de cada pieza, incluyendo la mano de obra. Está en español, inglés, portugués y francés.' } },
-        { '@type': 'Question', name: '¿Cómo llevar el inventario de hilos y calcular lo que cuesta un tejido?', acceptedAnswer: { '@type': 'Answer', text: 'Con Nuditos registras tus ovillos e insumos, descuentas lo que usas en cada proyecto y la app te dice cuánto material te queda y cuánto costó cada pieza, incluyendo tu valor por hora.' } },
-        { '@type': 'Question', name: '¿Cómo sé cuánto cobrar por un amigurumi?', acceptedAnswer: { '@type': 'Answer', text: 'Con Nuditos registras el hilo y los insumos que usó el proyecto y tu valor por hora; la app suma materiales más mano de obra y te da el costo real para ponerle precio.' } },
-        { '@type': 'Question', name: '¿Cuánto cuesta Nuditos?', acceptedAnswer: { '@type': 'Answer', text: 'Tiene 14 días gratis sin tarjeta y planes desde 5 USD al mes, más económicos en trimestral, semestral y anual. Además puedes ganar días gratis con LanaCoins y comprando patrones.' } },
-        { '@type': 'Question', name: '¿Dónde comprar patrones de crochet o amigurumi en PDF?', acceptedAnswer: { '@type': 'Answer', text: 'En la tienda de Nuditos, en nuditoscol.com/tienda-de-patrones: patrones en PDF para descargar al instante tras la compra.' } },
+        { '@type': 'Question', name: '¿Qué es NuditosCol?', acceptedAnswer: { '@type': 'Answer', text: 'NuditosCol es una app web y móvil (PWA) para tejedoras y artesanas que venden crochet y amigurumi. Lleva el inventario de hilos e insumos, los proyectos y calcula el costo real y el precio de cada pieza, incluyendo la mano de obra. Está en español, inglés, portugués y francés.' } },
+        { '@type': 'Question', name: '¿Cómo llevar el inventario de hilos y calcular lo que cuesta un tejido?', acceptedAnswer: { '@type': 'Answer', text: 'Con NuditosCol registras tus ovillos e insumos, descuentas lo que usas en cada proyecto y la app te dice cuánto material te queda y cuánto costó cada pieza, incluyendo tu valor por hora.' } },
+        { '@type': 'Question', name: '¿Cómo sé cuánto cobrar por un amigurumi?', acceptedAnswer: { '@type': 'Answer', text: 'Con NuditosCol registras el hilo y los insumos que usó el proyecto y tu valor por hora; la app suma materiales más mano de obra y te da el costo real para ponerle precio.' } },
+        { '@type': 'Question', name: '¿Cuánto cuesta NuditosCol?', acceptedAnswer: { '@type': 'Answer', text: 'Tiene 14 días gratis sin tarjeta y planes desde 5 USD al mes, más económicos en trimestral, semestral y anual. Además puedes ganar días gratis con LanaCoins y comprando patrones.' } },
+        { '@type': 'Question', name: '¿Dónde comprar patrones de crochet o amigurumi en PDF?', acceptedAnswer: { '@type': 'Answer', text: 'En la tienda de NuditosCol, en nuditoscol.com/tienda-de-patrones: patrones en PDF para descargar al instante tras la compra.' } },
       ],
     },
   ],
@@ -87,15 +87,15 @@ const T = {
     entrar: 'Entrar', probar: 'Probar gratis',
     cargando: 'tejiendo tu inventario…',
     heroBadge: '🧶 Para tejedoras que venden',
-    seoTitle: 'App para tejedoras: inventario de hilos y costos | Nuditos',
-    seoDesc: 'Lleva tu inventario de hilos e insumos y calcula cuánto te costó cada amigurumi, con materiales y horas. Para tejedoras que venden. 14 días gratis.',
-    heroT1: 'Tú sabes tejer.', heroT2: 'Nuditos sabe cuánto te costó.',
+    seoTitle: 'NuditosCol: app para tejedoras, patrones y amigurumis',
+    seoDesc: 'NuditosCol es la app para tejedoras que venden: inventario de hilos y costo real de cada amigurumi. También patrones en PDF y amigurumis por encargo.',
+    heroT1: 'Tú sabes tejer.', heroT2: 'NuditosCol sabe cuánto te costó.',
     heroP: 'Tu hilero, tus insumos y tus proyectos en un solo lugar. Registra lo que usas y la app calcula sola cuántos ovillos te quedan y cuánto material se llevó cada amigurumi. Sin planillas, sin adivinar el precio.',
     heroCta1: 'Crear cuenta gratis', heroCta2: 'Entrar a la app',
     heroCk1: '✅ 14 días gratis', heroCk2: '✅ Entra con Google', heroCk3: '✅ Nada que descargar',
     heroChip1: '47 hilos · 70 ovillos', heroChip2: '1 con stock bajo',
     m1: 'sin planillas', m2: 'sin cuadernos perdidos', m3: 'sin adivinar el precio', m4: 'sin contar ovillos a mano',
-    fnBadge: 'Qué hace Nuditos', fnT: 'Cinco pestañas, cero cuentas a mano',
+    fnBadge: 'Qué hace NuditosCol', fnT: 'Cinco pestañas, cero cuentas a mano',
     fnP: 'Todo lo que registras se conecta: un uso de hilo baja tu inventario, sube el consumo del mes y suma al costo del proyecto. Una sola vez, en un solo lugar.',
     f1T: 'Todo tu hilero, contado',
     f1P: 'Cada hilo con su marca, color, foto y precio. Registras lo que gastaste tejiendo con «− usar» y lo que compraste con «+ reponer». Si le pones peso y metros por ovillo, puedes escribir la cantidad en gramos, metros u ovillos y la app convierte sola.',
@@ -113,9 +113,9 @@ const T = {
     cResP2: 'Cambia el período (este mes, el pasado, los últimos tres) y mira de una qué proyecto se llevó más.',
     cPerT: 'A tu gusto',
     cPerP1: 'Tema claro, oscuro o el del sistema, y cinco colores para la app: rosa, durazno, verde, celeste y lila. Se guarda en tu cuenta, así que se ve igual en todos tus dispositivos.',
-    cPerP2: 'Define el valor de tu hora y Nuditos calcula la mano de obra de cada proyecto.',
+    cPerP2: 'Define el valor de tu hora y NuditosCol calcula la mano de obra de cada proyecto.',
     insBadge: 'Sin tiendas, sin descargas',
-    insT: 'Nuditos vive en tu navegador y en tu pantalla de inicio',
+    insT: 'NuditosCol vive en tu navegador y en tu pantalla de inicio',
     insP: 'Es una web app: no hay archivo que instalar ni APK que buscar. Entras con tu correo, tu usuario o con Google, y si quieres la dejas como un ícono más en el teléfono.',
     insIphoneT: 'En iPhone',
     insIphone1: 'Abre la web en Safari.', insIphone2: 'Toca Compartir, el cuadrito con la flecha.', insIphone3: 'Elige «Añadir a pantalla de inicio».',
@@ -144,7 +144,7 @@ const T = {
     ftProducto: 'Producto', ftAyuda: 'Ayuda', ftLegal: 'Legal',
     ftCentroAyuda: 'Centro de ayuda', ftSoporte: 'Escribir a soporte',
     ftTerminos: 'Términos', ftPrivacidad: 'Privacidad', ftReembolsos: 'Reembolsos',
-    ftCopy: '© 2026 Nuditos · Hecho con hilo y cariño 🧶',
+    ftCopy: '© 2026 NuditosCol · Hecho con hilo y cariño 🧶',
   },
   en: {
     funciones: 'Features', instalar: 'Install', precios: 'Pricing',
@@ -155,15 +155,15 @@ const T = {
     entrar: 'Log in', probar: 'Try it free',
     cargando: 'weaving your inventory…',
     heroBadge: '🧶 For makers who sell',
-    seoTitle: 'Yarn inventory & cost app for crochet sellers | Nuditos',
+    seoTitle: 'Yarn inventory & cost app for crochet sellers | NuditosCol',
     seoDesc: 'Track your yarn and supplies and know what each amigurumi really cost, materials and hours included. For makers who sell. 14 days free.',
-    heroT1: 'You know how to crochet.', heroT2: 'Nuditos knows what it cost you.',
+    heroT1: 'You know how to crochet.', heroT2: 'NuditosCol knows what it cost you.',
     heroP: 'Your yarn, your supplies and your projects in one place. Log what you use and the app works out how many skeins you have left and how much material each amigurumi took. No spreadsheets, no guessing the price.',
     heroCta1: 'Create free account', heroCta2: 'Go to the app',
     heroCk1: '✅ 14 days free', heroCk2: '✅ Sign in with Google', heroCk3: '✅ Nothing to download',
     heroChip1: '47 yarns · 70 skeins', heroChip2: '1 low on stock',
     m1: 'no spreadsheets', m2: 'no lost notebooks', m3: 'no guessing the price', m4: 'no counting skeins by hand',
-    fnBadge: 'What Nuditos does', fnT: 'Five tabs, zero math by hand',
+    fnBadge: 'What NuditosCol does', fnT: 'Five tabs, zero math by hand',
     fnP: 'Everything you log connects: a yarn use lowers your inventory, raises the month’s consumption and adds to the project’s cost. Once, in one place.',
     f1T: 'Your whole yarn stash, counted',
     f1P: 'Each yarn with its brand, color, photo and price. Log what you used while crocheting with “− use” and what you bought with “+ restock”. Add weight and meters per skein, and you can enter the amount in grams, meters or skeins — the app converts it for you.',
@@ -181,9 +181,9 @@ const T = {
     cResP2: 'Switch the period (this month, last month, the last three) and see at a glance which project cost the most.',
     cPerT: 'Made your way',
     cPerP1: 'Light, dark or system theme, and five app colors: pink, peach, green, blue and lilac. It’s saved to your account, so it looks the same on all your devices.',
-    cPerP2: 'Set your hourly rate and Nuditos calculates the labor for each project.',
+    cPerP2: 'Set your hourly rate and NuditosCol calculates the labor for each project.',
     insBadge: 'No stores, no downloads',
-    insT: 'Nuditos lives in your browser and on your home screen',
+    insT: 'NuditosCol lives in your browser and on your home screen',
     insP: 'It’s a web app: no file to install, no APK to hunt for. Sign in with your email, your username or Google, and if you like, keep it as one more icon on your phone.',
     insIphoneT: 'On iPhone',
     insIphone1: 'Open the site in Safari.', insIphone2: 'Tap Share, the box with the arrow.', insIphone3: 'Choose “Add to Home Screen”.',
@@ -212,7 +212,7 @@ const T = {
     ftProducto: 'Product', ftAyuda: 'Help', ftLegal: 'Legal',
     ftCentroAyuda: 'Help center', ftSoporte: 'Contact support',
     ftTerminos: 'Terms', ftPrivacidad: 'Privacy', ftReembolsos: 'Refunds',
-    ftCopy: '© 2026 Nuditos · Made with yarn and love 🧶',
+    ftCopy: '© 2026 NuditosCol · Made with yarn and love 🧶',
   },
   pt: {
     funciones: 'Recursos', instalar: 'Instalar', precios: 'Preços',
@@ -223,15 +223,15 @@ const T = {
     entrar: 'Entrar', probar: 'Testar grátis',
     cargando: 'tricotando seu estoque…',
     heroBadge: '🧶 Para artesãs que vendem',
-    seoTitle: 'App para artesãs: estoque de fios e custos | Nuditos',
+    seoTitle: 'App para artesãs: estoque de fios e custos | NuditosCol',
     seoDesc: 'Controle seus fios e insumos e calcule quanto custou cada amigurumi, com materiais e horas. Para artesãs que vendem. 14 dias grátis.',
-    heroT1: 'Você sabe tricotar.', heroT2: 'O Nuditos sabe quanto custou.',
+    heroT1: 'Você sabe tricotar.', heroT2: 'O NuditosCol sabe quanto custou.',
     heroP: 'Seus fios, seus insumos e seus projetos em um só lugar. Registre o que usa e o app calcula sozinho quantos novelos sobraram e quanto material cada amigurumi levou. Sem planilhas, sem chutar o preço.',
     heroCta1: 'Criar conta grátis', heroCta2: 'Ir para o app',
     heroCk1: '✅ 14 dias grátis', heroCk2: '✅ Entrar com Google', heroCk3: '✅ Nada para baixar',
     heroChip1: '47 fios · 70 novelos', heroChip2: '1 com estoque baixo',
     m1: 'sem planilhas', m2: 'sem cadernos perdidos', m3: 'sem chutar o preço', m4: 'sem contar novelos na mão',
-    fnBadge: 'O que o Nuditos faz', fnT: 'Cinco abas, zero contas na mão',
+    fnBadge: 'O que o NuditosCol faz', fnT: 'Cinco abas, zero contas na mão',
     fnP: 'Tudo o que você registra se conecta: um uso de fio baixa seu estoque, sobe o consumo do mês e soma ao custo do projeto. Uma só vez, em um só lugar.',
     f1T: 'Todo o seu estoque de fios, contado',
     f1P: 'Cada fio com sua marca, cor, foto e preço. Registre o que gastou tricotando com «− usar» e o que comprou com «+ repor». Se informar peso e metros por novelo, pode escrever a quantidade em gramas, metros ou novelos e o app converte sozinho.',
@@ -249,9 +249,9 @@ const T = {
     cResP2: 'Mude o período (este mês, o passado, os últimos três) e veja na hora qual projeto levou mais.',
     cPerT: 'Do seu jeito',
     cPerP1: 'Tema claro, escuro ou o do sistema, e cinco cores para o app: rosa, pêssego, verde, azul e lilás. Fica salvo na sua conta, então aparece igual em todos os seus dispositivos.',
-    cPerP2: 'Defina o valor da sua hora e o Nuditos calcula a mão de obra de cada projeto.',
+    cPerP2: 'Defina o valor da sua hora e o NuditosCol calcula a mão de obra de cada projeto.',
     insBadge: 'Sem lojas, sem downloads',
-    insT: 'O Nuditos vive no seu navegador e na sua tela inicial',
+    insT: 'O NuditosCol vive no seu navegador e na sua tela inicial',
     insP: 'É um web app: nenhum arquivo para instalar nem APK para procurar. Você entra com seu e-mail, seu usuário ou com o Google e, se quiser, deixa como mais um ícone no celular.',
     insIphoneT: 'No iPhone',
     insIphone1: 'Abra o site no Safari.', insIphone2: 'Toque em Compartilhar, o quadradinho com a seta.', insIphone3: 'Escolha «Adicionar à Tela de Início».',
@@ -280,7 +280,7 @@ const T = {
     ftProducto: 'Produto', ftAyuda: 'Ajuda', ftLegal: 'Jurídico',
     ftCentroAyuda: 'Central de ajuda', ftSoporte: 'Falar com o suporte',
     ftTerminos: 'Termos', ftPrivacidad: 'Privacidade', ftReembolsos: 'Reembolsos',
-    ftCopy: '© 2026 Nuditos · Feito com fio e carinho 🧶',
+    ftCopy: '© 2026 NuditosCol · Feito com fio e carinho 🧶',
   },
   fr: {
     funciones: 'Fonctionnalités', instalar: 'Installer', precios: 'Tarifs',
@@ -291,15 +291,15 @@ const T = {
     entrar: 'Se connecter', probar: 'Essayer gratuitement',
     cargando: 'tricotage de votre inventaire…',
     heroBadge: '🧶 Pour les créatrices qui vendent',
-    seoTitle: 'Appli de stock de fils et de coûts pour créatrices | Nuditos',
+    seoTitle: 'Appli de stock de fils et de coûts pour créatrices | NuditosCol',
     seoDesc: 'Suivez vos fils et fournitures et calculez le vrai coût de chaque amigurumi, matériel et heures compris. 14 jours gratuits.',
-    heroT1: 'Vous savez crocheter.', heroT2: 'Nuditos sait ce que ça vous a coûté.',
+    heroT1: 'Vous savez crocheter.', heroT2: 'NuditosCol sait ce que ça vous a coûté.',
     heroP: 'Vos fils, vos fournitures et vos projets au même endroit. Notez ce que vous utilisez et l’appli calcule seule combien de pelotes il vous reste et combien de matière chaque amigurumi a demandé. Sans tableurs, sans deviner le prix.',
     heroCta1: 'Créer un compte gratuit', heroCta2: 'Ouvrir l’appli',
     heroCk1: '✅ 14 jours gratuits', heroCk2: '✅ Connexion avec Google', heroCk3: '✅ Rien à télécharger',
     heroChip1: '47 fils · 70 pelotes', heroChip2: '1 en stock faible',
     m1: 'sans tableurs', m2: 'sans carnets perdus', m3: 'sans deviner le prix', m4: 'sans compter les pelotes à la main',
-    fnBadge: 'Ce que fait Nuditos', fnT: 'Cinq onglets, zéro calcul à la main',
+    fnBadge: 'Ce que fait NuditosCol', fnT: 'Cinq onglets, zéro calcul à la main',
     fnP: 'Tout ce que vous notez se connecte : une utilisation de fil baisse votre stock, augmente la consommation du mois et s’ajoute au coût du projet. Une seule fois, à un seul endroit.',
     f1T: 'Tout votre stock de fils, compté',
     f1P: 'Chaque fil avec sa marque, sa couleur, sa photo et son prix. Notez ce que vous avez utilisé en crochetant avec « − utiliser » et ce que vous avez acheté avec « + réapprovisionner ». Avec le poids et les mètres par pelote, saisissez la quantité en grammes, mètres ou pelotes : l’appli convertit toute seule.',
@@ -317,9 +317,9 @@ const T = {
     cResP2: 'Changez la période (ce mois-ci, le précédent, les trois derniers) et voyez d’un coup quel projet a coûté le plus.',
     cPerT: 'À votre goût',
     cPerP1: 'Thème clair, sombre ou système, et cinq couleurs pour l’appli : rose, pêche, vert, bleu et lilas. C’est enregistré sur votre compte, donc identique sur tous vos appareils.',
-    cPerP2: 'Définissez le tarif de votre heure et Nuditos calcule la main-d’œuvre de chaque projet.',
+    cPerP2: 'Définissez le tarif de votre heure et NuditosCol calcule la main-d’œuvre de chaque projet.',
     insBadge: 'Sans magasins, sans téléchargements',
-    insT: 'Nuditos vit dans votre navigateur et sur votre écran d’accueil',
+    insT: 'NuditosCol vit dans votre navigateur et sur votre écran d’accueil',
     insP: 'C’est une web app : aucun fichier à installer ni APK à chercher. Connectez-vous avec votre e-mail, votre identifiant ou Google, et si vous voulez, gardez-la comme une icône de plus sur le téléphone.',
     insIphoneT: 'Sur iPhone',
     insIphone1: 'Ouvrez le site dans Safari.', insIphone2: 'Touchez Partager, le carré avec la flèche.', insIphone3: 'Choisissez « Sur l’écran d’accueil ».',
@@ -348,7 +348,7 @@ const T = {
     ftProducto: 'Produit', ftAyuda: 'Aide', ftLegal: 'Mentions légales',
     ftCentroAyuda: 'Centre d’aide', ftSoporte: 'Contacter le support',
     ftTerminos: 'Conditions', ftPrivacidad: 'Confidentialité', ftReembolsos: 'Remboursements',
-    ftCopy: '© 2026 Nuditos · Fait avec du fil et de l’amour 🧶',
+    ftCopy: '© 2026 NuditosCol · Fait avec du fil et de l’amour 🧶',
   },
 } as const
 
@@ -508,9 +508,9 @@ onBeforeUnmount(() => {
       <div style="position:absolute;top:14%;left:12%;font-size:64px;line-height:1;color:#F6D7E0;animation:nd-gira 22s linear infinite">✿</div>
       <div style="position:absolute;bottom:16%;right:14%;font-size:46px;line-height:1;color:#DCEDD8;animation:nd-giralento 18s linear infinite">❀</div>
       <div style="position:absolute;bottom:22%;left:18%;width:64px;height:64px;border-radius:999px;background:repeating-conic-gradient(from 0deg,#F6D7E0 0deg 22deg,#D6E6F2 22deg 44deg);opacity:.7;animation:nd-float 4.5s ease-in-out infinite"></div>
-      <img src="/logo-web.webp" alt="Nuditos" style="width:190px;animation:nd-rebote 2.4s ease-in-out infinite">
+      <img src="/logo-web.webp" alt="NuditosCol" style="width:190px;animation:nd-rebote 2.4s ease-in-out infinite">
       <div style="text-align:center">
-        <p style="margin:0;font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:40px;letter-spacing:-.02em;color:#C06B86">nuditos</p>
+        <p style="margin:0;font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:40px;letter-spacing:-.02em;color:#C06B86">nuditoscol</p>
         <p style="margin:4px 0 0;font-size:15px;color:#9A9085">{{ t.cargando }}</p>
       </div>
       <div style="width:200px;height:10px;border-radius:999px;background:#F1E7DA;overflow:hidden">
@@ -552,7 +552,7 @@ onBeforeUnmount(() => {
             <div style="position:absolute;inset:-26px -22px;border-radius:60px;background:radial-gradient(circle at 50% 40%,#F6D7E0 0%,rgba(246,215,224,0) 68%);filter:blur(2px)"></div>
             <div style="position:relative;width:clamp(230px,26vw,282px);border-radius:46px;padding:9px;background:linear-gradient(155deg,#5b544c,#2f2a25);box-shadow:0 34px 60px -22px rgba(74,68,61,.55);animation:nd-float 9s ease-in-out infinite">
               <div style="border-radius:38px;overflow:hidden;background:#FBF6EE">
-                <img src="/capturas/hilos.jpg" alt="Lista de hilos en Nuditos" style="display:block;width:100%">
+                <img src="/capturas/hilos.jpg" alt="Lista de hilos en NuditosCol" style="display:block;width:100%">
               </div>
             </div>
             <div style="position:absolute;transform:rotate(-8deg);bottom:52px;left:-38px;padding:10px 15px;border-radius:16px;background:#fff;border:1.5px solid #ECE3D6;box-shadow:0 12px 26px -14px rgba(74,68,61,.4);font-size:13px;font-weight:800;color:#4E7A4A">{{ t.heroChip1 }}</div>
@@ -833,7 +833,7 @@ onBeforeUnmount(() => {
         <div style="flex:0 1 300px">
           <div style="display:flex;align-items:center;gap:10px">
             <img src="/logo-web.webp" alt="" style="width:42px">
-            <span style="font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:24px;color:#C06B86">nuditos</span>
+            <span style="font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:24px;color:#C06B86">nuditoscol</span>
           </div>
           <p style="margin:12px 0 0;font-size:14px;line-height:1.6;color:#9A9085">{{ t.ftTagline }}</p>
         </div>
@@ -847,11 +847,14 @@ onBeforeUnmount(() => {
             <NuxtLink v-if="idioma === 'es'" to="/catalogo">Catálogo por encargo</NuxtLink>
             <NuxtLink v-if="idioma === 'es'" to="/calculadora-precio-amigurumi">Calculadora de precio</NuxtLink>
             <NuxtLink v-if="idioma === 'es'" to="/guias">Guías</NuxtLink>
+            <NuxtLink v-if="idioma === 'es'" to="/blog">Blog</NuxtLink>
           </div>
           <div style="display:flex;flex-direction:column">
             <span style="font-weight:800;color:#4A443D;margin-bottom:4px">{{ t.ftAyuda }}</span>
+            <NuxtLink v-if="idioma === 'es'" to="/sobre-nosotros">Sobre nosotros</NuxtLink>
             <NuxtLink to="/ayuda">{{ t.ftCentroAyuda }}</NuxtLink>
-            <a href="mailto:cristianvabusiness@gmail.com?subject=Ayuda%20con%20Nuditos">{{ t.ftSoporte }}</a>
+            <a href="mailto:cristianvabusiness@gmail.com?subject=Ayuda%20con%20NuditosCol">{{ t.ftSoporte }}</a>
+            <a :href="INSTAGRAM" target="_blank" rel="noopener me">Instagram</a>
           </div>
           <div style="display:flex;flex-direction:column">
             <span style="font-weight:800;color:#4A443D;margin-bottom:4px">{{ t.ftLegal }}</span>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: false })
-useHead({ title: 'Correo verificado — Nuditos' })
+useHead({ title: 'Correo verificado — NuditosCol' })
 
 const segundos = ref(5)
 let timer: ReturnType<typeof setInterval> | null = null
@@ -23,7 +23,7 @@ onBeforeUnmount(() => {
 <template>
   <main class="flex min-h-screen items-center justify-center bg-crema px-4">
     <div class="w-full max-w-sm rounded-3xl border border-borde bg-blanco p-8 text-center">
-      <img src="/nuditos-logo.png" alt="Nuditos" class="mx-auto mb-3 h-16 w-auto">
+      <img src="/nuditos-logo.png" alt="NuditosCol" class="mx-auto mb-3 h-16 w-auto">
       <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-verde-bg text-3xl">
         ✅
       </div>

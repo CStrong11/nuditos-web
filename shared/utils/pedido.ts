@@ -39,7 +39,7 @@ export function mensajePedido(d: DatosPedido, sitio: string): string {
   const desde = p?.precio_desde ? 'desde ' : ''
   const fecha = d.fecha ? d.fecha.split('-').reverse().join('/') : ''
   return [
-    '¡Hola! 🧶 Vengo del catálogo de Nuditos y quiero hacer este pedido:',
+    '¡Hola! 🧶 Vengo del catálogo de NuditosCol y quiero hacer este pedido:',
     '',
     `*${p ? p.titulo.trim() : 'Pedido personalizado'}*`,
     `Cantidad: ${d.cantidad}`,

@@ -20,13 +20,13 @@ const categoria = ref<string | null>(null)
 const visibles = computed(() => categoria.value ? productos.value.filter(p => p.categoria === categoria.value) : productos.value)
 
 useSeo(() => ({
-  titulo: 'Amigurumis por encargo hechos a mano en Colombia | Nuditos',
+  titulo: 'Amigurumis por encargo hechos a mano en Colombia | NuditosCol',
   descripcion: 'Elige tu amigurumi tejido a mano, cotízalo en la página y pídelo por WhatsApp. Pagas 50% para iniciar y 50% al momento de la entrega.',
   ruta: '/catalogo',
   jsonLd: {
     '@context': 'https://schema.org',
     '@graph': [
-      migas([['Nuditos', '/'], ['Catálogo', '/catalogo']]),
+      migas([['NuditosCol', '/'], ['Catálogo', '/catalogo']]),
       { '@type': 'ItemList', itemListElement: productos.value.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.titulo, url: `${SITIO}/catalogo/${p.slug}` })) },
     ],
   },

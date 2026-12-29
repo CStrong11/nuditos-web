@@ -39,15 +39,15 @@ function plantilla(titulo: string, cuerpoHtml: string): string {
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:500px;background-color:#ffffff;border:1px solid #EDE4D8;border-radius:24px;overflow:hidden;">
         <tr><td style="padding:34px 34px 8px;text-align:center;">
-          <img src="${LOGO}" width="64" height="64" alt="Nuditos" style="display:block;margin:0 auto 8px;width:64px;height:auto;">
-          <div style="font-family:'Baloo 2',Nunito,sans-serif;font-size:24px;font-weight:800;color:#C06B86;letter-spacing:-0.5px;">nuditos</div>
+          <img src="${LOGO}" width="64" height="64" alt="NuditosCol" style="display:block;margin:0 auto 8px;width:64px;height:auto;">
+          <div style="font-family:'Baloo 2',Nunito,sans-serif;font-size:24px;font-weight:800;color:#C06B86;letter-spacing:-0.5px;">nuditoscol</div>
         </td></tr>
         <tr><td style="padding:12px 34px 34px;text-align:center;">
           <h1 style="margin:8px 0 4px;font-size:21px;font-weight:800;color:#4A443D;">${titulo}</h1>
           ${cuerpoHtml}
         </td></tr>
         <tr><td style="padding:18px 34px;border-top:1px solid #EDE4D8;background-color:#FDFAF5;text-align:center;">
-          <p style="margin:0;font-size:12px;color:#B5A99B;">Hecho con hilo y amor · © 2026 Nuditos · nuditoscol.com</p>
+          <p style="margin:0;font-size:12px;color:#B5A99B;">Hecho con hilo y amor · © 2026 NuditosCol · nuditoscol.com</p>
         </td></tr>
       </table>
     </td></tr>

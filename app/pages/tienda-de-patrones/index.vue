@@ -19,7 +19,7 @@ function efectivo(p: any): number { return Number(p.precio_descuento ?? p.precio
 
 // En español (lo que ven los buscadores) el título dice qué se vende, no solo la marca.
 useSeo(() => ({
-  titulo: idioma.value === 'es' ? 'Patrones de amigurumi en PDF: gratis y de pago | Nuditos' : t.value.heroTitulo,
+  titulo: idioma.value === 'es' ? 'Patrones de amigurumi en PDF: gratis y de pago | NuditosCol' : t.value.heroTitulo,
   descripcion: idioma.value === 'es'
     ? 'Descarga patrones de amigurumi y crochet en PDF, con fotos del paso a paso. Hay opciones gratis y para cada nivel. Llegan a tu correo, sin crear cuenta.'
     : t.value.heroSub,
@@ -28,7 +28,7 @@ useSeo(() => ({
   jsonLd: {
     '@context': 'https://schema.org',
     '@graph': [
-      migas([['Nuditos', '/'], ['Patrones de amigurumi', '/tienda-de-patrones']]),
+      migas([['NuditosCol', '/'], ['Patrones de amigurumi', '/tienda-de-patrones']]),
       {
         '@type': 'ItemList',
         itemListElement: (patrones.value ?? []).map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.titulo, url: `${SITIO}/tienda-de-patrones/${p.slug}` })),

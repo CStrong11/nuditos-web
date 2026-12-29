@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useHead({ title: 'LanaCoins — Nuditos' })
+useHead({ title: 'LanaCoins — NuditosCol' })
 
 const { saldo, misiones, reclamadas, cumplidas, movimientos, codigo, cargando, cargar, cargarCodigo, reclamar, canjear } = useLanaCoins()
 

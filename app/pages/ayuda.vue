@@ -1,5 +1,5 @@
 <script setup lang="ts">
-useSeo(() => ({ titulo: 'Ayuda: cómo usar Nuditos paso a paso', descripcion: 'Tutoriales y respuestas rápidas para usar Nuditos: agregar hilos e insumos, registrar lo que usas, crear proyectos y calcular su costo.', ruta: '/ayuda' }))
+useSeo(() => ({ titulo: 'Ayuda: cómo usar NuditosCol paso a paso', descripcion: 'Tutoriales y respuestas rápidas para usar NuditosCol: agregar hilos e insumos, registrar lo que usas, crear proyectos y calcular su costo.', ruta: '/ayuda' }))
 
 const abierta = ref<string | null>('empezar')
 function alternar(id: string) {
@@ -53,7 +53,7 @@ const secciones = [
         <div v-if="abierta === s.id" class="ayuda border-t border-borde px-4 pb-5 pt-4">
           <!-- Primeros pasos -->
           <template v-if="s.id === 'empezar'">
-            <p>¡Bienvenida a Nuditos! Esta app te ayuda a saber <strong>qué materiales tienes, cuánto usaste y cuánto te costó cada proyecto</strong>.</p>
+            <p>¡Bienvenida a NuditosCol! Esta app te ayuda a saber <strong>qué materiales tienes, cuánto usaste y cuánto te costó cada proyecto</strong>.</p>
             <p>Te sugerimos empezar así:</p>
             <ol>
               <li>Agrega tus <strong>hilos</strong> desde la pestaña Hilos → «+ Nuevo hilo».</li>
@@ -161,7 +161,7 @@ const secciones = [
 
           <!-- Instalar -->
           <template v-else-if="s.id === 'instalar'">
-            <p>Nuditos se puede instalar como una app normal, sin pasar por la tienda.</p>
+            <p>NuditosCol se puede instalar como una app normal, sin pasar por la tienda.</p>
             <h3>En iPhone</h3>
             <ol>
               <li>Abre la web en <strong>Safari</strong>.</li>
@@ -204,7 +204,7 @@ const secciones = [
         Escríbenos y te ayudamos con gusto.
       </p>
       <a
-        href="mailto:cristianvabusiness@gmail.com?subject=Ayuda%20con%20Nuditos"
+        href="mailto:cristianvabusiness@gmail.com?subject=Ayuda%20con%20NuditosCol"
         class="mt-3 inline-block rounded-2xl bg-rosa px-5 py-2.5 text-sm font-semibold text-white"
       >
         Escribir a soporte

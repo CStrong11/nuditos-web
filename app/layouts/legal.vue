@@ -10,7 +10,7 @@ const user = useSupabaseUser()
           ← Volver
         </NuxtLink>
         <img src="/nuditos-logo.png" alt="" class="ml-auto h-8 w-auto">
-        <span class="font-bold text-rosa">nuditos</span>
+        <span class="font-bold text-rosa">nuditoscol</span>
       </div>
     </header>
 
@@ -24,7 +24,7 @@ const user = useSupabaseUser()
         <NuxtLink to="/privacidad" class="hover:text-rosa">Política de Privacidad</NuxtLink>
         <NuxtLink to="/reembolsos" class="hover:text-rosa">Política de Reembolsos</NuxtLink>
       </div>
-      <p class="mt-3">© 2026 nuditos</p>
+      <p class="mt-3">© 2026 NuditosCol</p>
     </footer>
   </div>
 </template>

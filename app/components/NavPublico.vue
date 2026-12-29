@@ -9,10 +9,10 @@ const props = defineProps<{ idioma: Idioma }>()
 const emit = defineEmits<{ cambiar: [idioma: Idioma] }>()
 
 const TEXTOS = {
-  es: { app: 'La app', recursos: 'Recursos', funciones: 'Funciones', instalar: 'Instalar', precios: 'Precios', patrones: 'Patrones', catalogo: 'Catálogo', calculadora: 'Calculadora', guias: 'Guías', entrar: 'Entrar', probar: 'Probar gratis', menu: 'Menú', idioma: 'Idioma' },
-  en: { app: 'The app', recursos: 'Resources', funciones: 'Features', instalar: 'Install', precios: 'Pricing', patrones: 'Patterns', catalogo: 'Catalog', calculadora: 'Calculator', guias: 'Guides', entrar: 'Log in', probar: 'Try it free', menu: 'Menu', idioma: 'Language' },
-  pt: { app: 'O app', recursos: 'Conteúdos', funciones: 'Recursos', instalar: 'Instalar', precios: 'Preços', patrones: 'Padrões', catalogo: 'Catálogo', calculadora: 'Calculadora', guias: 'Guias', entrar: 'Entrar', probar: 'Testar grátis', menu: 'Menu', idioma: 'Idioma' },
-  fr: { app: 'L’appli', recursos: 'Ressources', funciones: 'Fonctionnalités', instalar: 'Installer', precios: 'Tarifs', patrones: 'Patrons', catalogo: 'Catalogue', calculadora: 'Calculatrice', guias: 'Guides', entrar: 'Se connecter', probar: 'Essai gratuit', menu: 'Menu', idioma: 'Langue' },
+  es: { app: 'La app', recursos: 'Recursos', funciones: 'Funciones', instalar: 'Instalar', precios: 'Precios', patrones: 'Patrones', catalogo: 'Catálogo', calculadora: 'Calculadora', guias: 'Guías', blog: 'Blog', entrar: 'Entrar', probar: 'Probar gratis', menu: 'Menú', idioma: 'Idioma' },
+  en: { app: 'The app', recursos: 'Resources', funciones: 'Features', instalar: 'Install', precios: 'Pricing', patrones: 'Patterns', catalogo: 'Catalog', calculadora: 'Calculator', guias: 'Guides', blog: 'Blog', entrar: 'Log in', probar: 'Try it free', menu: 'Menu', idioma: 'Language' },
+  pt: { app: 'O app', recursos: 'Conteúdos', funciones: 'Recursos', instalar: 'Instalar', precios: 'Preços', patrones: 'Padrões', catalogo: 'Catálogo', calculadora: 'Calculadora', guias: 'Guias', blog: 'Blog', entrar: 'Entrar', probar: 'Testar grátis', menu: 'Menu', idioma: 'Idioma' },
+  fr: { app: 'L’appli', recursos: 'Ressources', funciones: 'Fonctionnalités', instalar: 'Installer', precios: 'Tarifs', patrones: 'Patrons', catalogo: 'Catalogue', calculadora: 'Calculatrice', guias: 'Guides', blog: 'Blog', entrar: 'Se connecter', probar: 'Essai gratuit', menu: 'Menu', idioma: 'Langue' },
 }
 const t = computed(() => TEXTOS[props.idioma])
 const inicio = computed(() => props.idioma === 'es' ? '/' : `/${props.idioma}`)
@@ -30,6 +30,7 @@ const grupos = computed<{ id: string, texto: string, enlaces: Enlace[] }[]>(() =
   { id: 'recursos', texto: t.value.recursos, enlaces: [
     { texto: t.value.calculadora, a: '/calculadora-precio-amigurumi', soloEs: true },
     { texto: t.value.guias, a: '/guias', soloEs: true },
+    { texto: t.value.blog, a: '/blog', soloEs: true },
   ] },
 ])
 
@@ -64,7 +65,7 @@ onBeforeUnmount(() => document.removeEventListener('pointerdown', fuera))
 <template>
   <header class="np">
     <div class="np-barra">
-      <a :href="inicio" class="np-logo"><img src="/logo-web.webp" alt="" width="46"><span>nuditos</span></a>
+      <a :href="inicio" class="np-logo"><img src="/logo-web.webp" alt="" width="46"><span>nuditoscol</span></a>
 
       <nav ref="nav" class="np-enlaces np-ancho" @keydown.esc="desplegado = null" @focusout="$event.relatedTarget && fuera({ target: $event.relatedTarget } as any)">
         <template v-for="g in grupos" :key="g.id">

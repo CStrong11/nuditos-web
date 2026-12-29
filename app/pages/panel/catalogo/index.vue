@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // Panel del catálogo por encargo (admin.nuditoscol.com/panel/catalogo).
 definePageMeta({ layout: false })
-useHead({ title: 'Catálogo — Admin Nuditos' })
+useHead({ title: 'Catálogo — Admin NuditosCol' })
 
 const supabase = useSupabaseClient()
 

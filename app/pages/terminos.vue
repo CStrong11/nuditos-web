@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'legal' })
-useSeo(() => ({ titulo: 'Términos y Condiciones — Nuditos', descripcion: 'Términos y condiciones de uso de Nuditos, la app de inventario de hilos y costos para tejedoras, y de su tienda de patrones.', ruta: '/terminos' }))
+useSeo(() => ({ titulo: 'Términos y Condiciones — NuditosCol', descripcion: 'Términos y condiciones de uso de NuditosCol, la app de inventario de hilos y costos para tejedoras, y de su tienda de patrones.', ruta: '/terminos' }))
 </script>
 
 <template>
@@ -10,13 +10,13 @@ useSeo(() => ({ titulo: 'Términos y Condiciones — Nuditos', descripcion: 'Té
 
     <h2>1. Quiénes somos</h2>
     <p>
-      Nuditos (en adelante, «la Aplicación» o «el Servicio») es una aplicación web para llevar el
+      NuditosCol (en adelante, «la Aplicación» o «el Servicio») es una aplicación web para llevar el
       inventario de hilos, gestionar proyectos de tejido y registrar consumos y gastos.
     </p>
     <p>
       El Servicio es operado de forma independiente por
       <strong>Cristian Morales</strong>, <strong>persona natural</strong> domiciliada en
-      Montería, Córdoba, Colombia (en adelante, «Nuditos», «nosotros»).
+      Montería, Córdoba, Colombia (en adelante, «NuditosCol», «nosotros»).
     </p>
     <p>
       Puedes contactarnos en <strong>cristianvabusiness@gmail.com</strong>, que es también nuestro
@@ -86,7 +86,7 @@ useSeo(() => ({ titulo: 'Términos y Condiciones — Nuditos', descripcion: 'Té
     </p>
 
     <h2>5. Uso permitido</h2>
-    <p>Al usar Nuditos te comprometes a NO:</p>
+    <p>Al usar NuditosCol te comprometes a NO:</p>
     <ul>
       <li>Usar el Servicio con fines ilícitos o no autorizados.</li>
       <li>Intentar acceder a cuentas, datos o sistemas ajenos.</li>
@@ -117,7 +117,7 @@ useSeo(() => ({ titulo: 'Términos y Condiciones — Nuditos', descripcion: 'Té
 
     <h2>7. Propiedad intelectual</h2>
     <p>
-      El nombre «Nuditos», su logotipo, diseño, código fuente e interfaz son propiedad de sus autores y
+      El nombre «NuditosCol», su logotipo, diseño, código fuente e interfaz son propiedad de sus autores y
       están protegidos por las leyes de propiedad intelectual. Estos Términos no te otorgan ningún
       derecho sobre ellos más allá del uso del Servicio.
     </p>
@@ -135,7 +135,7 @@ useSeo(() => ({ titulo: 'Términos y Condiciones — Nuditos', descripcion: 'Té
 
     <h2>9. Limitación de responsabilidad</h2>
     <p>
-      En la máxima medida permitida por la ley colombiana, Nuditos no será responsable por daños
+      En la máxima medida permitida por la ley colombiana, NuditosCol no será responsable por daños
       indirectos, lucro cesante, pérdida de datos o perjuicios derivados del uso o la imposibilidad de
       uso del Servicio.
     </p>

@@ -52,13 +52,13 @@ const nombre = computed(() => (patron.value?.titulo ?? '').replace(/\p{Extended_
 useSeo(() => {
   const p = patron.value
   const ruta = `/tienda-de-patrones/${slug}`
-  if (!p) return { titulo: 'Patrón no encontrado — Nuditos', ruta, indexar: false }
+  if (!p) return { titulo: 'Patrón no encontrado — NuditosCol', ruta, indexar: false }
   const base = /^patr[oó]n/i.test(nombre.value) ? `${nombre.value} de amigurumi` : `Patrón de amigurumi ${nombre.value}`
   const precio = esGratis.value ? 'Gratis' : `$${efectivo.value.toFixed(2)} USD`
   const descripcion = `${base} en PDF. ${precio}${p.dificultad ? `, nivel ${p.dificultad}` : ''}. ${p.descripcion ?? ''}`
   const imagenes = galeria.value.map(i => thumbUrl(i)!)
   return {
-    titulo: idioma.value === 'es' ? `${base} en PDF${esGratis.value ? ' gratis' : ''} | Nuditos` : `${nombre.value} — Nuditos`,
+    titulo: idioma.value === 'es' ? `${base} en PDF${esGratis.value ? ' gratis' : ''} | NuditosCol` : `${nombre.value} — NuditosCol`,
     descripcion,
     ruta,
     imagen: imagenes[0],
@@ -66,7 +66,7 @@ useSeo(() => {
     jsonLd: {
       '@context': 'https://schema.org',
       '@graph': [
-        migas([['Nuditos', '/'], ['Patrones de amigurumi', '/tienda-de-patrones'], [nombre.value, ruta]]),
+        migas([['NuditosCol', '/'], ['Patrones de amigurumi', '/tienda-de-patrones'], [nombre.value, ruta]]),
         {
           '@type': 'Product',
           name: `${base} (PDF)`,
@@ -74,7 +74,7 @@ useSeo(() => {
           image: imagenes,
           sku: p.slug,
           category: 'Patrones de amigurumi',
-          brand: { '@type': 'Brand', name: 'Nuditos.Col' },
+          brand: { '@type': 'Brand', name: 'NuditosCol' },
           offers: {
             '@type': 'Offer',
             url: SITIO + ruta,

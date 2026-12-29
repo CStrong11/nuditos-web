@@ -143,7 +143,7 @@ export const GUIAS: Guia[] = [
 <h2>5. Descuenta cuando tejes, no a fin de mes</h2>
 <p>El inventario se daña cuando dejas las anotaciones para después. Al terminar la sesión, pesa el ovillo y registra la diferencia. Toma menos de un minuto.</p>
 <h2>¿Cuaderno, Excel o app?</h2>
-<p>El cuaderno sirve si tienes pocos hilos, pero no suma solo. Una hoja de cálculo suma, aunque es incómoda desde el teléfono con la aguja en la mano. Una app como <a href="/">Nuditos</a> descuenta lo que usas, te avisa cuando un hilo está por acabarse y pasa ese gasto al costo del proyecto. Puedes probarla 14 días gratis, sin tarjeta.</p>
+<p>El cuaderno sirve si tienes pocos hilos, pero no suma solo. Una hoja de cálculo suma, aunque es incómoda desde el teléfono con la aguja en la mano. Una app como <a href="/">NuditosCol</a> descuenta lo que usas, te avisa cuando un hilo está por acabarse y pasa ese gasto al costo del proyecto. Puedes probarla 14 días gratis, sin tarjeta.</p>
 <p>El mejor sistema es el que vas a usar mañana. Empieza por tus diez hilos más usados y completa el resto después.</p>`,
   },
   {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: false })
-useHead({ title: 'Acceso restringido — Admin Nuditos' })
+useHead({ title: 'Acceso restringido — Admin NuditosCol' })
 
 const appUrl = computed(() => {
   if (import.meta.server) return 'https://app.nuditoscol.com'
@@ -19,7 +19,7 @@ const appUrl = computed(() => {
       <h1 class="mt-5 text-2xl font-bold text-texto">Acceso restringido</h1>
       <p class="mt-2 text-sm text-texto2">
         Este panel es solo para las administradoras de la tienda. Si crees que
-        deberías tener acceso, pídele a Nuditos que active tu cuenta.
+        deberías tener acceso, pídele a NuditosCol que active tu cuenta.
       </p>
       <a
         :href="appUrl"

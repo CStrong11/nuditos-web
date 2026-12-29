@@ -571,7 +571,7 @@ async function cerrarSesion() {
           Reembolsos
         </NuxtLink>
       </div>
-      <p class="mt-3 text-texto2/50">nuditos web v1.0 · © 2026 nuditos</p>
+      <p class="mt-3 text-texto2/50">NuditosCol web v1.0 · © 2026 NuditosCol</p>
     </div>
   </main>
 </template>

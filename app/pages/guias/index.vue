@@ -1,11 +1,11 @@
 <script setup lang="ts">
 definePageMeta({ layout: false })
 useSeo(() => ({
-  titulo: 'Guías para vender amigurumis y crochet | Nuditos',
+  titulo: 'Guías para vender amigurumis y crochet | NuditosCol',
   descripcion: 'Guías cortas para tejedoras que venden: cuánto cobrar, cuánto vale tu hora, cuánto hilo gastas y cómo organizar tu inventario.',
   ruta: '/guias',
   imagen: '/og/calculadora.jpg',
-  jsonLd: { '@context': 'https://schema.org', '@graph': [migas([['Nuditos', '/'], ['Guías', '/guias']])] },
+  jsonLd: { '@context': 'https://schema.org', '@graph': [migas([['NuditosCol', '/'], ['Guías', '/guias']])] },
 }))
 </script>
 

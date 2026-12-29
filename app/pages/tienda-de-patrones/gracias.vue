@@ -1,7 +1,7 @@
 <script setup lang="ts">
 definePageMeta({ layout: false })
 const { t } = useTiendaI18n()
-useHead(() => ({ title: `${t.value.graciasTit} — Nuditos` }))
+useHead(() => ({ title: `${t.value.graciasTit} — NuditosCol` }))
 </script>
 
 <template>

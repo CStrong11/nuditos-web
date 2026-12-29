@@ -2,7 +2,7 @@
 // Foto pública de Supabase servida en el tamaño justo y en WebP por la red de
 // Vercel. Si esa versión falla (o en local), muestra la original.
 const props = withDefaults(defineProps<{
-  bucket: 'patrones-thumbs' | 'catalogo'
+  bucket: 'patrones-thumbs' | 'catalogo' | 'blog'
   path: string
   alt?: string
   tamanos?: string // atributo `sizes`: cuánto ocupa en pantalla

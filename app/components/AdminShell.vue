@@ -1,17 +1,18 @@
 <script setup lang="ts">
 // Marco del panel admin. Se usa en la raíz del host admin, en /patron/*
-// (tienda de patrones) y en /panel/catalogo (catálogo por encargo).
+// (tienda de patrones), /panel/catalogo (por encargo) y /panel/blog.
 // No es un layout de Nuxt para no tener que alternar layout por host.
 const supabase = useSupabaseClient()
 
 const route = useRoute()
 const SECCIONES = [
-  { a: '/', texto: '🧶 Tienda de patrones', publica: '/tienda-de-patrones', ver: 'Ver tienda' },
+  { a: '/', texto: '🧶 Patrones', publica: '/tienda-de-patrones', ver: 'Ver tienda' },
   { a: '/panel/catalogo', texto: '🧸 Catálogo', publica: '/catalogo', ver: 'Ver catálogo' },
+  { a: '/panel/blog', texto: '📝 Blog', publica: '/blog', ver: 'Ver blog' },
 ]
-const seccion = computed(() => route.path.startsWith('/panel/catalogo') ? SECCIONES[1]! : SECCIONES[0]!)
+const seccion = computed(() => SECCIONES.find(s => s.a !== '/' && route.path.startsWith(s.a)) ?? SECCIONES[0]!)
 
-// Lo público (tienda y catálogo) vive en www.
+// Lo público (tienda, catálogo y blog) vive en www.
 const publicaUrl = computed(() => {
   const enProd = import.meta.server || location.hostname.endsWith('nuditoscol.com')
   return (enProd ? 'https://www.nuditoscol.com' : '') + seccion.value.publica
@@ -28,7 +29,7 @@ async function salir() {
     <header class="sticky top-0 z-30 border-b border-borde bg-blanco/90 backdrop-blur">
       <div class="mx-auto flex max-w-4xl items-center justify-between px-4 py-3">
         <NuxtLink to="/" class="flex items-baseline gap-2">
-          <span class="text-xl font-bold text-rosa">nuditos</span>
+          <span class="text-xl font-bold text-rosa">nuditoscol</span>
           <span class="rounded-full bg-rosa-pastel px-2 py-0.5 text-xs font-semibold text-rosa">admin</span>
         </NuxtLink>
         <nav class="flex items-center gap-1 text-sm">

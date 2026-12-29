@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: false })
-useHead({ title: 'Nuevo patrón — Admin Nuditos' })
+useHead({ title: 'Nuevo patrón — Admin NuditosCol' })
 </script>
 
 <template>

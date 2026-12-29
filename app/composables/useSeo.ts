@@ -2,6 +2,24 @@
 // Graph, Twitter y datos estructurados. `datos` es una función para que siga
 // siendo reactivo (idioma, patrón cargado…): llamarla después de declararlos.
 export const SITIO = 'https://www.nuditoscol.com'
+export const MARCA = 'NuditosCol'
+
+// Perfiles oficiales de la marca. Google los usa para reconocer que son la
+// misma NuditosCol; al agregar uno aquí sale en los datos de todo el sitio.
+export const INSTAGRAM = 'https://www.instagram.com/nuditos.col_/'
+export const REDES = [INSTAGRAM]
+
+export const ORGANIZACION = {
+  '@type': 'Organization',
+  '@id': `${SITIO}/#org`,
+  name: MARCA,
+  alternateName: 'Nuditos Col',
+  url: SITIO,
+  logo: `${SITIO}/nuditos-logo.png`,
+  description: 'App para tejedoras que venden, tienda de patrones de amigurumi en PDF y amigurumis tejidos a mano por encargo, desde Colombia.',
+  address: { '@type': 'PostalAddress', addressLocality: 'Montería', addressRegion: 'Córdoba', addressCountry: 'CO' },
+  sameAs: REDES,
+}
 
 interface DatosSeo {
   titulo: string
@@ -29,7 +47,7 @@ export function useSeo(datos: () => DatosSeo) {
         ...(desc ? [{ name: 'description', content: desc }, { property: 'og:description', content: desc }] : []),
         { name: 'robots', content: 'index, follow, max-image-preview:large' },
         { property: 'og:type', content: d.tipo ?? 'website' },
-        { property: 'og:site_name', content: 'Nuditos' },
+        { property: 'og:site_name', content: MARCA },
         { property: 'og:title', content: d.titulo },
         { property: 'og:url', content: url },
         { property: 'og:image', content: img },

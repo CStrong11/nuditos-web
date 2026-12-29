@@ -102,7 +102,7 @@ function porcentaje(h: ResumenHilo): number {
       <div class="flex items-center gap-2">
         <img src="/nuditos-logo.png" alt="" class="h-10 w-auto">
         <div>
-          <h1 class="text-2xl font-bold text-rosa">nuditos</h1>
+          <h1 class="text-2xl font-bold text-rosa">nuditoscol</h1>
           <p class="text-sm text-texto2">{{ hilosFiltrados.length }} hilos</p>
         </div>
       </div>

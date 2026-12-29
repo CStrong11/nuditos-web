@@ -69,14 +69,14 @@ const FAQ = [
 ]
 
 useSeo(() => ({
-  titulo: 'Calculadora de precio para amigurumis y crochet, gratis | Nuditos',
+  titulo: 'Calculadora de precio para amigurumis y crochet, gratis | NuditosCol',
   descripcion: '¿Cuánto cobrar por tu amigurumi? Pon tus materiales y horas, y esta calculadora gratis te da el costo real y el precio sugerido. Sin registro.',
   ruta: RUTA,
   imagen: '/og/calculadora.jpg',
   jsonLd: {
     '@context': 'https://schema.org',
     '@graph': [
-      migas([['Nuditos', '/'], ['Calculadora de precio', RUTA]]),
+      migas([['NuditosCol', '/'], ['Calculadora de precio', RUTA]]),
       {
         '@type': 'WebApplication',
         name: 'Calculadora de precio para amigurumis',
@@ -85,7 +85,7 @@ useSeo(() => ({
         operatingSystem: 'Web',
         inLanguage: 'es',
         offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        publisher: { '@type': 'Organization', name: 'Nuditos', url: SITIO },
+        publisher: { '@type': 'Organization', name: 'NuditosCol', url: SITIO },
       },
       { '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ],
@@ -164,7 +164,7 @@ useSeo(() => ({
           </dl>
           <p v-if="sinHoras" class="c-aviso">Todavía no estás cobrando tu tiempo. Agrega tus horas para ver el precio completo.</p>
           <button type="button" class="c-copiar" :disabled="!listo" @click="copiar">{{ copiado ? '¡Copiado!' : 'Copiar resultado' }}</button>
-          <p class="c-app">¿Cansada de llenar esto cada vez? <a href="/">Nuditos</a> guarda tus hilos y saca la cuenta sola.</p>
+          <p class="c-app">¿Cansada de llenar esto cada vez? <a href="/">NuditosCol</a> guarda tus hilos y saca la cuenta sola.</p>
         </aside>
       </div>
 

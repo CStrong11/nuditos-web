@@ -32,7 +32,7 @@ export function useTour() {
   const pasos = [
     {
       popover: {
-        title: '¡Bienvenida a Nuditos! 🧶',
+        title: '¡Bienvenida a NuditosCol! 🧶',
         description: 'Te muestro lo esencial en 30 segundos. Puedes cerrar el tour con la ✕ cuando quieras.',
       },
     },

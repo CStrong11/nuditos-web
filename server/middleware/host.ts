@@ -17,7 +17,7 @@ function esRutaPanelOAuth(path: string): boolean {
 }
 
 function esPaginaFija(path: string): boolean {
-  return ['/', '/en', '/pt', '/fr', '/calculadora-precio-amigurumi', '/guias'].includes(path)
+  return ['/', '/en', '/pt', '/fr', '/calculadora-precio-amigurumi', '/guias', '/sobre-nosotros'].includes(path)
     || GUIAS.some((g) => path === `/guias/${g.slug}`)
 }
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: 'legal' })
-useSeo(() => ({ titulo: 'Política de Privacidad — Nuditos', descripcion: 'Qué datos guarda Nuditos, para qué los usa y cómo puedes pedir que se corrijan o eliminen.', ruta: '/privacidad' }))
+useSeo(() => ({ titulo: 'Política de Privacidad — NuditosCol', descripcion: 'Qué datos guarda NuditosCol, para qué los usa y cómo puedes pedir que se corrijan o eliminen.', ruta: '/privacidad' }))
 </script>
 
 <template>
@@ -9,7 +9,7 @@ useSeo(() => ({ titulo: 'Política de Privacidad — Nuditos', descripcion: 'Qu�
     <p class="actualizado">Última actualización: 14 de julio de 2026</p>
 
     <p>
-      En Nuditos respetamos tu privacidad. Esta política explica qué datos personales recogemos, para
+      En NuditosCol respetamos tu privacidad. Esta política explica qué datos personales recogemos, para
       qué los usamos y qué derechos tienes sobre ellos, conforme a la <strong>Ley 1581 de 2012</strong>,
       el <strong>Decreto 1074 de 2015</strong> y demás normas colombianas de protección de datos
       personales.
@@ -22,7 +22,7 @@ useSeo(() => ({ titulo: 'Política de Privacidad — Nuditos', descripcion: 'Qu�
       <li><strong>Correo de contacto:</strong> cristianvabusiness@gmail.com</li>
     </ul>
     <p>
-      Nuditos es un proyecto independiente operado por una persona natural. Los datos completos de
+      NuditosCol es un proyecto independiente operado por una persona natural. Los datos completos de
       identificación del responsable están a disposición de cualquier titular o autoridad que los
       solicite al correo indicado.
     </p>
