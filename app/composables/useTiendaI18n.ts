@@ -6,8 +6,6 @@ export const IDIOMAS: Idioma[] = ['es', 'en', 'pt', 'fr']
 
 const T = {
   es: {
-    navFunciones: 'Funciones', navPrecios: 'Precios', navTienda: 'Tienda',
-    entrar: 'Entrar', probar: 'Probar gratis',
     heroBadge: 'Tienda',
     heroTitulo: 'Tienda de Patrones de NuditosCol',
     heroSub: 'Patrones de amigurumi y crochet en PDF, listos para descargar. Págalo una vez, téjelo mil veces. 🧶',
@@ -31,8 +29,6 @@ const T = {
     graciasBtn: 'Seguir viendo patrones',
   },
   en: {
-    navFunciones: 'Features', navPrecios: 'Pricing', navTienda: 'Shop',
-    entrar: 'Log in', probar: 'Try it free',
     heroBadge: 'Shop',
     heroTitulo: 'NuditosCol Pattern Shop',
     heroSub: 'Ready-to-download PDF patterns. Pay once, make it a thousand times. 🧶',
@@ -56,8 +52,6 @@ const T = {
     graciasBtn: 'Keep browsing patterns',
   },
   pt: {
-    navFunciones: 'Recursos', navPrecios: 'Preços', navTienda: 'Loja',
-    entrar: 'Entrar', probar: 'Testar grátis',
     heroBadge: 'Loja',
     heroTitulo: 'Loja de Padrões da NuditosCol',
     heroSub: 'Padrões em PDF prontos para baixar. Pague uma vez, teça mil vezes. 🧶',
@@ -81,8 +75,6 @@ const T = {
     graciasBtn: 'Continuar vendo padrões',
   },
   fr: {
-    navFunciones: 'Fonctionnalités', navPrecios: 'Tarifs', navTienda: 'Boutique',
-    entrar: 'Se connecter', probar: 'Essai gratuit',
     heroBadge: 'Boutique',
     heroTitulo: 'Boutique de Patrons de NuditosCol',
     heroSub: 'Patrons PDF prêts à télécharger. Payez une fois, tricotez mille fois. 🧶',
@@ -109,8 +101,20 @@ const T = {
 
 // `fijo`: páginas que solo existen en un idioma (guías, calculadora). No tocan
 // la preferencia guardada, así su HTML es igual para todos y se puede cachear.
+// Recuerda el idioma elegido para todo el sitio: la tienda lo lee de la cookie
+// y la landing de localStorage. Se llama en setup y devuelve la función.
+export function useElegirIdioma() {
+  const cookie = useCookie<Idioma>('nd_idioma', { maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
+  const estado = useState<Idioma>('nd_idioma')
+  return (nuevo: Idioma) => {
+    cookie.value = nuevo
+    estado.value = nuevo
+    localStorage.setItem('nuditos_idioma', nuevo)
+  }
+}
+
 export function useTiendaI18n(fijo?: Idioma) {
-  if (fijo) return { idioma: ref<Idioma>(fijo), cambiar: (_: Idioma) => {}, t: computed(() => T[fijo] as (typeof T)[Idioma]) }
+  if (fijo) return { idioma: ref<Idioma>(fijo), t: computed(() => T[fijo] as (typeof T)[Idioma]) }
 
   const cookie = useCookie<Idioma>('nd_idioma', { maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
 
@@ -128,10 +132,5 @@ export function useTiendaI18n(fijo?: Idioma) {
 
   const t = computed(() => T[idioma.value])
 
-  function cambiar(nuevo: Idioma) {
-    idioma.value = nuevo
-    cookie.value = nuevo
-  }
-
-  return { idioma, cambiar, t }
+  return { idioma, t }
 }
