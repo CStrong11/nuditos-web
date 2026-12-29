@@ -19,3 +19,8 @@
 .articulo img { display: block; width: 100%; height: auto; margin-top: 22px; border-radius: 20px; }
 .articulo-blog { overflow-wrap: anywhere; }
 .articulo-blog td:last-child, .articulo-blog th:last-child { text-align: left; white-space: normal; }
+.articulo-blog td, .articulo-blog th { overflow-wrap: break-word; vertical-align: top; }
+@media (max-width: 560px) {
+  .articulo-blog table { font-size: 14.5px; line-height: 1.5; }
+  .articulo-blog td, .articulo-blog th { padding: 10px; }
+}

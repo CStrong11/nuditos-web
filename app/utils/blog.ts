@@ -65,6 +65,7 @@ CÓMO ESCRIBIRLO
 - Responde la pregunta principal en el primer párrafo y desarrolla después.
 - Entre 700 y 1.100 palabras, con subtítulos (##) que digan algo concreto, como los buscaría la gente en Google.
 - Da pasos, medidas y ejemplos útiles. Si un número es solo un ejemplo, dilo.
+- Escribe para quien teje en Colombia: menciona hilos, materiales y palabras que se usen y se consigan aquí. Si no estás seguro de que una marca se venda en Colombia, no la nombres. Maira, la tejedora de la marca, normalmente usa Silvigurumi (100 % acrílico con apariencia de algodón).
 - NO inventes testimonios, estadísticas, precios de NuditosCol, experiencias personales ni funciones de la app. Si falta un dato real, escribe [CONFIRMAR: qué dato].
 - Incluye de 1 a 3 enlaces, solo donde ayuden, y solo a estas páginas:
   - [calculadora de precio](/calculadora-precio-amigurumi)
