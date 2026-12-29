@@ -1,5 +1,5 @@
 // Aísla los subdominios: la app y el panel admin NO comparten rutas ni datos.
-//   · admin.nuditoscol.com -> SOLO el panel (raíz "/", /patron/*, /sin-acceso)
+//   · admin.nuditoscol.com -> SOLO el panel (raíz "/", /patron/*, /panel/*, /sin-acceso)
 //     + login/confirm para entrar. Gating de admin aquí mismo.
 //   · cualquier otro host   -> las rutas del panel no existen (van a la raíz).
 // En localhost/preview (hostnames que no son de producción) no se aplica el
@@ -7,7 +7,7 @@
 
 // ¿La ruta pertenece al panel admin? (sin contar la raíz, que es compartida)
 function esRutaPanel(path: string): boolean {
-  return path.startsWith('/patron') || path === '/sin-acceso'
+  return path.startsWith('/patron') || path.startsWith('/panel') || path === '/sin-acceso'
 }
 
 // Host fiable en cliente y servidor. En SSR tras el proxy de Vercel, el host

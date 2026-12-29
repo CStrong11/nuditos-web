@@ -76,24 +76,6 @@ function thumbUrl(path: string): string {
   return supabase.storage.from('patrones-thumbs').getPublicUrl(path).data.publicUrl
 }
 
-function slugify(texto: string): string {
-  return texto
-    .toLowerCase()
-    .normalize('NFD').replace(/[̀-ͯ]/g, '') // quita acentos
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60) || 'patron'
-}
-
-/// Devuelve un slug único probando base, base-2, base-3…
-async function slugUnico(base: string): Promise<string> {
-  for (let i = 1; i <= 50; i++) {
-    const intento = i === 1 ? base : `${base}-${i}`
-    const { data } = await supabase.from('patrones').select('id').eq('slug', intento).maybeSingle()
-    if (!data) return intento
-  }
-  return `${base}-${Date.now()}`
-}
 
 // Al elegir la portada, abrimos el recortador para encuadrarla en cuadrado.
 const archivoACrop = ref<File | null>(null)
@@ -159,7 +141,7 @@ async function guardar() {
       if (e1) throw e1
       patronId = props.patron.id
     } else {
-      payload.slug = await slugUnico(slugify(form.titulo))
+      payload.slug = await slugUnico(supabase, 'patrones', slugify(form.titulo) || 'patron')
       payload.creado_por = uid
       const { data, error: e1 } = await supabase.from('patrones').insert(payload).select('id').single()
       if (e1) throw e1
@@ -170,11 +152,11 @@ async function guardar() {
     // URL cambie y no quede la foto vieja en caché del navegador/CDN.
     if (archivoThumb.value) {
       const anterior = props.patron?.thumbnail_path as string | undefined
-      const ext = (archivoThumb.value.name.split('.').pop() || 'jpg').toLowerCase()
-      const path = `${patronId}/thumb-${Date.now()}.${ext}`
+      const foto = await reducirFoto(archivoThumb.value)
+      const path = `${patronId}/thumb-${Date.now()}.${extension(foto)}`
       const { error: e2 } = await supabase.storage
         .from('patrones-thumbs')
-        .upload(path, archivoThumb.value, { contentType: archivoThumb.value.type || 'image/jpeg', upsert: true })
+        .upload(path, foto, { contentType: foto.type || 'image/jpeg', cacheControl: '31536000', upsert: true })
       if (e2) throw e2
       await supabase.from('patrones').update({ thumbnail_path: path }).eq('id', patronId)
       // Borra la portada anterior (best-effort) para no acumular archivos.
@@ -198,11 +180,11 @@ async function guardar() {
     }
     let ordenBase = imagenesExistentes.value.length
     for (const nueva of imagenesNuevas.value) {
-      const ext = (nueva.file.name.split('.').pop() || 'jpg').toLowerCase()
-      const path = `${patronId}/galeria/${crypto.randomUUID()}.${ext}`
+      const foto = await reducirFoto(nueva.file)
+      const path = `${patronId}/galeria/${crypto.randomUUID()}.${extension(foto)}`
       const { error: eImg } = await supabase.storage
         .from('patrones-thumbs')
-        .upload(path, nueva.file, { contentType: nueva.file.type || 'image/jpeg', upsert: true })
+        .upload(path, foto, { contentType: foto.type || 'image/jpeg', cacheControl: '31536000', upsert: true })
       if (eImg) throw eImg
       await supabase.from('patron_imagenes').insert({ patron_id: patronId, path, orden: ordenBase++ })
     }

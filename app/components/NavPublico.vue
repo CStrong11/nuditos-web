@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Navbar única de todo el sitio público (landing, tienda, calculadora, guías).
+// Navbar única de todo el sitio público (landing, tienda, catálogo, calculadora, guías).
 // Las opciones son SIEMPRE las mismas, en el mismo orden y en todos los idiomas;
 // si falta espacio pasan completas al menú. Para agregar una, se agrega aquí.
 import type { Idioma } from '~/composables/useTiendaI18n'
@@ -8,10 +8,10 @@ const props = defineProps<{ idioma: Idioma }>()
 const emit = defineEmits<{ cambiar: [idioma: Idioma] }>()
 
 const TEXTOS = {
-  es: { funciones: 'Funciones', instalar: 'Instalar', precios: 'Precios', tienda: 'Tienda', calculadora: 'Calculadora', guias: 'Guías', entrar: 'Entrar', probar: 'Probar gratis', menu: 'Menú', idioma: 'Idioma' },
-  en: { funciones: 'Features', instalar: 'Install', precios: 'Pricing', tienda: 'Shop', calculadora: 'Calculator', guias: 'Guides', entrar: 'Log in', probar: 'Try it free', menu: 'Menu', idioma: 'Language' },
-  pt: { funciones: 'Recursos', instalar: 'Instalar', precios: 'Preços', tienda: 'Loja', calculadora: 'Calculadora', guias: 'Guias', entrar: 'Entrar', probar: 'Testar grátis', menu: 'Menu', idioma: 'Idioma' },
-  fr: { funciones: 'Fonctionnalités', instalar: 'Installer', precios: 'Tarifs', tienda: 'Boutique', calculadora: 'Calculatrice', guias: 'Guides', entrar: 'Se connecter', probar: 'Essai gratuit', menu: 'Menu', idioma: 'Langue' },
+  es: { funciones: 'Funciones', instalar: 'Instalar', precios: 'Precios', patrones: 'Patrones', catalogo: 'Catálogo', calculadora: 'Calculadora', guias: 'Guías', entrar: 'Entrar', probar: 'Probar gratis', menu: 'Menú', idioma: 'Idioma' },
+  en: { funciones: 'Features', instalar: 'Install', precios: 'Pricing', patrones: 'Patterns', catalogo: 'Catalog', calculadora: 'Calculator', guias: 'Guides', entrar: 'Log in', probar: 'Try it free', menu: 'Menu', idioma: 'Language' },
+  pt: { funciones: 'Recursos', instalar: 'Instalar', precios: 'Preços', patrones: 'Padrões', catalogo: 'Catálogo', calculadora: 'Calculadora', guias: 'Guias', entrar: 'Entrar', probar: 'Testar grátis', menu: 'Menu', idioma: 'Idioma' },
+  fr: { funciones: 'Fonctionnalités', instalar: 'Installer', precios: 'Tarifs', patrones: 'Patrons', catalogo: 'Catalogue', calculadora: 'Calculatrice', guias: 'Guides', entrar: 'Se connecter', probar: 'Essai gratuit', menu: 'Menu', idioma: 'Langue' },
 }
 const t = computed(() => TEXTOS[props.idioma])
 const inicio = computed(() => props.idioma === 'es' ? '/' : `/${props.idioma}`)
@@ -21,7 +21,8 @@ const enlaces = computed(() => [
   { texto: t.value.funciones, a: `${inicio.value}#funciones`, seccion: true },
   { texto: t.value.instalar, a: `${inicio.value}#instalar`, seccion: true },
   { texto: t.value.precios, a: `${inicio.value}#precios`, seccion: true },
-  { texto: t.value.tienda, a: '/tienda-de-patrones' },
+  { texto: t.value.patrones, a: '/tienda-de-patrones' },
+  { texto: t.value.catalogo, a: '/catalogo', soloEs: true },
   { texto: t.value.calculadora, a: '/calculadora-precio-amigurumi', soloEs: true },
   { texto: t.value.guias, a: '/guias', soloEs: true },
 ])
@@ -95,6 +96,6 @@ const abierto = ref(false)
 .np-panel nav a { display: block; padding: 11px 4px; font-size: 16px; font-weight: 700; }
 .np-panel .np-btn { display: block; padding: 12px; font-size: 15px; }
 .np-panel .np-btn + .np-btn { margin-top: 10px; }
-@media (max-width: 1079px) { .np .np-ancho { display: none; } }
-@media (min-width: 1080px) { .np .np-angosto { display: none; } }
+@media (max-width: 1179px) { .np .np-ancho { display: none; } }
+@media (min-width: 1180px) { .np .np-angosto { display: none; } }
 </style>

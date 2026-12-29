@@ -786,6 +786,7 @@ onBeforeUnmount(() => {
         <h2 style="margin:16px 0 0;font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:clamp(30px,4.5vw,50px);line-height:1.06;letter-spacing:-.02em;color:#4A443D">{{ t.tiendaTit }}</h2>
         <p style="margin:14px 0 0;font-size:18px;line-height:1.6;color:#7d7368">{{ t.tiendaSub }}</p>
         <NuxtLink to="/tienda-de-patrones" class="nd-alza" style="margin-top:26px;display:inline-block;padding:16px 30px;border-radius:18px;background:#C06B86;color:#fff;font-size:17px;font-weight:800;box-shadow:0 14px 26px -12px rgba(192,107,134,.85)">{{ t.tiendaCta }}</NuxtLink>
+        <p v-if="idioma === 'es'" style="margin:18px 0 0;font-size:16px;color:#7d7368">¿Lo prefieres ya tejido? <NuxtLink to="/catalogo" style="font-weight:800;color:#C06B86">Pide el tuyo en el catálogo →</NuxtLink></p>
       </div>
     </section>
 
@@ -843,6 +844,7 @@ onBeforeUnmount(() => {
             <a href="#instalar">{{ t.instalar }}</a>
             <a href="#precios">{{ t.precios }}</a>
             <NuxtLink to="/tienda-de-patrones">{{ t.tienda }}</NuxtLink>
+            <NuxtLink v-if="idioma === 'es'" to="/catalogo">Catálogo por encargo</NuxtLink>
             <NuxtLink v-if="idioma === 'es'" to="/calculadora-precio-amigurumi">Calculadora de precio</NuxtLink>
             <NuxtLink v-if="idioma === 'es'" to="/guias">Guías</NuxtLink>
           </div>

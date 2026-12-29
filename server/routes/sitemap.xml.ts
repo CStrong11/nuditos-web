@@ -17,10 +17,19 @@ export default defineEventHandler(async (event) => {
     // Sin service key (local) o error: devolvemos solo las estáticas.
   }
 
+  // Si la tabla aún no existe, el cliente devuelve error (no lanza) y queda vacío.
+  let catalogo: Array<{ slug: string; actualizado_en: string | null }> = []
+  try {
+    const { data } = await supabaseAdmin().from('catalogo').select('slug, actualizado_en').eq('estado', 'publicado')
+    catalogo = data ?? []
+  } catch { /* sin service key (local) */ }
+
   const urls = [
     ...ESTATICAS.map((p) => ({ loc: SITIO + p, lastmod: null as string | null })),
     ...GUIAS.map((g) => ({ loc: `${SITIO}/guias/${g.slug}`, lastmod: g.fecha as string | null })),
     ...patrones.map((p) => ({ loc: `${SITIO}/tienda-de-patrones/${p.slug}`, lastmod: p.actualizado_en })),
+    ...(catalogo.length ? [{ loc: `${SITIO}/catalogo`, lastmod: null as string | null }] : []),
+    ...catalogo.map((p) => ({ loc: `${SITIO}/catalogo/${p.slug}`, lastmod: p.actualizado_en })),
   ]
 
   const cuerpo = urls

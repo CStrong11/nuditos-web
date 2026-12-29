@@ -1,3 +1,5 @@
+import { FOTO_ANCHOS } from './shared/utils/fotos'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
@@ -29,7 +31,23 @@ export default defineNuxtConfig({
     cronSecret: process.env.CRON_SECRET || '',
     // Base pública para armar enlaces en los correos.
     public: {
+      // Solo en Vercel existe /_vercel/image; en local se usan las originales.
+      fotosVercel: !!process.env.VERCEL,
       sitioUrl: process.env.NUXT_PUBLIC_SITIO_URL || 'https://www.nuditoscol.com',
+    },
+  },
+  // Fotos de la tienda y el catálogo: Vercel las achica y convierte a WebP.
+  nitro: {
+    vercel: {
+      config: {
+        version: 3,
+        images: {
+          sizes: FOTO_ANCHOS,
+          domains: process.env.SUPABASE_URL ? [new URL(process.env.SUPABASE_URL).hostname] : [],
+          formats: ['image/webp'],
+          minimumCacheTTL: 60 * 60 * 24 * 31,
+        },
+      },
     },
   },
   supabase: {

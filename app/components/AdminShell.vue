@@ -1,14 +1,20 @@
 <script setup lang="ts">
-// Marco del panel admin. Se usa en la raíz del host admin y en /patron/*.
+// Marco del panel admin. Se usa en la raíz del host admin, en /patron/*
+// (tienda de patrones) y en /panel/catalogo (catálogo por encargo).
 // No es un layout de Nuxt para no tener que alternar layout por host.
 const supabase = useSupabaseClient()
 
-// La tienda pública (donde compran las tejedoras) vive en www.
-const tiendaUrl = computed(() => {
-  if (import.meta.server) return 'https://www.nuditoscol.com/tienda-de-patrones'
-  return location.hostname.endsWith('nuditoscol.com')
-    ? 'https://www.nuditoscol.com/tienda-de-patrones'
-    : '/tienda-de-patrones'
+const route = useRoute()
+const SECCIONES = [
+  { a: '/', texto: '🧶 Tienda de patrones', publica: '/tienda-de-patrones', ver: 'Ver tienda' },
+  { a: '/panel/catalogo', texto: '🧸 Catálogo', publica: '/catalogo', ver: 'Ver catálogo' },
+]
+const seccion = computed(() => route.path.startsWith('/panel/catalogo') ? SECCIONES[1]! : SECCIONES[0]!)
+
+// Lo público (tienda y catálogo) vive en www.
+const publicaUrl = computed(() => {
+  const enProd = import.meta.server || location.hostname.endsWith('nuditoscol.com')
+  return (enProd ? 'https://www.nuditoscol.com' : '') + seccion.value.publica
 })
 
 async function salir() {
@@ -26,18 +32,12 @@ async function salir() {
           <span class="rounded-full bg-rosa-pastel px-2 py-0.5 text-xs font-semibold text-rosa">admin</span>
         </NuxtLink>
         <nav class="flex items-center gap-1 text-sm">
-          <NuxtLink
-            to="/"
-            class="rounded-xl px-3 py-1.5 font-medium text-texto2 transition hover:text-rosa"
-          >
-            Patrones
-          </NuxtLink>
           <a
-            :href="tiendaUrl"
+            :href="publicaUrl"
             target="_blank"
             class="rounded-xl px-3 py-1.5 font-medium text-texto2 transition hover:text-rosa"
           >
-            Ver tienda ↗
+            {{ seccion.ver }} ↗
           </a>
           <button
             class="rounded-xl px-3 py-1.5 font-medium text-texto2 transition hover:text-rosa"
@@ -47,6 +47,16 @@ async function salir() {
           </button>
         </nav>
       </div>
+      <nav class="mx-auto flex max-w-4xl gap-1 px-4" aria-label="Secciones">
+        <NuxtLink
+          v-for="s in SECCIONES" :key="s.a" :to="s.a"
+          class="-mb-px border-b-2 px-3 py-2 text-sm font-semibold transition"
+          :class="s === seccion ? 'border-rosa text-rosa' : 'border-transparent text-texto2 hover:text-rosa'"
+          :aria-current="s === seccion ? 'page' : undefined"
+        >
+          {{ s.texto }}
+        </NuxtLink>
+      </nav>
     </header>
 
     <main class="mx-auto max-w-4xl px-4 py-6">

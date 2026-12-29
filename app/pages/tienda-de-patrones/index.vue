@@ -15,10 +15,6 @@ const { data: patrones } = await useAsyncData('tienda-catalogo', async () => {
   return data ?? []
 })
 
-function thumbUrl(path: string | null): string | null {
-  if (!path) return null
-  return supabase.storage.from('patrones-thumbs').getPublicUrl(path).data.publicUrl
-}
 function efectivo(p: any): number { return Number(p.precio_descuento ?? p.precio) }
 
 // En español (lo que ven los buscadores) el título dice qué se vende, no solo la marca.
@@ -153,7 +149,7 @@ const chipOff = 'padding:11px 16px;border-radius:14px;border:1.5px solid #ECE3D6
           class="t-card t-alza"
         >
           <div class="t-thumb">
-            <img v-if="thumbUrl(p.thumbnail_path)" :src="thumbUrl(p.thumbnail_path)!" :alt="`Patrón de amigurumi ${p.titulo}`" loading="lazy">
+            <FotoLiviana v-if="p.thumbnail_path" bucket="patrones-thumbs" :path="p.thumbnail_path" :alt="`Patrón de amigurumi ${p.titulo}`" tamanos="(min-width: 1160px) 270px, (min-width: 960px) 24vw, (min-width: 640px) 32vw, 46vw" />
             <div v-else class="t-thumb-ph">🧶</div>
             <span v-if="p.estado === 'preventa'" class="t-badge" style="background:#C06B86">{{ t.bPreventa }}</span>
             <span v-else-if="efectivo(p) === 0" class="t-badge" style="background:#4E7A4A">{{ t.bGratis }}</span>

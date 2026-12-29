@@ -43,6 +43,7 @@ onMounted(() => {
           <span style="font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:20px;color:#C06B86">nuditos</span>
         </a>
         <nav style="display:flex;flex-wrap:wrap;gap:20px;font-size:14px;font-weight:600;color:#7d7368">
+          <NuxtLink v-if="idioma === 'es'" to="/catalogo">Catálogo</NuxtLink>
           <NuxtLink v-if="idioma === 'es'" to="/calculadora-precio-amigurumi">Calculadora</NuxtLink>
           <NuxtLink v-if="idioma === 'es'" to="/guias">Guías</NuxtLink>
           <NuxtLink to="/terminos">Términos</NuxtLink>

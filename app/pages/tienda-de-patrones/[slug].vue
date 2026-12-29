@@ -138,7 +138,7 @@ async function comprar() {
           <!-- Galería -->
           <div>
             <div style="position:relative;aspect-ratio:1/1;border:1px solid #ECE3D6;border-radius:24px;overflow:hidden;background:#F9EFE6">
-              <img v-if="galeria.length" :src="thumbUrl(galeria[imgActiva])!" :alt="`Patrón de amigurumi ${nombre}`" style="width:100%;height:100%;object-fit:cover">
+              <FotoLiviana v-if="galeria.length" bucket="patrones-thumbs" :path="galeria[imgActiva]!" :alt="`Patrón de amigurumi ${nombre}`" tamanos="(min-width: 1000px) 470px, (min-width: 760px) 47vw, 92vw" prioridad style="width:100%;height:100%;object-fit:cover" />
               <div v-else style="display:flex;align-items:center;justify-content:center;height:100%;font-size:72px">🧶</div>
               <span v-if="patron.estado === 'preventa'" style="position:absolute;left:14px;top:14px;padding:5px 14px;border-radius:999px;background:#C06B86;color:#fff;font-size:13px;font-weight:800">{{ t.bPreventa }}</span>
             </div>
@@ -151,7 +151,7 @@ async function comprar() {
                 @click="imgActiva = i"
                 :style="`width:66px;height:66px;border-radius:14px;overflow:hidden;cursor:pointer;padding:0;background:#F9EFE6;border:2px solid ${i === imgActiva ? '#C06B86' : '#ECE3D6'}`"
               >
-                <img :src="thumbUrl(p)!" alt="" style="width:100%;height:100%;object-fit:cover">
+                <FotoLiviana bucket="patrones-thumbs" :path="p" tamanos="66px" style="width:100%;height:100%;object-fit:cover" />
               </button>
             </div>
           </div>

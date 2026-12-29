@@ -37,11 +37,6 @@ const totales = computed(() => {
   return { n, total }
 })
 
-function thumbUrl(path: string | null): string | null {
-  if (!path) return null
-  return supabase.storage.from('patrones-thumbs').getPublicUrl(path).data.publicUrl
-}
-
 const BADGE: Record<string, string> = {
   borrador: 'bg-crema text-texto2',
   publicado: 'bg-verde-bg text-verde-text',
@@ -87,7 +82,7 @@ function precioMostrado(p: any): string {
         class="flex gap-3 rounded-2xl border border-borde bg-blanco p-3 transition hover:border-rosa"
       >
         <div class="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-crema">
-          <img v-if="thumbUrl(p.thumbnail_path)" :src="thumbUrl(p.thumbnail_path)!" class="h-full w-full object-cover" alt="">
+          <FotoLiviana v-if="p.thumbnail_path" bucket="patrones-thumbs" :path="p.thumbnail_path" tamanos="80px" class="h-full w-full object-cover" />
           <div v-else class="flex h-full w-full items-center justify-center text-2xl">🧶</div>
         </div>
         <div class="min-w-0 flex-1">
