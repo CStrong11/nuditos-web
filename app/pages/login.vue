@@ -10,10 +10,18 @@ const modo = ref<Modo>('login')
 const entrada = ref('')
 const password = ref('')
 const nombre = ref('')
+const codigoRef = ref('')
 const cargando = ref(false)
 const error = ref<string | null>(null)
 const info = ref<string | null>(null)
 const mostrarPassword = ref(false)
+
+// Código de referido desde el enlace (?ref=) o guardado previamente.
+const route = useRoute()
+onMounted(() => {
+  const q = (route.query.ref as string) || (import.meta.client ? localStorage.getItem('nd_ref') : '') || ''
+  if (q) { codigoRef.value = q.toUpperCase(); modo.value = 'registro' }
+})
 
 watch(user, (u) => {
   if (u) navigateTo(destinoTrasLogin())
@@ -55,6 +63,9 @@ async function enviar() {
         },
       })
       if (e) throw e
+      // Guarda el código de referido para registrarlo al primer inicio de sesión
+      // (tras confirmar el correo ya habrá sesión).
+      if (codigoRef.value.trim()) localStorage.setItem('nd_ref', codigoRef.value.trim())
       if (!data.session) info.value = 'Revisa tu correo para confirmar tu cuenta'
       return
     }
@@ -122,6 +133,14 @@ async function entrarConGoogle() {
           type="text"
           placeholder="Tu nombre"
           class="w-full rounded-2xl border border-borde bg-blanco px-4 py-3 outline-none placeholder:text-texto2/70 focus:border-rosa"
+        >
+        <input
+          v-if="modo === 'registro'"
+          v-model="codigoRef"
+          type="text"
+          placeholder="Código de referido (opcional)"
+          autocapitalize="characters"
+          class="w-full rounded-2xl border border-borde bg-blanco px-4 py-3 uppercase outline-none placeholder:text-texto2/70 placeholder:normal-case focus:border-rosa"
         >
         <input
           v-model="entrada"

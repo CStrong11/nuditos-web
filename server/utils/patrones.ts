@@ -109,5 +109,11 @@ export async function procesarCompraPatron(
     })
     await enviarCorreo({ to: compra.email, subject, html })
   }
+
+  // LanaCoins + 30 días por compra de pago (solo si tiene cuenta). Gratis no.
+  if (userId && (opts.monto ?? 0) > 0) {
+    await db.rpc('recompensar_compra_patron', { p_user: userId, p_compra_id: compra.id, p_monto: opts.monto })
+  }
+
   return { ok: true }
 }

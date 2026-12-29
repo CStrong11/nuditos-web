@@ -4,15 +4,23 @@ const tabs = [
   { to: '/insumos', label: 'Insumos', icon: '🧷', tourId: 'nav-insumos' },
   { to: '/proyectos', label: 'Proyectos', icon: '🧺', tourId: 'nav-proyectos' },
   { to: '/resumen', label: 'Resumen', icon: '📊', tourId: 'nav-resumen' },
+  { to: '/lanacoins', label: 'Lana', icon: '🪙', tourId: 'nav-lanacoins' },
   { to: '/perfil', label: 'Perfil', icon: '👤', tourId: 'nav-perfil' },
 ]
 
 const route = useRoute()
 const user = useSupabaseUser()
+const supabase = useSupabaseClient()
 const { cargar: cargarSuscripcion } = useSuscripcion()
 
 onMounted(() => {
   cargarSuscripcion()
+  // Si la usuaria llegó con un código de referido (?ref= guardado en el login),
+  // lo registramos una sola vez ahora que ya hay sesión.
+  const ref = localStorage.getItem('nd_ref')
+  if (ref && user.value) {
+    supabase.rpc('registrar_referido', { p_codigo: ref }).finally(() => localStorage.removeItem('nd_ref'))
+  }
 })
 
 function activa(to: string): boolean {

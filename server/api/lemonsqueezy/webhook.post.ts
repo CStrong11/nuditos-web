@@ -91,6 +91,11 @@ export default defineEventHandler(async (event) => {
       actualizado_en: new Date().toISOString(),
     }, { onConflict: 'user_id' })
 
+    // Si esta persona fue referida, premia al referidor cuando se vuelve de pago.
+    if (estado === 'activa') {
+      await db.rpc('referido_se_activo', { p_user: userId })
+    }
+
     return { ok: true }
   }
 
@@ -109,6 +114,11 @@ export default defineEventHandler(async (event) => {
       estado: eventName === 'subscription_payment_success' ? 'paid' : 'failed',
       invoice_url: attrs?.urls?.invoice_url ?? null,
     })
+
+    // +100 LanaCoins por cada pago de suscripción exitoso.
+    if (eventName === 'subscription_payment_success') {
+      await db.rpc('recompensar_pago_suscripcion', { p_user: userId, p_ref: subscriptionId ?? String(dataId) })
+    }
 
     return { ok: true }
   }
