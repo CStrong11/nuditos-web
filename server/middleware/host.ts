@@ -20,6 +20,11 @@ export default defineEventHandler((event) => {
   const host = getRequestHost(event, { xForwardedHost: true })
   const path = getRequestURL(event).pathname
 
+  // La app y el panel no deben indexarse en buscadores (solo el landing/tienda).
+  if (host === 'app.nuditoscol.com' || host === 'admin.nuditoscol.com') {
+    setResponseHeader(event, 'X-Robots-Tag', 'noindex, nofollow')
+  }
+
   if (host === 'app.nuditoscol.com') {
     if (path === '/') return sendRedirect(event, '/inicio', 302)
     return

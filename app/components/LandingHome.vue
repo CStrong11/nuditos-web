@@ -1,16 +1,61 @@
 <script setup lang="ts">
 // Landing pública de Nuditos. Se renderiza en www (y en la raíz) desde
 // pages/index.vue. En el host admin, esa misma raíz muestra el panel.
-useHead({
-  title: 'Nuditos — inventario de hilos para tejedoras',
-  meta: [
-    { name: 'description', content: 'Tu hilero, tus insumos y tus proyectos en un solo lugar. Nuditos calcula cuántos ovillos te quedan y cuánto material se llevó cada amigurumi.' },
-  ],
-  link: [
-    { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-    { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-    { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap' },
-  ],
+const SITIO = 'https://www.nuditoscol.com'
+const OG_LOCALE: Record<string, string> = { es: 'es_CO', en: 'en_US', pt: 'pt_BR', fr: 'fr_FR' }
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'Nuditos',
+  applicationCategory: 'BusinessApplication',
+  operatingSystem: 'Web, iOS, Android (PWA)',
+  url: SITIO,
+  description: 'Inventario de hilos e insumos, proyectos de tejido y costos reales para tejedoras que venden.',
+  offers: { '@type': 'Offer', price: '5', priceCurrency: 'USD' },
+  publisher: {
+    '@type': 'Organization',
+    name: 'Nuditos',
+    url: SITIO,
+    logo: `${SITIO}/nuditos-logo.png`,
+  },
+}
+
+// Head SEO reactivo al idioma (título/descr por idioma, OG, Twitter, canonical).
+useHead(() => {
+  const tt = t.value
+  const titulo = tt.seoTitle
+  const desc = tt.heroP
+  const img = `${SITIO}/nuditos-logo.png`
+  return {
+    htmlAttrs: { lang: idioma.value },
+    title: titulo,
+    link: [
+      { rel: 'canonical', href: `${SITIO}/` },
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+      { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap' },
+    ],
+    meta: [
+      { name: 'description', content: desc },
+      { name: 'robots', content: 'index, follow' },
+      { name: 'author', content: 'Nuditos' },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:site_name', content: 'Nuditos' },
+      { property: 'og:title', content: titulo },
+      { property: 'og:description', content: desc },
+      { property: 'og:url', content: `${SITIO}/` },
+      { property: 'og:image', content: img },
+      { property: 'og:locale', content: OG_LOCALE[idioma.value] || 'es_CO' },
+      { name: 'twitter:card', content: 'summary' },
+      { name: 'twitter:title', content: titulo },
+      { name: 'twitter:description', content: desc },
+      { name: 'twitter:image', content: img },
+    ],
+    script: [
+      { type: 'application/ld+json', innerHTML: JSON.stringify(jsonLd) },
+    ],
+  }
 })
 
 const DURACION_CARGA = 1900
@@ -64,6 +109,7 @@ const T = {
     entrar: 'Entrar', probar: 'Probar gratis',
     cargando: 'tejiendo tu inventario…',
     heroBadge: '🧶 Para tejedoras que venden',
+    seoTitle: 'Nuditos — Inventario de hilos y costos para tejedoras',
     heroT1: 'Tú sabes tejer.', heroT2: 'Nuditos sabe cuánto te costó.',
     heroP: 'Tu hilero, tus insumos y tus proyectos en un solo lugar. Registra lo que usas y la app calcula sola cuántos ovillos te quedan y cuánto material se llevó cada amigurumi. Sin planillas, sin adivinar el precio.',
     heroCta1: 'Crear cuenta gratis', heroCta2: 'Entrar a la app',
@@ -130,6 +176,7 @@ const T = {
     entrar: 'Log in', probar: 'Try it free',
     cargando: 'weaving your inventory…',
     heroBadge: '🧶 For makers who sell',
+    seoTitle: 'Nuditos — Yarn inventory & cost tracking for makers',
     heroT1: 'You know how to crochet.', heroT2: 'Nuditos knows what it cost you.',
     heroP: 'Your yarn, your supplies and your projects in one place. Log what you use and the app works out how many skeins you have left and how much material each amigurumi took. No spreadsheets, no guessing the price.',
     heroCta1: 'Create free account', heroCta2: 'Go to the app',
@@ -196,6 +243,7 @@ const T = {
     entrar: 'Entrar', probar: 'Testar grátis',
     cargando: 'tricotando seu estoque…',
     heroBadge: '🧶 Para artesãs que vendem',
+    seoTitle: 'Nuditos — Inventário de fios e custos para artesãs',
     heroT1: 'Você sabe tricotar.', heroT2: 'O Nuditos sabe quanto custou.',
     heroP: 'Seus fios, seus insumos e seus projetos em um só lugar. Registre o que usa e o app calcula sozinho quantos novelos sobraram e quanto material cada amigurumi levou. Sem planilhas, sem chutar o preço.',
     heroCta1: 'Criar conta grátis', heroCta2: 'Ir para o app',
@@ -262,6 +310,7 @@ const T = {
     entrar: 'Se connecter', probar: 'Essayer gratuitement',
     cargando: 'tricotage de votre inventaire…',
     heroBadge: '🧶 Pour les créatrices qui vendent',
+    seoTitle: 'Nuditos — Inventaire de fils et coûts pour créatrices',
     heroT1: 'Vous savez crocheter.', heroT2: 'Nuditos sait ce que ça vous a coûté.',
     heroP: 'Vos fils, vos fournitures et vos projets au même endroit. Notez ce que vous utilisez et l’appli calcule seule combien de pelotes il vous reste et combien de matière chaque amigurumi a demandé. Sans tableurs, sans deviner le prix.',
     heroCta1: 'Créer un compte gratuit', heroCta2: 'Ouvrir l’appli',
