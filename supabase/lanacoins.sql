@@ -151,10 +151,9 @@ begin
   select codigo_referido into v_cod from public.perfiles where id = v_uid;
   if v_cod is not null then return v_cod; end if;
 
-  -- Genera uno único de 6 caracteres (sin 0/O/1/I para evitar confusión).
+  -- Genera uno único de 6 caracteres hex (sin depender de pgcrypto).
   for i in 1..30 loop
-    v_try := upper(substr(replace(replace(replace(replace(
-      encode(gen_random_bytes(6), 'base64'), '/', ''), '+', ''), '0', 'A'), 'O', 'B'), 1, 6));
+    v_try := upper(substr(md5(random()::text || clock_timestamp()::text || v_uid::text), 1, 6));
     begin
       update public.perfiles set codigo_referido = v_try where id = v_uid;
       return v_try;
@@ -166,6 +165,29 @@ begin
 end;
 $$;
 grant execute on function public.mi_codigo_referido() to authenticated;
+
+-- Devuelve las claves de las misiones que el usuario YA cumple (para habilitar
+-- el botón "Reclamar" solo cuando corresponde).
+create or replace function public.misiones_cumplidas()
+returns json
+language sql stable security definer set search_path = public
+as $$
+  select coalesce(json_agg(m.clave), '[]'::json)
+  from public.misiones m
+  where m.activa and (
+    case m.clave
+      when 'perfil'          then exists (select 1 from public.perfiles p where p.id = auth.uid() and coalesce(p.nombre,'') <> '')
+      when 'valor_hora'      then exists (select 1 from public.perfiles p where p.id = auth.uid() and p.valor_hora is not null)
+      when 'tutorial'        then exists (select 1 from public.perfiles p where p.id = auth.uid() and p.tour_visto)
+      when 'primer_hilo'     then exists (select 1 from public.hilos where user_id = auth.uid())
+      when 'primer_insumo'   then exists (select 1 from public.insumos where user_id = auth.uid())
+      when 'primer_proyecto' then exists (select 1 from public.proyectos where user_id = auth.uid())
+      when 'primera_compra'  then exists (select 1 from public.compras_patron where user_id = auth.uid() and estado in ('pagada','entregada'))
+      else false
+    end
+  );
+$$;
+grant execute on function public.misiones_cumplidas() to authenticated;
 
 -- Reclama una misión si se cumple su condición y no fue reclamada antes.
 create or replace function public.reclamar_mision(p_clave text)

@@ -1,7 +1,14 @@
 <script setup lang="ts">
 useHead({ title: 'LanaCoins — Nuditos' })
 
-const { saldo, misiones, reclamadas, movimientos, codigo, cargando, cargar, cargarCodigo, reclamar, canjear } = useLanaCoins()
+const { saldo, misiones, reclamadas, cumplidas, movimientos, codigo, cargando, cargar, cargarCodigo, reclamar, canjear } = useLanaCoins()
+
+// Animación de moneda (estilo Mario) al ganar LanaCoins.
+const pop = ref<string | null>(null)
+function animarMoneda(cantidad: number) {
+  pop.value = `+${cantidad} 🧶`
+  setTimeout(() => { pop.value = null }, 1100)
+}
 
 // Etiqueta amigable para cada movimiento del historial.
 const tituloMision = computed(() => Object.fromEntries(misiones.value.map((m: any) => [m.clave, m.titulo])))
@@ -47,7 +54,7 @@ const enlaceReferido = computed(() => {
 
 async function onReclamar(clave: string) {
   const r = await reclamar(clave)
-  if (r?.ok) { avisar('ok', `¡+${r.recompensa} LanaCoins! 🧶`); cargar() }
+  if (r?.ok) { animarMoneda(r.recompensa); cargar(true) }
   else avisar('error', r?.error || 'Aún no cumples esta misión')
 }
 
@@ -57,7 +64,7 @@ async function onCanjear(dias: number, costo: number) {
   canjeando.value = dias
   const r = await canjear(dias)
   canjeando.value = null
-  if (r?.ok) { avisar('ok', `¡Canjeaste ${dias} días de acceso! 💛`); cargar() }
+  if (r?.ok) { avisar('ok', `¡Canjeaste ${dias} días de acceso! 💛`); cargar(true) }
   else avisar('error', r?.error || 'No se pudo canjear')
 }
 
@@ -74,10 +81,11 @@ async function copiar() {
 <template>
   <main class="mx-auto max-w-2xl px-4 pt-5">
     <!-- Saldo -->
-    <section class="rounded-3xl bg-gradient-to-br from-rosa to-[#A85574] p-6 text-center text-white shadow-sm">
+    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rosa to-[#A85574] p-6 text-center text-white shadow-sm">
       <p class="text-sm font-medium opacity-90">Tus LanaCoins</p>
-      <p class="mt-1 text-5xl font-extrabold">🧶 {{ cargando ? '…' : saldo }}</p>
+      <p class="mt-1 text-5xl font-extrabold" :class="pop ? 'nd-bump' : ''">🧶 {{ cargando ? '…' : saldo }}</p>
       <p class="mt-1 text-sm opacity-90">Gánalas y canjéalas por días de acceso</p>
+      <div v-if="pop" class="nd-moneda">{{ pop }}</div>
     </section>
 
     <p
@@ -125,12 +133,15 @@ async function copiar() {
             ✓ Lista
           </span>
           <button
-            v-else
-            class="shrink-0 rounded-xl bg-rosa px-3 py-1.5 text-xs font-semibold text-white"
+            v-else-if="cumplidas.has(m.clave)"
+            class="shrink-0 rounded-xl bg-rosa px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
             @click="onReclamar(m.clave)"
           >
             Reclamar
           </button>
+          <span v-else class="shrink-0 rounded-full bg-crema px-3 py-1.5 text-xs font-semibold text-texto2/70">
+            🔒 Pendiente
+          </span>
         </div>
       </div>
     </section>
@@ -193,3 +204,32 @@ async function copiar() {
     </section>
   </main>
 </template>
+
+<style scoped>
+/* Moneda que sube y se desvanece al ganar LanaCoins (estilo Mario). */
+.nd-moneda {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  transform: translateX(-50%);
+  font-size: 30px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+  pointer-events: none;
+  animation: nd-moneda-sube 1.1s cubic-bezier(.22, .9, .3, 1) forwards;
+}
+@keyframes nd-moneda-sube {
+  0%   { opacity: 0; transform: translate(-50%, 14px) scale(.7); }
+  25%  { opacity: 1; transform: translate(-50%, -4px) scale(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -64px) scale(1); }
+}
+.nd-bump { animation: nd-bump 0.5s ease; }
+@keyframes nd-bump {
+  0%, 100% { transform: scale(1); }
+  40% { transform: scale(1.18); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nd-moneda, .nd-bump { animation: none; }
+}
+</style>
