@@ -4,7 +4,6 @@ const tabs = [
   { to: '/insumos', label: 'Insumos', icon: '🧷', tourId: 'nav-insumos' },
   { to: '/proyectos', label: 'Proyectos', icon: '🧺', tourId: 'nav-proyectos' },
   { to: '/resumen', label: 'Resumen', icon: '📊', tourId: 'nav-resumen' },
-  { to: '/lanacoins', label: 'Lana', icon: '🪙', tourId: 'nav-lanacoins' },
   { to: '/perfil', label: 'Perfil', icon: '👤', tourId: 'nav-perfil' },
 ]
 

@@ -1,6 +1,13 @@
 <script setup lang="ts">
 const supabase = useSupabaseClient()
 const user = useSupabaseUser()
+
+// Saldo de LanaCoins para la tarjeta de acceso.
+const lanaSaldo = ref<number | null>(null)
+onMounted(async () => {
+  const { data } = await supabase.rpc('lanacoins_saldo')
+  lanaSaldo.value = (data as number) ?? 0
+})
 const { iniciarTour } = useTour()
 
 const { data: perfil, refresh } = await useAsyncData('perfil', async () => {
@@ -291,6 +298,20 @@ async function cerrarSesion() {
         </div>
       </div>
     </section>
+
+    <!-- LanaCoins -->
+    <NuxtLink
+      to="/lanacoins"
+      class="mt-4 flex items-center gap-3 rounded-2xl border border-borde bg-blanco p-4 transition hover:border-rosa"
+    >
+      <span class="text-2xl">🪙</span>
+      <div class="min-w-0 flex-1">
+        <p class="font-bold text-texto">LanaCoins</p>
+        <p class="text-xs text-texto2">Gana y canjea por días de acceso</p>
+      </div>
+      <span class="shrink-0 font-bold text-rosa">🧶 {{ lanaSaldo ?? '…' }}</span>
+      <span class="shrink-0 text-texto2">›</span>
+    </NuxtLink>
 
     <!-- Seguridad -->
     <section class="mt-4 rounded-2xl border border-borde bg-blanco p-4">

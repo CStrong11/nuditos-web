@@ -5,6 +5,7 @@ export function useLanaCoins() {
   const saldo = ref(0)
   const misiones = ref<any[]>([])
   const reclamadas = ref<Set<string>>(new Set())
+  const movimientos = ref<any[]>([])
   const codigo = ref('')
   const cargando = ref(true)
 
@@ -14,11 +15,15 @@ export function useLanaCoins() {
       const [s, ms, movs] = await Promise.all([
         supabase.rpc('lanacoins_saldo'),
         supabase.from('misiones').select('clave, titulo, descripcion, recompensa, orden').order('orden'),
-        supabase.from('lanacoins_movimientos').select('referencia').eq('motivo', 'mision'),
+        supabase.from('lanacoins_movimientos')
+          .select('id, cantidad, motivo, referencia, creado_en')
+          .order('creado_en', { ascending: false })
+          .limit(50),
       ])
       saldo.value = (s.data as number) ?? 0
       misiones.value = ms.data ?? []
-      reclamadas.value = new Set((movs.data ?? []).map((m: any) => m.referencia))
+      movimientos.value = movs.data ?? []
+      reclamadas.value = new Set((movs.data ?? []).filter((m: any) => m.motivo === 'mision').map((m: any) => m.referencia))
     } finally {
       cargando.value = false
     }
@@ -54,5 +59,5 @@ export function useLanaCoins() {
     return r
   }
 
-  return { saldo, misiones, reclamadas, codigo, cargando, cargar, cargarCodigo, reclamar, canjear, registrar }
+  return { saldo, misiones, reclamadas, movimientos, codigo, cargando, cargar, cargarCodigo, reclamar, canjear, registrar }
 }

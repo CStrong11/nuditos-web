@@ -1,7 +1,25 @@
 <script setup lang="ts">
 useHead({ title: 'LanaCoins — Nuditos' })
 
-const { saldo, misiones, reclamadas, codigo, cargando, cargar, cargarCodigo, reclamar, canjear } = useLanaCoins()
+const { saldo, misiones, reclamadas, movimientos, codigo, cargando, cargar, cargarCodigo, reclamar, canjear } = useLanaCoins()
+
+// Etiqueta amigable para cada movimiento del historial.
+const tituloMision = computed(() => Object.fromEntries(misiones.value.map((m: any) => [m.clave, m.titulo])))
+function etiquetaMov(m: any): string {
+  switch (m.motivo) {
+    case 'referido': return 'Invitaste a una amiga'
+    case 'referido_activo': return 'Tu referida se suscribió'
+    case 'bono_bienvenida': return 'Bono de bienvenida'
+    case 'mision': return `Misión: ${tituloMision.value[m.referencia] || m.referencia}`
+    case 'compra_patron': return 'Compra de patrón'
+    case 'suscripcion': return 'Pago de suscripción'
+    case 'canje_dias': return 'Canje por días de acceso'
+    default: return m.motivo
+  }
+}
+function fechaCorta(iso: string): string {
+  return new Date(iso).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })
+}
 
 const PAQUETES = [
   { dias: 7, costo: 150 },
@@ -29,7 +47,7 @@ const enlaceReferido = computed(() => {
 
 async function onReclamar(clave: string) {
   const r = await reclamar(clave)
-  if (r?.ok) avisar('ok', `¡+${r.recompensa} LanaCoins! 🧶`)
+  if (r?.ok) { avisar('ok', `¡+${r.recompensa} LanaCoins! 🧶`); cargar() }
   else avisar('error', r?.error || 'Aún no cumples esta misión')
 }
 
@@ -39,7 +57,7 @@ async function onCanjear(dias: number, costo: number) {
   canjeando.value = dias
   const r = await canjear(dias)
   canjeando.value = null
-  if (r?.ok) avisar('ok', `¡Canjeaste ${dias} días de acceso! 💛`)
+  if (r?.ok) { avisar('ok', `¡Canjeaste ${dias} días de acceso! 💛`); cargar() }
   else avisar('error', r?.error || 'No se pudo canjear')
 }
 
@@ -149,6 +167,28 @@ async function copiar() {
           <li>🎯 Completa las misiones de arriba.</li>
           <li>👯 Invita amigas con tu enlace.</li>
         </ul>
+      </div>
+    </section>
+
+    <!-- Historial de movimientos -->
+    <section class="mt-8">
+      <h2 class="mb-2 text-lg font-bold text-texto">Historial</h2>
+      <div v-if="!movimientos.length" class="rounded-2xl border border-dashed border-borde bg-blanco p-6 text-center text-sm text-texto2">
+        Aún no tienes movimientos. ¡Completa una misión para empezar! 🧶
+      </div>
+      <div v-else class="divide-y divide-borde overflow-hidden rounded-2xl border border-borde bg-blanco">
+        <div v-for="m in movimientos" :key="m.id" class="flex items-center gap-3 px-4 py-3">
+          <div class="min-w-0 flex-1">
+            <p class="truncate text-sm font-medium text-texto">{{ etiquetaMov(m) }}</p>
+            <p class="text-xs text-texto2">{{ fechaCorta(m.creado_en) }}</p>
+          </div>
+          <span
+            class="shrink-0 text-sm font-bold"
+            :class="m.cantidad >= 0 ? 'text-verde-text' : 'text-rosa'"
+          >
+            {{ m.cantidad >= 0 ? '+' : '' }}{{ m.cantidad }} 🧶
+          </span>
+        </div>
       </div>
     </section>
   </main>
