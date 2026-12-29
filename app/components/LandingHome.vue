@@ -36,43 +36,6 @@ const jsonLd = {
   ],
 }
 
-// Head SEO reactivo al idioma (título/descr por idioma, OG, Twitter, canonical).
-useHead(() => {
-  const tt = t.value
-  const titulo = tt.seoTitle
-  const desc = tt.heroP
-  const img = `${SITIO}/nuditos-logo.png`
-  return {
-    htmlAttrs: { lang: idioma.value },
-    title: titulo,
-    link: [
-      { rel: 'canonical', href: `${SITIO}/` },
-      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
-      { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap' },
-    ],
-    meta: [
-      { name: 'description', content: desc },
-      { name: 'robots', content: 'index, follow' },
-      { name: 'author', content: 'Nuditos' },
-      { property: 'og:type', content: 'website' },
-      { property: 'og:site_name', content: 'Nuditos' },
-      { property: 'og:title', content: titulo },
-      { property: 'og:description', content: desc },
-      { property: 'og:url', content: `${SITIO}/` },
-      { property: 'og:image', content: img },
-      { property: 'og:locale', content: OG_LOCALE[idioma.value] || 'es_CO' },
-      { name: 'twitter:card', content: 'summary' },
-      { name: 'twitter:title', content: titulo },
-      { name: 'twitter:description', content: desc },
-      { name: 'twitter:image', content: img },
-    ],
-    script: [
-      { type: 'application/ld+json', innerHTML: JSON.stringify(jsonLd) },
-    ],
-  }
-})
-
 const DURACION_CARGA = 1900
 
 const cargando = ref(true)
@@ -386,6 +349,45 @@ const T = {
 } as const
 
 const t = computed(() => T[idioma.value])
+
+// Head SEO reactivo al idioma (título/descr por idioma, OG, Twitter, canonical).
+// Va DESPUÉS de `idioma` y `t`: en el cliente useHead evalúa la función al
+// instante y usarlos antes de declararlos tumba la página al hidratar.
+useHead(() => {
+  const tt = t.value
+  const titulo = tt.seoTitle
+  const desc = tt.heroP
+  const img = `${SITIO}/nuditos-logo.png`
+  return {
+    htmlAttrs: { lang: idioma.value },
+    title: titulo,
+    link: [
+      { rel: 'canonical', href: `${SITIO}/` },
+      { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
+      { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossorigin: '' },
+      { rel: 'stylesheet', href: 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;700;800&display=swap' },
+    ],
+    meta: [
+      { name: 'description', content: desc },
+      { name: 'robots', content: 'index, follow' },
+      { name: 'author', content: 'Nuditos' },
+      { property: 'og:type', content: 'website' },
+      { property: 'og:site_name', content: 'Nuditos' },
+      { property: 'og:title', content: titulo },
+      { property: 'og:description', content: desc },
+      { property: 'og:url', content: `${SITIO}/` },
+      { property: 'og:image', content: img },
+      { property: 'og:locale', content: OG_LOCALE[idioma.value] || 'es_CO' },
+      { name: 'twitter:card', content: 'summary' },
+      { name: 'twitter:title', content: titulo },
+      { name: 'twitter:description', content: desc },
+      { name: 'twitter:image', content: img },
+    ],
+    script: [
+      { type: 'application/ld+json', innerHTML: JSON.stringify(jsonLd) },
+    ],
+  }
+})
 
 // Frases de la cinta (repetidas para llenar el ancho de la marquesina)
 const cintaFrases = computed(() => {
