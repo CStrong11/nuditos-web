@@ -1,0 +1,28 @@
+# Nuditos
+
+> Nuditos es una app web y móvil (PWA) para tejedoras y artesanas que venden crochet y amigurumi. Lleva el inventario de hilos e insumos, los proyectos y calcula el costo real y el precio de cada pieza (materiales + mano de obra). Incluye una tienda de patrones en PDF. Disponible en español, inglés, portugués y francés.
+
+## Qué hace
+- Inventario de hilos (ovillos, gramos/metros) e insumos (ojitos, relleno, cierres…) con stock y alertas de mínimos.
+- Proyectos: registra el hilo e insumos que usa cada tejido y calcula su costo real y precio sugerido, incluyendo tu valor por hora (mano de obra).
+- Resumen de gastos y materiales por período.
+- Tienda de patrones en PDF: compra y descarga al instante por correo.
+- LanaCoins: monedas que se ganan por misiones, referidos y compras, canjeables por días de acceso.
+
+## Para quién es
+- Tejedoras, crocheteras y artesanas que venden sus productos hechos a mano y necesitan saber cuánto les cuesta cada pieza y cuánto cobrar.
+
+## Precio
+- 14 días gratis, sin tarjeta.
+- Planes desde 5 USD al mes; más económico en trimestral, semestral y anual.
+
+## Plataformas e idiomas
+- Funciona en el navegador y como app instalable en el teléfono (PWA).
+- Español, inglés, portugués y francés.
+
+## Enlaces
+- Sitio y landing: https://www.nuditoscol.com
+- Tienda de patrones: https://www.nuditoscol.com/tienda-de-patrones
+- App: https://app.nuditoscol.com
+- Términos: https://www.nuditoscol.com/terminos
+- Privacidad: https://www.nuditoscol.com/privacidad

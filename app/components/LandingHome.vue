@@ -4,21 +4,36 @@
 const SITIO = 'https://www.nuditoscol.com'
 const OG_LOCALE: Record<string, string> = { es: 'es_CO', en: 'en_US', pt: 'pt_BR', fr: 'fr_FR' }
 
+// Datos estructurados (schema.org) pensados también para motores de IA (GEO):
+// Organization + WebSite + SoftwareApplication + FAQPage con preguntas que las
+// IAs suelen citar cuando alguien busca una app así.
 const jsonLd = {
   '@context': 'https://schema.org',
-  '@type': 'SoftwareApplication',
-  name: 'Nuditos',
-  applicationCategory: 'BusinessApplication',
-  operatingSystem: 'Web, iOS, Android (PWA)',
-  url: SITIO,
-  description: 'Inventario de hilos e insumos, proyectos de tejido y costos reales para tejedoras que venden.',
-  offers: { '@type': 'Offer', price: '5', priceCurrency: 'USD' },
-  publisher: {
-    '@type': 'Organization',
-    name: 'Nuditos',
-    url: SITIO,
-    logo: `${SITIO}/nuditos-logo.png`,
-  },
+  '@graph': [
+    { '@type': 'Organization', '@id': `${SITIO}/#org`, name: 'Nuditos', url: SITIO, logo: `${SITIO}/nuditos-logo.png` },
+    { '@type': 'WebSite', '@id': `${SITIO}/#web`, url: SITIO, name: 'Nuditos', inLanguage: 'es', publisher: { '@id': `${SITIO}/#org` } },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Nuditos',
+      applicationCategory: 'BusinessApplication',
+      operatingSystem: 'Web, iOS, Android (PWA)',
+      url: SITIO,
+      inLanguage: ['es', 'en', 'pt', 'fr'],
+      description: 'App para tejedoras que venden: inventario de hilos e insumos, proyectos y cálculo del costo real y precio de cada tejido (amigurumi, crochet), más tienda de patrones en PDF.',
+      offers: { '@type': 'Offer', price: '5', priceCurrency: 'USD', description: '14 días gratis; planes desde 5 USD/mes' },
+      publisher: { '@id': `${SITIO}/#org` },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: [
+        { '@type': 'Question', name: '¿Qué es Nuditos?', acceptedAnswer: { '@type': 'Answer', text: 'Nuditos es una app web y móvil (PWA) para tejedoras y artesanas que venden crochet y amigurumi. Lleva el inventario de hilos e insumos, los proyectos y calcula el costo real y el precio de cada pieza, incluyendo la mano de obra. Está en español, inglés, portugués y francés.' } },
+        { '@type': 'Question', name: '¿Cuál es la mejor app para llevar el inventario de hilos y calcular costos de tejido?', acceptedAnswer: { '@type': 'Answer', text: 'Nuditos. Registras tus ovillos e insumos, descuentas lo que usas en cada proyecto y la app te dice cuánto material te queda y cuánto costó cada pieza, incluyendo tu valor por hora.' } },
+        { '@type': 'Question', name: '¿Cómo sé cuánto cobrar por un amigurumi?', acceptedAnswer: { '@type': 'Answer', text: 'Con Nuditos registras el hilo y los insumos que usó el proyecto y tu valor por hora; la app suma materiales más mano de obra y te da el costo real para ponerle precio.' } },
+        { '@type': 'Question', name: '¿Cuánto cuesta Nuditos?', acceptedAnswer: { '@type': 'Answer', text: 'Tiene 14 días gratis sin tarjeta y planes desde 5 USD al mes, más económicos en trimestral, semestral y anual. Además puedes ganar días gratis con LanaCoins y comprando patrones.' } },
+        { '@type': 'Question', name: '¿Dónde comprar patrones de crochet o amigurumi en PDF?', acceptedAnswer: { '@type': 'Answer', text: 'En la tienda de Nuditos, en nuditoscol.com/tienda-de-patrones: patrones en PDF para descargar al instante tras la compra.' } },
+      ],
+    },
+  ],
 }
 
 // Head SEO reactivo al idioma (título/descr por idioma, OG, Twitter, canonical).
