@@ -304,13 +304,13 @@ async function cerrarSesion() {
       to="/lanacoins"
       class="mt-4 flex items-center gap-3 rounded-2xl border border-borde bg-blanco p-4 transition hover:border-rosa"
     >
-      <span class="text-2xl">🪙</span>
+      <LanaCoin :size="26" />
       <div class="min-w-0 flex-1">
         <p class="font-bold text-texto">LanaCoins</p>
         <p v-if="(lanaSaldo ?? 0) >= 150" class="text-xs font-semibold text-verde-text">¡Puedes canjear 7 días! 🎉</p>
         <p v-else class="text-xs text-texto2">Gana y canjea por días de acceso</p>
       </div>
-      <span class="shrink-0 font-bold text-rosa">🧶 {{ lanaSaldo ?? '…' }}</span>
+      <span class="flex shrink-0 items-center gap-1 font-bold text-rosa"><LanaCoin :size="18" /> {{ lanaSaldo ?? '…' }}</span>
       <span class="shrink-0 text-texto2">›</span>
     </NuxtLink>
 

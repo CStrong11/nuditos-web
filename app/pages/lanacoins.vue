@@ -4,9 +4,9 @@ useHead({ title: 'LanaCoins — Nuditos' })
 const { saldo, misiones, reclamadas, cumplidas, movimientos, codigo, cargando, cargar, cargarCodigo, reclamar, canjear } = useLanaCoins()
 
 // Animación de moneda (estilo Mario) al ganar LanaCoins.
-const pop = ref<string | null>(null)
+const pop = ref<number | null>(null)
 function animarMoneda(cantidad: number) {
-  pop.value = `+${cantidad} 🧶`
+  pop.value = cantidad
   setTimeout(() => { pop.value = null }, 1100)
 }
 
@@ -83,9 +83,13 @@ async function copiar() {
     <!-- Saldo -->
     <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rosa to-[#A85574] p-6 text-center text-white shadow-sm">
       <p class="text-sm font-medium opacity-90">Tus LanaCoins</p>
-      <p class="mt-1 text-5xl font-extrabold" :class="pop ? 'nd-bump' : ''">🧶 {{ cargando ? '…' : saldo }}</p>
+      <p class="mt-1 flex items-center justify-center gap-2 text-5xl font-extrabold" :class="pop !== null ? 'nd-bump' : ''">
+        <LanaCoin :size="44" /> {{ cargando ? '…' : saldo }}
+      </p>
       <p class="mt-1 text-sm opacity-90">Gánalas y canjéalas por días de acceso</p>
-      <div v-if="pop" class="nd-moneda">{{ pop }}</div>
+      <div v-if="pop !== null" class="nd-moneda">
+        <LanaCoin :size="28" /> +{{ pop }}
+      </div>
     </section>
 
     <p
@@ -110,7 +114,7 @@ async function copiar() {
         >
           <p class="text-2xl font-extrabold text-texto">{{ p.dias }}</p>
           <p class="text-xs text-texto2">días</p>
-          <p class="mt-2 text-sm font-bold text-rosa">🧶 {{ p.costo }}</p>
+          <p class="mt-2 flex items-center justify-center gap-1 text-sm font-bold text-rosa"><LanaCoin :size="16" /> {{ p.costo }}</p>
         </button>
       </div>
     </section>
@@ -194,10 +198,10 @@ async function copiar() {
             <p class="text-xs text-texto2">{{ fechaCorta(m.creado_en) }}</p>
           </div>
           <span
-            class="shrink-0 text-sm font-bold"
+            class="flex shrink-0 items-center gap-1 text-sm font-bold"
             :class="m.cantidad >= 0 ? 'text-verde-text' : 'text-rosa'"
           >
-            {{ m.cantidad >= 0 ? '+' : '' }}{{ m.cantidad }} 🧶
+            {{ m.cantidad >= 0 ? '+' : '' }}{{ m.cantidad }} <LanaCoin :size="15" />
           </span>
         </div>
       </div>
