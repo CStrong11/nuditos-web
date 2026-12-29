@@ -5,8 +5,8 @@ definePageMeta({ layout: false })
 const RUTA = '/sobre-nosotros'
 
 useSeo(() => ({
-  titulo: 'Quiénes somos: Maira y Cristian | NuditosCol',
-  descripcion: 'NuditosCol es una marca de crochet de Montería, Colombia: una app para tejedoras que venden, patrones de amigurumi en PDF y amigurumis tejidos a mano por encargo.',
+  titulo: 'Quiénes somos: la historia de NuditosCol',
+  descripcion: 'NuditosCol nació en Montería, Colombia: Maira tejía y vendía sin saber cuánto le costaba cada pieza, y con Cristian creó una app para llevar la cuenta.',
   ruta: RUTA,
   jsonLd: {
     '@context': 'https://schema.org',
@@ -23,11 +23,18 @@ useSeo(() => ({
     <div class="pag">
       <h1>Somos NuditosCol</h1>
       <div class="articulo">
-        <p>NuditosCol es una marca colombiana de crochet y amigurumi. La hacemos entre dos: Maira y Cristian, de Montería, Córdoba.</p>
+        <p>NuditosCol es una marca colombiana de crochet y amigurumi. La hacemos entre dos amigos de Montería, Córdoba: Maira, que teje, y Cristian, que programa.</p>
+
+        <h2>Cómo empezó Maira a tejer</h2>
+        <p>Su abuela le enseñó cuando era pequeña. En 2023 tuvo más tiempo en casa, volvió a tomar la aguja y empezó a practicar en serio. Un día le preguntaron si vendía lo que hacía, y así llegaron los primeros pedidos.</p>
+
+        <h2>Por qué hicimos la app</h2>
+        <p>Vender trajo un problema nuevo. Maira no sabía cuánto hilo tenía: a veces compraba de más y a veces se le acababa a mitad de una pieza. Tampoco sabía cuánto le costaba cada amigurumi, así que ponía los precios sin tener con qué calcularlos.</p>
+        <p>Le contó la idea a Cristian, que es desarrollador, y entre los dos crearon NuditosCol: una app que lleva la cuenta de los hilos, los insumos y las horas, y dice cuánto costó de verdad cada pieza.</p>
 
         <h2>Quién hace qué</h2>
-        <p><strong>Maira</strong> teje. Diseña los patrones de la tienda y hace a mano los amigurumis del catálogo.</p>
-        <p><strong>Cristian</strong> crea la app y esta página.</p>
+        <p><strong>Maira</strong> diseña los patrones de la tienda y teje a mano los amigurumis del catálogo.</p>
+        <p><strong>Cristian</strong> desarrolla la app y esta página.</p>
 
         <h2>Qué encuentras aquí</h2>
         <ul>
