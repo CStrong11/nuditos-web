@@ -307,7 +307,8 @@ async function cerrarSesion() {
       <span class="text-2xl">🪙</span>
       <div class="min-w-0 flex-1">
         <p class="font-bold text-texto">LanaCoins</p>
-        <p class="text-xs text-texto2">Gana y canjea por días de acceso</p>
+        <p v-if="(lanaSaldo ?? 0) >= 150" class="text-xs font-semibold text-verde-text">¡Puedes canjear 7 días! 🎉</p>
+        <p v-else class="text-xs text-texto2">Gana y canjea por días de acceso</p>
       </div>
       <span class="shrink-0 font-bold text-rosa">🧶 {{ lanaSaldo ?? '…' }}</span>
       <span class="shrink-0 text-texto2">›</span>
