@@ -1,6 +1,6 @@
-// i18n de la tienda de patrones (ES/EN/PT/FR). El idioma se detecta del
-// navegador (Accept-Language en SSR) y se guarda en cookie, así SSR y cliente
-// coinciden (sin parpadeo ni hydration mismatch). El selector lo cambia.
+// i18n de la tienda de patrones (ES/EN/PT/FR). Siempre abre en español, salvo
+// que haya un idioma guardado en la cookie, que también lee el servidor (sin
+// parpadeo). No se adivina por el navegador: para eso está AvisoIdioma.
 export type Idioma = 'es' | 'en' | 'pt' | 'fr'
 export const IDIOMAS: Idioma[] = ['es', 'en', 'pt', 'fr']
 
@@ -101,16 +101,26 @@ const T = {
 
 // `fijo`: páginas que solo existen en un idioma (guías, calculadora). No tocan
 // la preferencia guardada, así su HTML es igual para todos y se puede cachear.
-// Recuerda el idioma elegido para todo el sitio: la tienda lo lee de la cookie
-// y la landing de localStorage. Se llama en setup y devuelve la función.
+// Idioma compartido por todo el sitio público. La tienda lo lee de la cookie;
+// localStorage guarda solo lo que la persona eligió a propósito. Se llaman en
+// setup: `elegir` es una elección; `seguir` solo hace que la tienda continúe en
+// el idioma de la portada que se está viendo.
 export function useElegirIdioma() {
   const cookie = useCookie<Idioma>('nd_idioma', { maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
   const estado = useState<Idioma>('nd_idioma')
-  return (nuevo: Idioma) => {
+  function seguir(nuevo: Idioma) {
     cookie.value = nuevo
     estado.value = nuevo
+  }
+  function elegir(nuevo: Idioma) {
+    seguir(nuevo)
     localStorage.setItem('nuditos_idioma', nuevo)
   }
+  function elegido(): Idioma | null {
+    const l = localStorage.getItem('nuditos_idioma') as Idioma | null
+    return l && IDIOMAS.includes(l) ? l : null
+  }
+  return { elegir, seguir, elegido }
 }
 
 export function useTiendaI18n(fijo?: Idioma) {
@@ -118,17 +128,8 @@ export function useTiendaI18n(fijo?: Idioma) {
 
   const cookie = useCookie<Idioma>('nd_idioma', { maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
 
-  const idioma = useState<Idioma>('nd_idioma', () => {
-    if (cookie.value && IDIOMAS.includes(cookie.value)) return cookie.value
-    let lang = ''
-    if (import.meta.server) {
-      const h = useRequestHeaders(['accept-language'])
-      lang = (h['accept-language'] || '').slice(0, 2).toLowerCase()
-    } else {
-      lang = (navigator.language || '').slice(0, 2).toLowerCase()
-    }
-    return (IDIOMAS.includes(lang as Idioma) ? lang : 'es') as Idioma
-  })
+  const idioma = useState<Idioma>('nd_idioma', () =>
+    cookie.value && IDIOMAS.includes(cookie.value) ? cookie.value : 'es')
 
   const t = computed(() => T[idioma.value])
 

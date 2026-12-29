@@ -63,26 +63,18 @@ const IDIOMAS: { code: Idioma, nombre: string }[] = [
   { code: 'fr', nombre: 'Français' },
 ]
 const rutaDe = (l: Idioma) => l === 'es' ? '/' : `/${l}`
-const VER_EN: Record<Idioma, string> = { es: 'Ver en español', en: 'View in English', pt: 'Ver em português', fr: 'Voir en français' }
-const sugerido = ref<Idioma | null>(null)
 
-const elegirIdioma = useElegirIdioma()
+const { elegir, seguir, elegido } = useElegirIdioma()
 function cambiarIdioma(l: Idioma) {
-  elegirIdioma(l)
-  sugerido.value = null
+  elegir(l)
   navigateTo(rutaDe(l))
 }
 
-function detectarIdioma() {
-  const valido = (l: string | null): l is Idioma => IDIOMAS.some(i => i.code === l)
-  const guardado = localStorage.getItem('nuditos_idioma')
-  if (valido(guardado)) {
-    // Ya eligió idioma antes: en la raíz la llevamos al suyo.
-    if (!props.lang && guardado !== 'es') navigateTo(rutaDe(guardado), { replace: true })
-    return
-  }
-  const nav = (navigator.language || 'es').slice(0, 2).toLowerCase()
-  if (valido(nav) && nav !== idioma.value) sugerido.value = nav
+function aplicarIdiomaGuardado() {
+  const guardado = elegido()
+  if (!guardado) return seguir(idioma.value)
+  // Ya eligió idioma antes: en la raíz la llevamos al suyo.
+  if (!props.lang && guardado !== 'es') navigateTo(rutaDe(guardado), { replace: true })
 }
 
 const T = {
@@ -475,7 +467,7 @@ function observar() {
 }
 
 onMounted(() => {
-  detectarIdioma()
+  aplicarIdiomaGuardado()
 
   const espera = yaCargo.value ? 0 : DURACION_CARGA
   yaCargo.value = true
@@ -526,10 +518,7 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div v-if="sugerido" class="nd-aviso">
-      <a :href="rutaDe(sugerido)" :lang="sugerido" @click.prevent="cambiarIdioma(sugerido!)">{{ VER_EN[sugerido] }} →</a>
-      <button type="button" aria-label="Cerrar" @click="sugerido = null">✕</button>
-    </div>
+    <AvisoIdioma :idioma="idioma" @cambiar="cambiarIdioma" />
 
     <NavPublico :idioma="idioma" @cambiar="cambiarIdioma" />
 
@@ -926,9 +915,6 @@ onBeforeUnmount(() => {
   transition: opacity .65s ease;
 }
 
-.nd-aviso { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 9px 16px; background: #DCEDD8; font-size: 14px; font-weight: 800; }
-.nd-aviso a { color: #3f6b3b; }
-.nd-aviso button { border: 0; background: none; color: #3f6b3b; font-size: 14px; padding: 4px 8px; }
 .nd-calc { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px 32px; padding: clamp(24px, 4vw, 40px); border-radius: 32px; background: #F6D7E0; }
 .nd-calc > div { flex: 1 1 340px; }
 .nd-guias { margin-top: 16px; display: grid; gap: 14px; }

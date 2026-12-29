@@ -15,15 +15,21 @@ useHead({
 // a la portada en ese idioma.
 const props = defineProps<{ soloEs?: boolean }>()
 const { idioma } = useTiendaI18n(props.soloEs ? 'es' : undefined)
-const elegir = useElegirIdioma()
+const { elegir, elegido } = useElegirIdioma()
 function cambiar(nuevo: Idioma) {
   elegir(nuevo)
   if (props.soloEs && nuevo !== 'es') navigateTo(`/${nuevo}`)
 }
+// Quien eligió idioma en la portada antes de que existiera la cookie.
+onMounted(() => {
+  const guardado = elegido()
+  if (!props.soloEs && guardado && guardado !== idioma.value) elegir(guardado)
+})
 </script>
 
 <template>
   <div class="tienda">
+    <AvisoIdioma v-if="!soloEs" :idioma="idioma" @cambiar="cambiar" />
     <NavPublico :idioma="idioma" @cambiar="cambiar" />
 
     <main>

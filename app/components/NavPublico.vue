@@ -49,7 +49,7 @@ const abierto = ref(false)
 
       <div class="np-acciones">
         <select :value="idioma" :aria-label="t.idioma" @change="emit('cambiar', ($event.target as HTMLSelectElement).value as Idioma)">
-          <option v-for="i in ['es', 'en', 'pt', 'fr']" :key="i" :value="i">{{ i.toUpperCase() }}</option>
+          <option v-for="i in ['es', 'en', 'pt', 'fr']" :key="i" :value="i" :selected="i === idioma">{{ i.toUpperCase() }}</option>
         </select>
         <NuxtLink :to="login" class="np-btn np-ancho">{{ t.entrar }}</NuxtLink>
         <NuxtLink :to="login" class="np-btn np-btn-lleno np-ancho">{{ t.probar }}</NuxtLink>
