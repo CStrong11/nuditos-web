@@ -72,7 +72,7 @@ const secciones = [
             <p>Si el hilo tiene datos de ovillo, puedes escribir la cantidad en <strong>gramos, metros u ovillos</strong> y la app convierte sola. Te muestra la equivalencia antes de confirmar.</p>
 
             <h3>Lista o estante</h3>
-            <p>Con el botón <strong>«Estante»</strong>, al lado del buscador, ves tus hilos como ovillos en repisas, por color o por marca. El ovillo se va haciendo pequeño a medida que lo gastas. Tócalo para abrir el hilo, y con <strong>«Lista»</strong> vuelves a la vista de siempre.</p>
+            <p>Con el botón <strong>«Estante»</strong>, al lado del buscador, ves tus hilos en repisas, por color o por marca. Si le pusiste foto, sale su foto con un aro del color que elegiste; si no, un ovillo de ese color. Se va haciendo pequeño a medida que lo gastas. Tócalo para abrir el hilo, y con <strong>«Lista»</strong> vuelves a la vista de siempre.</p>
 
             <h3>Aviso de «Se está acabando»</h3>
             <p>Al crear o editar un hilo puedes definir un <strong>«Stock mínimo»</strong> (en gramos/metros o en ovillos). Cuando el hilo baje de ese número, verás un ícono rojo <strong>«!»</strong> sobre su foto y un aviso en el detalle.</p>

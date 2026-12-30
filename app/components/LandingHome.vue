@@ -104,6 +104,17 @@ const T = {
     f1b1: 'Alerta de stock bajo cuando un hilo pasa tu mínimo',
     f1b2: 'Etiquetas propias (algodón, bebé, amigurumi) para filtrar',
     f1b3: 'Buscador por nombre o marca',
+    f1b4: 'Vista de estante: tus hilos en repisas, con su foto, por color o por marca',
+    f2T: 'Sabes cuánto cobrar',
+    f2P: 'Abres el proyecto y ves lo que te cuesta: hilos, insumos y tu tiempo. Eliges cuánto quieres ganar y la app te sugiere el precio.',
+    f2b1: 'El costo separado en hilos, insumos y horas',
+    f2b2: 'Cambias tu ganancia y el precio cambia al instante',
+    f2b3: 'Un porcentaje para todo, o uno distinto por proyecto',
+    clip1: 'La app en uso: se anotan los hilos y el tiempo de un proyecto y se suma lo que costó',
+    clip2: 'La app en uso: los hilos ordenados por color en un estante',
+    clip3: 'La app en uso: el costo de un proyecto y su precio sugerido según la ganancia',
+    pausar: 'Pausar',
+    reproducir: 'Reproducir',
     cInsT: 'Ojitos, relleno, cintas',
     cInsP1: 'Cuatro formas de medir: por unidad, por pares, por peso o por longitud. Los ojitos de seguridad descuentan dos unidades por cada par que uses.',
     cInsP2: 'El precio va por paquete o por unidad: una bolsa de relleno de 500 g a $20.000 le suma $2.000 al proyecto donde usaste 50 g.',
@@ -167,6 +178,17 @@ const T = {
     f1b1: 'Low-stock alert when a yarn drops below your minimum',
     f1b2: 'Your own tags (cotton, baby, amigurumi) to filter',
     f1b3: 'Search by name or brand',
+    f1b4: 'Shelf view: your yarns on shelves, with their photo, by color or brand',
+    f2T: 'Know what to charge',
+    f2P: 'Open a project and see what it costs you: yarn, supplies and your time. Choose how much you want to earn and the app suggests the price.',
+    f2b1: 'Cost split into yarn, supplies and hours',
+    f2b2: 'Change your profit and the price updates instantly',
+    f2b3: 'One percentage for everything, or a different one per project',
+    clip1: 'The app in use: yarns and time are logged for a project and added to its cost',
+    clip2: 'The app in use: yarns arranged by color on a shelf',
+    clip3: 'The app in use: a project’s cost and its suggested price based on profit',
+    pausar: 'Pause',
+    reproducir: 'Play',
     cInsT: 'Eyes, stuffing, ribbons',
     cInsP1: 'Four ways to measure: by unit, by pair, by weight or by length. Safety eyes subtract two units for every pair you use.',
     cInsP2: 'Price by pack or by unit: a 500 g bag of stuffing at $20,000 adds $2,000 to the project where you used 50 g.',
@@ -230,6 +252,17 @@ const T = {
     f1b1: 'Alerta de estoque baixo quando um fio passa do seu mínimo',
     f1b2: 'Etiquetas próprias (algodão, bebê, amigurumi) para filtrar',
     f1b3: 'Busca por nome ou marca',
+    f1b4: 'Visão de estante: seus fios em prateleiras, com a foto, por cor ou por marca',
+    f2T: 'Você sabe quanto cobrar',
+    f2P: 'Abra o projeto e veja quanto ele custa: fios, insumos e o seu tempo. Escolha quanto quer ganhar e o app sugere o preço.',
+    f2b1: 'O custo separado em fios, insumos e horas',
+    f2b2: 'Mude o seu lucro e o preço muda na hora',
+    f2b3: 'Uma porcentagem para tudo, ou uma diferente por projeto',
+    clip1: 'O app em uso: os fios e o tempo de um projeto são anotados e somados ao custo',
+    clip2: 'O app em uso: os fios organizados por cor em uma estante',
+    clip3: 'O app em uso: o custo de um projeto e o preço sugerido conforme o lucro',
+    pausar: 'Pausar',
+    reproducir: 'Reproduzir',
     cInsT: 'Olhinhos, enchimento, fitas',
     cInsP1: 'Quatro formas de medir: por unidade, por pares, por peso ou por comprimento. Os olhinhos de segurança descontam duas unidades para cada par que você usa.',
     cInsP2: 'O preço vai por pacote ou por unidade: um saco de enchimento de 500 g a $20.000 soma $2.000 ao projeto onde você usou 50 g.',
@@ -293,6 +326,17 @@ const T = {
     f1b1: 'Alerte de stock bas quand un fil passe sous votre minimum',
     f1b2: 'Vos propres étiquettes (coton, bébé, amigurumi) pour filtrer',
     f1b3: 'Recherche par nom ou marque',
+    f1b4: 'Vue étagère : vos fils rangés avec leur photo, par couleur ou par marque',
+    f2T: 'Vous savez combien demander',
+    f2P: 'Ouvrez un projet et voyez ce qu’il vous coûte : fils, fournitures et votre temps. Choisissez combien vous voulez gagner et l’appli vous suggère le prix.',
+    f2b1: 'Le coût réparti en fils, fournitures et heures',
+    f2b2: 'Changez votre marge et le prix change aussitôt',
+    f2b3: 'Un pourcentage pour tout, ou un différent par projet',
+    clip1: 'L’appli en action : les fils et le temps d’un projet sont notés et ajoutés à son coût',
+    clip2: 'L’appli en action : les fils rangés par couleur sur une étagère',
+    clip3: 'L’appli en action : le coût d’un projet et son prix suggéré selon la marge',
+    pausar: 'Pause',
+    reproducir: 'Lire',
     cInsT: 'Yeux, rembourrage, rubans',
     cInsP1: 'Quatre façons de mesurer : à l’unité, à la paire, au poids ou à la longueur. Les yeux de sécurité retirent deux unités pour chaque paire utilisée.',
     cInsP2: 'Le prix est par paquet ou à l’unité : un sac de rembourrage de 500 g à 20 000 $ ajoute 2 000 $ au projet où vous avez utilisé 50 g.',
@@ -534,11 +578,11 @@ onBeforeUnmount(() => {
             <div style="position:absolute;inset:-26px -22px;border-radius:60px;background:radial-gradient(circle at 50% 40%,#F6D7E0 0%,rgba(246,215,224,0) 68%);filter:blur(2px)"></div>
             <div style="position:relative;width:clamp(230px,26vw,282px);border-radius:46px;padding:9px;background:linear-gradient(155deg,#5b544c,#2f2a25);box-shadow:0 34px 60px -22px rgba(74,68,61,.55);animation:nd-float 9s ease-in-out infinite">
               <div style="border-radius:38px;overflow:hidden;background:#FBF6EE">
-                <img src="/capturas/hilos.jpg" alt="Lista de hilos en NuditosCol" style="display:block;width:100%">
+                <ClipApp clip="registrar" :texto="t.clip1" :pausar="t.pausar" :reproducir="t.reproducir" />
               </div>
             </div>
-            <div style="position:absolute;transform:rotate(-8deg);bottom:52px;left:-38px;padding:10px 15px;border-radius:16px;background:#fff;border:1.5px solid #ECE3D6;box-shadow:0 12px 26px -14px rgba(74,68,61,.4);font-size:13px;font-weight:800;color:#4E7A4A">{{ t.heroChip1 }}</div>
-            <div style="position:absolute;transform:rotate(7deg);top:32%;right:-30px;padding:10px 15px;border-radius:16px;background:#FBE6D6;box-shadow:0 12px 26px -14px rgba(168,92,50,.4);font-size:13px;font-weight:800;color:#A85C32">{{ t.heroChip2 }}</div>
+            <div style="position:absolute;transform:rotate(-8deg);bottom:-12px;left:-46px;padding:10px 15px;border-radius:16px;background:#fff;border:1.5px solid #ECE3D6;box-shadow:0 12px 26px -14px rgba(74,68,61,.4);font-size:13px;font-weight:800;color:#4E7A4A">{{ t.heroChip1 }}</div>
+            <div style="position:absolute;transform:rotate(7deg);top:15%;right:-62px;padding:10px 15px;border-radius:16px;background:#FBE6D6;box-shadow:0 12px 26px -14px rgba(168,92,50,.4);font-size:13px;font-weight:800;color:#A85C32">{{ t.heroChip2 }}</div>
           </div>
         </div>
       </div>
@@ -574,14 +618,38 @@ onBeforeUnmount(() => {
               <li style="display:flex;gap:10px"><span style="color:#4E7A4A">✔</span><span>{{ t.f1b1 }}</span></li>
               <li style="display:flex;gap:10px"><span style="color:#4E7A4A">✔</span><span>{{ t.f1b2 }}</span></li>
               <li style="display:flex;gap:10px"><span style="color:#4E7A4A">✔</span><span>{{ t.f1b3 }}</span></li>
+              <li style="display:flex;gap:10px"><span style="color:#4E7A4A">✔</span><span>{{ t.f1b4 }}</span></li>
             </ul>
           </div>
           <div class="nd-feature-phone nd-phone-col" style="flex:0 1 340px;display:flex;justify-content:center;min-width:0">
             <div style="position:relative">
               <div style="position:absolute;inset:-30px;border-radius:70px;background:radial-gradient(circle at 50% 45%,#DCEDD8 0%,rgba(220,237,216,0) 70%)"></div>
               <div style="position:relative;width:clamp(220px,24vw,266px);border-radius:44px;padding:9px;background:linear-gradient(155deg,#5b544c,#2f2a25);box-shadow:0 28px 50px -20px rgba(74,68,61,.5)">
-                <div style="border-radius:36px;overflow:hidden;background:#FBF6EE;max-height:430px">
-                  <img src="/capturas/hilos.jpg" loading="lazy" alt="Pestaña Hilos" style="display:block;width:100%">
+                <div style="border-radius:36px;overflow:hidden;background:#FBF6EE">
+                  <ClipApp clip="estante" :texto="t.clip2" :pausar="t.pausar" :reproducir="t.reproducir" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="nd-fila2" data-reveal>
+          <div class="nd-center-mobile" style="flex:1 1 360px;min-width:0" data-stagger="right|right|suave|suave" data-paso="105">
+            <span style="font-size:30px">🏷️</span>
+            <h3 style="margin:6px 0 0;font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:clamp(26px,3vw,38px);line-height:1.1;letter-spacing:-.02em;color:#4E7A4A">{{ t.f2T }}</h3>
+            <p style="margin:10px 0 0;font-size:17px;line-height:1.55;color:#7d7368;max-width:32em;text-wrap:pretty">{{ t.f2P }}</p>
+            <ul style="margin:16px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px;font-size:16px;font-weight:600" data-stagger="right" data-paso="90">
+              <li style="display:flex;gap:10px"><span style="color:#4E7A4A">✔</span><span>{{ t.f2b1 }}</span></li>
+              <li style="display:flex;gap:10px"><span style="color:#4E7A4A">✔</span><span>{{ t.f2b2 }}</span></li>
+              <li style="display:flex;gap:10px"><span style="color:#4E7A4A">✔</span><span>{{ t.f2b3 }}</span></li>
+            </ul>
+          </div>
+          <div class="nd-phone-col" style="flex:0 1 340px;display:flex;justify-content:center;min-width:0">
+            <div style="position:relative">
+              <div style="position:absolute;inset:-30px;border-radius:70px;background:radial-gradient(circle at 50% 45%,#FBE6D6 0%,rgba(251,230,214,0) 70%)"></div>
+              <div style="position:relative;width:clamp(220px,24vw,266px);border-radius:44px;padding:9px;background:linear-gradient(155deg,#5b544c,#2f2a25);box-shadow:0 28px 50px -20px rgba(74,68,61,.5)">
+                <div style="border-radius:36px;overflow:hidden;background:#FBF6EE">
+                  <ClipApp clip="precio" :texto="t.clip3" :pausar="t.pausar" :reproducir="t.reproducir" />
                 </div>
               </div>
             </div>
@@ -904,6 +972,9 @@ onBeforeUnmount(() => {
   border-bottom: none;
   background: #FBF6EE;
 }
+
+.nd-fila2 { margin-top: clamp(40px, 5vw, 64px); display: flex; flex-wrap: wrap; align-items: center; gap: clamp(26px, 4vw, 52px); }
+@media (min-width: 900px) { .nd-fila2 { flex-direction: row-reverse; } }
 
 /* Cards de funciones: 1 col en móvil, 2 en tablet, 4 en escritorio */
 .nd-cards {

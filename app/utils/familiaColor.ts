@@ -21,9 +21,28 @@ function oklch(color: string | null | undefined): { l: number, c: number, h: num
   return { l: 0.2104542553 * L + 0.793617785 * M - 0.0040720468 * S, c: Math.hypot(a, z), h: (Math.atan2(z, a) * 180 / Math.PI + 360) % 360 }
 }
 
-export function familiaColor(color: string | null | undefined): Familia {
+// Antes el color se podía escribir con palabras («azul rey»), y muchos hilos lo
+// llevan en el nombre. Sin código de color, eso alcanza para saber su repisa.
+const PALABRAS: [RegExp, Familia][] = [
+  [/vinotinto|\brojo|cereza|carmes/, 'Rojos'],
+  [/amarill|mostaza|dorad|lim[oó]n|yellow/, 'Amarillos'],
+  [/naranja|anaranjad|orange|mandarina/, 'Naranjas'],
+  [/ros[ae]\b|rosad|fucsia|coral|salm[oó]n|pink|chicle/, 'Rosados'],
+  [/morad|lila|violeta|lavanda|p[uú]rpura|purple/, 'Morados'],
+  [/azul|celeste|turquesa|\bblue\b/, 'Azules'],
+  [/verde|menta|oliva|green/, 'Verdes'],
+  [/caf[eé]|marr[oó]n|beige|chocolate|terracota|\bpiel\b|brown|camel/, 'Cafés y beiges'],
+  [/blanc|crudo|marfil|hueso|white|crema/, 'Blancos y crudos'],
+  [/\bgris|plata|gr[ae]y/, 'Grises'],
+  [/negr|black/, 'Negros'],
+  [/\bred\b/, 'Rojos'],
+]
+const porPalabra = (t: string | null | undefined) => PALABRAS.find(([r]) => r.test((t ?? '').toLowerCase()))?.[1]
+
+/// Manda el código de color guardado; si no hay, lo que digan el color o el nombre.
+export function familiaColor(color: string | null | undefined, nombre?: string): Familia {
   const x = oklch(color)
-  if (!x) return 'Sin color'
+  if (!x) return porPalabra(color) ?? porPalabra(nombre) ?? 'Sin color'
   const { l, c, h } = x, calido = h > 55 && h < 115
   if (l < 0.24 || (c < 0.025 && l < 0.4)) return 'Negros'
   if (l > 0.88 && (c < 0.018 || (calido && c < 0.06))) return 'Blancos y crudos'
@@ -38,6 +57,10 @@ export function familiaColor(color: string | null | undefined): Familia {
   if (h < 178) return 'Verdes'
   return h < 282 ? 'Azules' : 'Morados'
 }
+
+/// El código que la persona escribió a mano (el número de la carta, por ejemplo),
+/// cuando no es un color que se pueda pintar.
+export const codigoColor = (color: string | null | undefined) => /\d/.test(color ?? '') && !oklch(color) ? color!.trim() : ''
 
 /// Del más claro al más oscuro.
 export const claridad = (color: string | null | undefined) => oklch(color)?.l ?? 0
