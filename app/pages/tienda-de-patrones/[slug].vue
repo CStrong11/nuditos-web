@@ -49,6 +49,24 @@ watch(patron, () => { imgActiva.value = 0 })
 
 // Título como la gente lo busca: "Patrón de amigurumi Abejita en PDF gratis".
 const nombre = computed(() => (patron.value?.titulo ?? '').replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/[\s.]+$/, '').trim())
+const CERO_DIAS = { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' }
+const PAISES = ['CO', 'MX', 'US', 'ES', 'AR', 'CL', 'PE', 'EC', 'BR', 'PT', 'FR', 'CA']
+const ENTREGA_PDF = {
+  '@type': 'OfferShippingDetails',
+  shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'USD' },
+  shippingDestination: PAISES.map(addressCountry => ({ '@type': 'DefinedRegion', addressCountry })),
+  deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: CERO_DIAS, transitTime: CERO_DIAS },
+}
+// Lo mismo que dice /reembolsos: si cambia allá, cambiarlo aquí.
+const DEVOLUCION = {
+  '@type': 'MerchantReturnPolicy',
+  applicableCountry: PAISES,
+  returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+  merchantReturnDays: 5,
+  returnFees: 'https://schema.org/FreeReturn',
+  refundType: 'https://schema.org/FullRefund',
+  merchantReturnLink: `${SITIO}/reembolsos#patrones`,
+}
 useSeo(() => {
   const p = patron.value
   const ruta = `/tienda-de-patrones/${slug}`
@@ -81,6 +99,10 @@ useSeo(() => {
             price: efectivo.value.toFixed(2),
             priceCurrency: 'USD',
             availability: `https://schema.org/${p.estado === 'preventa' ? 'PreOrder' : 'InStock'}`,
+            hasMerchantReturnPolicy: DEVOLUCION,
+            // El PDF llega por correo, gratis y al momento. En preventa llega el día
+            // del lanzamiento, así que ahí no se declara entrega.
+            ...(p.estado === 'preventa' ? {} : { shippingDetails: ENTREGA_PDF }),
           },
         },
       ],
