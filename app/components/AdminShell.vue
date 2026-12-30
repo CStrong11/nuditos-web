@@ -1,12 +1,13 @@
 <script setup lang="ts">
 // Marco del panel admin. Se usa en la raíz del host admin, en /patron/*
-// (tienda de patrones), /panel/catalogo (por encargo) y /panel/blog.
+// (tienda de patrones), /panel/opiniones, /panel/catalogo (por encargo) y /panel/blog.
 // No es un layout de Nuxt para no tener que alternar layout por host.
 const supabase = useSupabaseClient()
 
 const route = useRoute()
 const SECCIONES = [
   { a: '/', texto: '🧶 Patrones', publica: '/tienda-de-patrones', ver: 'Ver tienda' },
+  { a: '/panel/opiniones', texto: '⭐ Opiniones', publica: '/tienda-de-patrones', ver: 'Ver tienda' },
   { a: '/panel/catalogo', texto: '🧸 Catálogo', publica: '/catalogo', ver: 'Ver catálogo' },
   { a: '/panel/blog', texto: '📝 Blog', publica: '/blog', ver: 'Ver blog' },
 ]
@@ -48,10 +49,10 @@ async function salir() {
           </button>
         </nav>
       </div>
-      <nav class="mx-auto flex max-w-4xl gap-1 px-4" aria-label="Secciones">
+      <nav class="mx-auto flex max-w-4xl overflow-x-auto px-2 sm:gap-1 sm:px-4 [scrollbar-width:none]" aria-label="Secciones">
         <NuxtLink
           v-for="s in SECCIONES" :key="s.a" :to="s.a"
-          class="-mb-px border-b-2 px-3 py-2 text-sm font-semibold transition"
+          class="shrink-0 border-b-2 px-2 py-2 text-[13px] font-semibold sm:px-3 sm:text-sm transition"
           :class="s === seccion ? 'border-rosa text-rosa' : 'border-transparent text-texto2 hover:text-rosa'"
           :aria-current="s === seccion ? 'page' : undefined"
         >

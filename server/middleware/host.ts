@@ -31,7 +31,7 @@ export default defineEventHandler((event) => {
   }
 
   // Páginas públicas pero privadas de cada persona: fuera de los buscadores.
-  if (/^\/(login|confirm|verificado|descargar|tienda-de-patrones\/gracias)(\/|$)/.test(path)) {
+  if (/^\/(login|confirm|verificado|descargar|opinar|tienda-de-patrones\/gracias)(\/|$)/.test(path)) {
     setResponseHeader(event, 'X-Robots-Tag', 'noindex, nofollow')
   }
 

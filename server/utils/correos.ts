@@ -103,3 +103,20 @@ export function correoPreventa(opts: { titulo: string; fecha: string; thumbnailU
     </p>`
   return { subject: `Reservaste "${opts.titulo}" — te llega el ${opts.fecha}`, html: plantilla('¡Compra confirmada!', cuerpo) }
 }
+
+/// Invitación a opinar, unos días después de recibir el patrón.
+export function correoOpinion(opts: { titulo: string; opinarUrl: string; thumbnailUrl?: string | null }): { subject: string; html: string } {
+  const cuerpo = `
+    <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#6B6B6B;">
+      Hace unos días descargaste este patrón. ¿Nos cuentas qué te pareció? Tu opinión, buena o mala,
+      ayuda a otras tejedoras a decidirse y a nosotros a mejorar. 🧶
+    </p>
+    ${tarjetaProducto(opts.titulo, opts.thumbnailUrl)}
+    ${boton(opts.opinarUrl, 'Dejar mi opinión')}
+    <p style="margin:0;font-size:13px;line-height:1.5;color:#9A9A9A;">Toma menos de un minuto y no necesitas cuenta.</p>
+    <p style="margin:20px 0 0;font-size:12px;line-height:1.5;color:#B5A99B;">
+      Solo te preguntamos una vez por cada patrón.
+      <a href="${opts.opinarUrl}?baja=1" style="color:#B5A99B;">No quiero recibir más correos como este</a>
+    </p>`
+  return { subject: `¿Qué tal te pareció "${opts.titulo}"?`, html: plantilla('¿Cómo te fue con tu patrón?', cuerpo) }
+}

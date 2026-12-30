@@ -6,7 +6,7 @@ useSeo(() => ({ titulo: 'Política de Privacidad — NuditosCol', descripcion: '
 <template>
   <article>
     <h1>Política de Privacidad</h1>
-    <p class="actualizado">Última actualización: 14 de julio de 2026</p>
+    <p class="actualizado">Última actualización: 30 de diciembre de 2026</p>
 
     <p>
       En NuditosCol respetamos tu privacidad. Esta política explica qué datos personales recogemos, para
@@ -57,11 +57,22 @@ useSeo(() => ({ titulo: 'Política de Privacidad — NuditosCol', descripcion: '
       si tienes acceso.
     </p>
 
+    <h3>2.5. Tienda de patrones y opiniones</h3>
+    <ul>
+      <li><strong>Al comprar o descargar un patrón:</strong> tu correo electrónico, qué patrón fue y la fecha.</li>
+      <li>
+        <strong>Si dejas una opinión:</strong> el nombre que escribas, tus estrellas y tu comentario. Son
+        <strong>públicos</strong>: cualquiera los ve en la página del patrón y pueden salir en buscadores. Tu correo
+        nunca se muestra. Puedes cambiar tu opinión desde el mismo enlace o pedirnos que la borremos.
+      </li>
+    </ul>
+
     <h2>3. Para qué usamos tus datos (finalidades)</h2>
     <ul>
       <li>Crear y administrar tu cuenta, y autenticarte al iniciar sesión.</li>
       <li>Prestarte el Servicio: almacenar y mostrar tu inventario, proyectos, movimientos y estadísticas.</li>
       <li>Gestionar tu período de prueba, tu suscripción y los cobros correspondientes.</li>
+      <li>Enviarte los patrones que compras o descargas, y preguntarte <strong>una sola vez por patrón</strong> qué te pareció. En ese correo puedes pedir que no te escribamos más para eso.</li>
       <li>Responder a tus solicitudes de soporte.</li>
       <li>Enviarte comunicaciones sobre el funcionamiento del Servicio (avisos de seguridad, cambios en los términos, estado de tu suscripción).</li>
       <li>Proteger la seguridad de la Aplicación y prevenir fraudes o abusos.</li>
@@ -81,7 +92,8 @@ useSeo(() => ({ titulo: 'Política de Privacidad — NuditosCol', descripcion: '
       <li><strong>Supabase</strong> — base de datos, autenticación y almacenamiento de tus fotos. Servidores en Estados Unidos.</li>
       <li><strong>Vercel</strong> — alojamiento de la aplicación web. Servidores en Estados Unidos.</li>
       <li><strong>Google</strong> — únicamente si eliges iniciar sesión con Google.</li>
-      <li><strong>Pasarela de pagos</strong> — únicamente si contratas una suscripción, para procesar el cobro.</li>
+      <li><strong>Pasarela de pagos</strong> — únicamente si contratas una suscripción o compras un patrón, para procesar el cobro.</li>
+      <li><strong>Resend</strong> — envío de nuestros correos (tus patrones y avisos). Servidores en Estados Unidos.</li>
     </ul>
     <p>
       También podremos revelar información si nos lo exige una autoridad competente o una obligación

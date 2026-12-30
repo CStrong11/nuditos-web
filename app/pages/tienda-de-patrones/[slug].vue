@@ -15,17 +15,20 @@ const { data } = await useAsyncData(`patron-${slug}`, async () => {
     .in('estado', ['publicado', 'preventa'])
     .maybeSingle()
   if (error) throw error
-  if (!p) return { patron: null, imagenes: [] as string[] }
+  if (!p) return { patron: null, imagenes: [] as string[], opiniones: [] as Opinion[] }
 
-  const { data: imgs } = await supabase
-    .from('patron_imagenes')
-    .select('path')
-    .eq('patron_id', p.id)
-    .order('orden', { ascending: true })
-  return { patron: p, imagenes: (imgs ?? []).map(i => i.path) }
+  // Si fallan las fotos o las opiniones, la página sale igual sin ellas.
+  const [{ data: imgs }, { data: ops }] = await Promise.all([
+    supabase.from('patron_imagenes').select('path').eq('patron_id', p.id).order('orden', { ascending: true }),
+    supabase.from('opiniones_patron').select('id, nombre, estrellas, comentario, creado_en')
+      .eq('patron_id', p.id).eq('visible', true).order('creado_en', { ascending: false }),
+  ])
+  return { patron: p, imagenes: (imgs ?? []).map(i => i.path), opiniones: (ops ?? []) as Opinion[] }
 })
 
 const patron = computed(() => data.value?.patron ?? null)
+const opiniones = computed(() => data.value?.opiniones ?? [])
+const media = computed(() => promedio(opiniones.value))
 
 // Un patrón que no existe (o se despublicó) responde 404, no una página vacía.
 if (import.meta.server && !patron.value) setResponseStatus(useRequestEvent()!, 404)
@@ -93,6 +96,17 @@ useSeo(() => {
           sku: p.slug,
           category: 'Patrones de amigurumi',
           brand: { '@type': 'Brand', name: 'NuditosCol' },
+          // Solo opiniones reales de este patrón, las mismas que se leen abajo.
+          ...(opiniones.value.length ? {
+            aggregateRating: { '@type': 'AggregateRating', ratingValue: media.value, reviewCount: opiniones.value.length, bestRating: 5, worstRating: 1 },
+            review: opiniones.value.slice(0, 10).map(o => ({
+              '@type': 'Review',
+              author: { '@type': 'Person', name: o.nombre },
+              datePublished: o.creado_en.slice(0, 10),
+              reviewRating: { '@type': 'Rating', ratingValue: o.estrellas, bestRating: 5, worstRating: 1 },
+              ...(o.comentario ? { reviewBody: o.comentario } : {}),
+            })),
+          } : {}),
           offers: {
             '@type': 'Offer',
             url: SITIO + ruta,
@@ -182,6 +196,10 @@ async function comprar() {
           <div>
             <h1 style="margin:0;font-family:'Baloo 2',Nunito,sans-serif;font-weight:800;font-size:clamp(28px,4vw,42px);line-height:1.08;letter-spacing:-.02em;color:#4A443D">{{ patron.titulo }}</h1>
             <p v-if="patron.dificultad" style="margin:8px 0 0;font-size:14px;text-transform:capitalize;color:#A69C90">{{ t.nivel }} {{ patron.dificultad }}</p>
+            <a v-if="opiniones.length" href="#opiniones" style="margin-top:10px;display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;color:#7d7368">
+              <Estrellas :valor="media" :tam="18" />
+              {{ media.toLocaleString(idioma, { minimumFractionDigits: 1 }) }} ({{ opiniones.length }})
+            </a>
 
             <div style="margin-top:16px;display:flex;align-items:baseline;gap:10px">
               <span v-if="esGratis" style="font-weight:800;color:#4E7A4A;font-size:34px">{{ t.gratis }}</span>
@@ -208,6 +226,8 @@ async function comprar() {
             <p style="margin:12px 0 0;font-size:13px;color:#A69C90">{{ t.nota }}</p>
           </div>
         </div>
+
+        <OpinionesPatron v-if="opiniones.length" :opiniones="opiniones" data-entra />
       </template>
     </div>
 
