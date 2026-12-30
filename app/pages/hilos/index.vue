@@ -80,6 +80,17 @@ const hilosFiltrados = computed(() => {
   })
 })
 
+// Lista o estante: se recuerda en este equipo.
+const vista = useCookie<'lista' | 'estante'>('nd_vista_hilos', { default: () => 'lista', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' })
+const enEstante = computed(() => hilosFiltrados.value.map((h) => {
+  const ov = ovillosHilo(h), agotado = Number(h.cantidad) <= 0
+  return {
+    id: h.id, nombre: h.nombre, marca: h.marca, color: h.color, imagen: h.imagen_url,
+    queda: agotado ? 'Se acabó' : ov != null ? formatoOvillos(ov) : `${cifra(h.cantidad)} ${h.unidad}`,
+    agotado, bajo: agotado || stockBajo(h), lleno: h.cantidad_inicial ? h.cantidad / h.cantidad_inicial : 1,
+  }
+}))
+
 const porAcabarse = computed(() => (hilos.value ?? []).filter(stockBajo).length)
 const resumenLista = computed(() => {
   const n = hilos.value?.length ?? 0
@@ -107,12 +118,19 @@ function porcentaje(h: ResumenHilo): number {
     <div class="mx-auto max-w-3xl px-4 pb-8 pt-2">
     <PestanasMateriales />
 
-    <input
-      v-model="busqueda"
-      type="search"
-      placeholder="Buscar por nombre o marca…"
-      class="mb-4 w-full rounded-2xl border border-borde bg-blanco px-4 py-3 outline-none placeholder:text-texto2/80 focus:border-rosa"
-    >
+    <div class="mb-4 flex gap-2">
+      <input
+        v-model="busqueda"
+        type="search"
+        aria-label="Buscar por nombre o marca"
+        placeholder="Buscar hilo o marca"
+        class="min-w-0 flex-1 rounded-2xl border border-borde bg-blanco px-4 py-3 outline-none placeholder:text-texto2/80 focus:border-rosa"
+      >
+      <button
+        v-if="hilos?.length" type="button" class="flex shrink-0 items-center gap-2 rounded-2xl border border-borde bg-blanco px-3.5 font-bold text-rosa"
+        :aria-label="vista === 'estante' ? 'Ver como lista' : 'Ver como estante'" @click="vista = vista === 'estante' ? 'lista' : 'estante'"
+      ><IconoApp :n="vista === 'estante' ? 'lista' : 'estante'" :z="22" /> {{ vista === 'estante' ? 'Lista' : 'Estante' }}</button>
+    </div>
 
     <!-- Filtro por etiquetas -->
     <div v-if="etiquetas?.length" class="mb-6 flex gap-2 overflow-x-auto">
@@ -141,6 +159,8 @@ function porcentaje(h: ResumenHilo): number {
     <VacioApp v-else-if="!hilosFiltrados.length" titulo="Aquí van a vivir tus hilos" texto="Agrega el primero con su cantidad y su costo, y la app hace las cuentas." personaje="abejita">
       <NuxtLink :to="tieneAcceso ? '/hilos/nuevo' : '/plan'" class="inline-block rounded-2xl bg-rosa px-5 py-3 font-bold text-sobre">Agregar mi primer hilo</NuxtLink>
     </VacioApp>
+
+    <EstanteHilos v-else-if="vista === 'estante'" :hilos="enEstante" />
 
     <ul v-else class="space-y-3">
       <li v-for="hilo in hilosFiltrados" :key="hilo.id">
