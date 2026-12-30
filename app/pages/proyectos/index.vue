@@ -16,17 +16,19 @@ const filtros = [
   { id: 'terminado', label: 'Terminados' },
 ]
 
-const { data, status, refresh } = await useAsyncData('proyectos', async () => {
-  const [proyectosRes, consumoRes, gastosRes, gastosInsumoRes] = await Promise.all([
+const { data, status, error: errorCarga, refresh } = await useAsyncData('proyectos', async () => {
+  const [proyectosRes, gastosRes, gastosInsumoRes] = await Promise.all([
     supabase.from('proyectos').select('*').order('nombre'),
-    supabase.from('consumo_por_proyecto').select('*'),
     supabase.from('movimientos_hilo').select(GASTO_SELECT).eq('tipo', 'uso').not('proyecto_id', 'is', null),
     supabase.from('movimientos_insumo').select(GASTO_INSUMO_SELECT).eq('tipo', 'uso').not('proyecto_id', 'is', null),
   ])
   if (proyectosRes.error) throw proyectosRes.error
 
+  // El consumo se suma por unidad: gramos y metros no se pueden mezclar.
+  const movsPorProyecto: Record<string, GastoMovimiento[]> = {}
   const gastoPorProyecto: Record<string, number> = {}
   for (const mov of (gastosRes.data ?? []) as unknown as GastoMovimiento[]) {
+    if (mov.proyecto_id) (movsPorProyecto[mov.proyecto_id] ??= []).push(mov)
     const costo = costoEstimado(mov)
     if (costo != null && mov.proyecto_id) {
       gastoPorProyecto[mov.proyecto_id] = (gastoPorProyecto[mov.proyecto_id] ?? 0) + costo
@@ -42,7 +44,10 @@ const { data, status, refresh } = await useAsyncData('proyectos', async () => {
 
   return {
     proyectos: (proyectosRes.data ?? []) as any[],
-    consumo: (consumoRes.data ?? []) as any[],
+    consumo: Object.fromEntries(Object.entries(movsPorProyecto).map(([id, m]) => [id, {
+      total: consumoPorUnidad(m).map(c => `${cifra(c.total)} ${c.unidad}`).join(' · '),
+      hilos: new Set(m.map(x => x.hilo_id)).size,
+    }])) as Record<string, { total: string, hilos: number }>,
     gastoPorProyecto,
   }
 })
@@ -53,9 +58,12 @@ const proyectosFiltrados = computed(() => {
   return lista.filter(p => (p.estado ?? 'en_progreso') === filtro.value)
 })
 
-function consumoDe(id: string) {
-  return data.value?.consumo.find(c => c.proyecto_id === id)
-}
+const resumenLista = computed(() => {
+  const lista = data.value?.proyectos ?? []
+  if (!lista.length) return 'Lo que estás tejiendo'
+  const vivos = lista.filter(p => (p.estado ?? 'en_progreso') === 'en_progreso').length
+  return `${lista.length} ${lista.length === 1 ? 'proyecto' : 'proyectos'}${vivos ? ` · ${vivos} en progreso` : ''}`
+})
 
 const estadoLabel: Record<string, string> = {
   en_progreso: 'En progreso', pausado: 'Pausado', terminado: 'Terminado',
@@ -92,50 +100,54 @@ async function crearProyecto() {
 </script>
 
 <template>
-  <main class="mx-auto max-w-3xl px-4 py-8">
-    <header class="mb-6 flex items-center justify-between">
-      <div>
-        <h1 class="text-2xl font-bold text-rosa">Proyectos</h1>
-        <p class="text-sm text-texto2">{{ proyectosFiltrados.length }} proyectos</p>
-      </div>
-      <button
-        class="rounded-xl bg-rosa px-4 py-2 text-sm font-semibold text-white"
-        @click="nuevoProyecto"
-      >
-        + Nuevo
-      </button>
-    </header>
+  <main>
+    <CabeceraApp titulo="Proyectos" :subtitulo="resumenLista" color="crema" personaje="abejita">
+      <template #acciones>
+        <button class="flex h-11 shrink-0 items-center gap-1 rounded-full bg-rosa pl-3 pr-4 font-bold text-sobre" @click="nuevoProyecto">
+          <IconoApp n="mas" :z="20" /> Nuevo
+        </button>
+      </template>
+    </CabeceraApp>
+    <div class="mx-auto max-w-3xl px-4 pb-8 pt-2">
 
     <!-- Filtros -->
     <div class="mb-6 flex gap-2 overflow-x-auto">
       <button
         v-for="f in filtros" :key="f.label"
-        class="shrink-0 rounded-xl border px-4 py-1.5 text-sm font-medium"
-        :class="filtro === f.id ? 'border-rosa bg-rosa text-white' : 'border-borde bg-blanco text-texto'"
+        class="shrink-0 rounded-full border px-4 py-2 text-sm font-bold"
+        :class="filtro === f.id ? 'border-rosa bg-rosa text-sobre' : 'border-borde bg-blanco text-texto'"
         @click="filtro = f.id"
       >
         {{ f.label }}
       </button>
     </div>
 
-    <p v-if="status === 'pending'" class="py-12 text-center text-texto2">Cargando…</p>
+    <CargandoApp v-if="status === 'pending'" />
 
-    <p v-else-if="!proyectosFiltrados.length" class="py-12 text-center text-texto2">
-      Sin proyectos en este estado
-    </p>
+    <VacioApp v-else-if="errorCarga" titulo="No pudimos cargar tus proyectos" texto="Revisa tu conexión. Tus datos están guardados." personaje="pinguino-gris">
+      <button class="rounded-2xl bg-rosa px-5 py-3 font-bold text-sobre" @click="refresh()">Intentar de nuevo</button>
+    </VacioApp>
+
+    <VacioApp v-else-if="!proyectosFiltrados.length && data?.proyectos.length" titulo="Nada por aquí" texto="No tienes proyectos en este estado." personaje="pinguino-gris">
+      <button class="rounded-2xl bg-rosa-pastel px-5 py-3 font-bold text-rosa" @click="filtro = null">Ver todos</button>
+    </VacioApp>
+
+    <VacioApp v-else-if="!proyectosFiltrados.length" titulo="¿Qué vas a tejer?" texto="Crea un proyecto y la app te dice cuánto te cuesta hacerlo." personaje="abejita">
+      <button class="rounded-2xl bg-rosa px-5 py-3 font-bold text-sobre" @click="nuevoProyecto">Crear mi primer proyecto</button>
+    </VacioApp>
 
     <ul v-else class="space-y-3">
       <li v-for="p in proyectosFiltrados" :key="p.id">
         <NuxtLink
           :to="`/proyectos/${p.id}`"
-          class="block rounded-2xl border border-borde bg-blanco p-4 transition hover:border-rosa"
+          class="block tarjeta p-4 transition hover:border-rosa"
         >
           <div class="flex items-start gap-4">
             <div class="min-w-0 flex-1">
               <p class="font-semibold">{{ p.nombre }}</p>
               <p v-if="p.descripcion" class="truncate text-sm text-texto2">{{ p.descripcion }}</p>
               <span
-                class="mt-2 inline-block rounded-lg px-2 py-0.5 text-xs font-semibold"
+                class="mt-2 inline-block rounded-full px-3 py-1 text-xs font-bold"
                 :class="{
                   'bg-verde-bg text-verde-text': p.estado === 'terminado',
                   'bg-durazno-bg text-durazno-text': p.estado === 'pausado',
@@ -155,13 +167,13 @@ async function crearProyecto() {
           </div>
 
           <div class="mt-3 flex gap-6 text-sm">
-            <div v-if="consumoDe(p.id)">
-              <p class="font-bold">{{ consumoDe(p.id).consumo_total.toFixed(1) }} {{ consumoDe(p.id).unidad ?? '' }}</p>
-              <p class="text-xs text-texto2">consumo total</p>
+            <div v-if="data?.consumo[p.id]">
+              <p class="font-bold">{{ data.consumo[p.id]!.total }}</p>
+              <p class="text-xs text-texto2">de hilo</p>
             </div>
-            <div v-if="consumoDe(p.id)?.num_hilos">
-              <p class="font-bold">{{ consumoDe(p.id).num_hilos }}</p>
-              <p class="text-xs text-texto2">hilos usados</p>
+            <div v-if="data?.consumo[p.id]">
+              <p class="font-bold">{{ data.consumo[p.id]!.hilos }}</p>
+              <p class="text-xs text-texto2">{{ data.consumo[p.id]!.hilos === 1 ? 'hilo usado' : 'hilos usados' }}</p>
             </div>
             <div v-if="data?.gastoPorProyecto[p.id]">
               <p class="font-bold text-verde-text">{{ dinero(data.gastoPorProyecto[p.id]) }}</p>
@@ -171,6 +183,7 @@ async function crearProyecto() {
         </NuxtLink>
       </li>
     </ul>
+    </div>
 
     <!-- Modal crear -->
     <div
@@ -178,7 +191,7 @@ async function crearProyecto() {
       class="fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center"
       @click.self="modalCrear = false"
     >
-      <div class="w-full max-w-md rounded-t-3xl bg-crema p-6 sm:rounded-3xl">
+      <div class="w-full max-w-md hoja rounded-t-3xl bg-crema p-6 sm:rounded-3xl">
         <h3 class="mb-4 text-center text-lg font-bold">Nuevo proyecto</h3>
 
         <input
@@ -211,7 +224,7 @@ async function crearProyecto() {
           </button>
           <button
             :disabled="!nuevo.nombre || guardando"
-            class="flex-1 rounded-2xl bg-rosa py-3 font-semibold text-white disabled:opacity-40"
+            class="flex-1 rounded-2xl bg-rosa py-3 font-semibold text-sobre disabled:opacity-40"
             @click="crearProyecto"
           >
             {{ guardando ? 'Creando…' : 'Crear' }}

@@ -125,7 +125,10 @@ function abrirModal(tipo: 'usar' | 'reponer') {
 // Los botones rápidos de la lista llegan con ?accion=usar|reponer
 onMounted(() => {
   const accion = route.query.accion
-  if (accion === 'usar' || accion === 'reponer') abrirModal(accion)
+  if (accion !== 'usar' && accion !== 'reponer') return
+  abrirModal(accion)
+  // Sin esto, al recargar o volver atrás se abría otra vez.
+  navigateTo({ path: route.path }, { replace: true })
 })
 
 async function confirmarModal() {
@@ -292,50 +295,29 @@ async function confirmarEliminarMov() {
 </script>
 
 <template>
-  <main class="mx-auto max-w-2xl px-4 py-8">
-    <header class="mb-6 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <NuxtLink to="/inicio" class="text-texto2">←</NuxtLink>
-        <h1 class="text-xl font-bold">Detalle</h1>
-      </div>
-      <div class="flex gap-2">
-        <NuxtLink
-          :to="`/hilos/${hiloID}/editar`"
-          class="rounded-xl border border-borde bg-blanco px-3 py-1.5 text-sm"
-        >
-          Editar
-        </NuxtLink>
-        <button
-          class="rounded-xl bg-poco-bg px-3 py-1.5 text-sm font-medium text-poco-text"
-          @click="errorEliminar = null; modalEliminar = true"
-        >
-          Eliminar
-        </button>
-      </div>
-    </header>
+  <main>
+    <CabeceraApp :titulo="hilo?.nombre ?? 'Hilo'" :subtitulo="hilo?.marca ?? undefined" volver="/inicio" volver-texto="Mis hilos" angosta>
+      <template #acciones>
+        <MenuAcciones v-if="hilo" :editar-a="`/hilos/${hiloID}/editar`" @eliminar="errorEliminar = null; modalEliminar = true" />
+      </template>
+    </CabeceraApp>
+    <div class="mx-auto max-w-2xl px-4 pb-8 pt-2">
 
-    <p v-if="status === 'pending'" class="py-12 text-center text-texto2">Cargando…</p>
+    <CargandoApp v-if="status === 'pending'" />
 
     <template v-else-if="hilo">
       <!-- Card principal -->
-      <section class="rounded-2xl border border-borde bg-blanco p-5 text-center">
+      <section class="tarjeta p-5 text-center">
         <img
           v-if="hilo.imagen_url"
           :src="hilo.imagen_url"
           class="mb-4 h-44 w-full rounded-2xl object-cover"
           alt=""
         >
-        <div
-          v-else
-          class="mb-4 h-44 w-full rounded-2xl"
-          :style="{ backgroundColor: hilo.color ?? '#D6E6F2' }"
-        />
+        <OvilloColor v-else :color="hilo.color" :z="132" class="mx-auto" />
 
-        <h2 class="text-2xl font-bold">{{ hilo.nombre }}</h2>
-        <p v-if="hilo.marca" class="text-rosa">{{ hilo.marca }}</p>
-
-        <p class="mt-4 text-4xl font-bold">
-          {{ hilo.cantidad_actual.toFixed(1) }} {{ hilo.unidad }}
+        <p class="cifra mt-3 text-5xl">
+          {{ cifra(hilo.cantidad_actual) }} {{ hilo.unidad }}
         </p>
 
         <p
@@ -347,12 +329,12 @@ async function confirmarEliminarMov() {
 
         <template v-if="cantidadInicial">
           <p class="mt-1 text-sm text-texto2">
-            de {{ cantidadInicial.toFixed(1) }} {{ hilo.unidad }}
+            de {{ cifra(cantidadInicial) }} {{ hilo.unidad }}
           </p>
           <div class="mx-6 mt-3 h-2 overflow-hidden rounded-full bg-crema">
             <div
               class="h-full rounded-full"
-              :class="(porcentaje ?? 100) < 30 ? 'bg-poco-text' : 'bg-verde-text'"
+              :class="stockBajo ? 'bg-poco-text' : 'bg-verde-text'"
               :style="{ width: `${porcentaje}%` }"
             />
           </div>
@@ -362,21 +344,21 @@ async function confirmarEliminarMov() {
           v-if="stockBajo"
           class="mx-auto mt-3 flex w-fit items-center gap-1.5 rounded-full bg-poco-bg px-3 py-1.5 text-sm font-semibold text-poco-text"
         >
-          <span class="text-base">⚠️</span> Stock bajo — considera reponer
+          <IconoApp n="alerta" :z="18" /> Se está acabando
         </p>
 
         <div class="mt-5 flex gap-3">
           <button
-            class="flex-1 rounded-2xl bg-durazno-bg py-3 font-semibold text-durazno-text"
+            class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-durazno-bg py-3.5 font-bold text-durazno-text"
             @click="abrirModal('usar')"
           >
-            ✂️ Usar
+            <IconoApp n="usar" /> Usar
           </button>
           <button
-            class="flex-1 rounded-2xl bg-verde-bg py-3 font-semibold text-verde-text"
+            class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-verde-bg py-3.5 font-bold text-verde-text"
             @click="abrirModal('reponer')"
           >
-            ＋ Reponer
+            <IconoApp n="mas" /> Reponer
           </button>
         </div>
       </section>
@@ -385,7 +367,7 @@ async function confirmarEliminarMov() {
       <section class="mt-6">
         <h3 class="mb-3 font-bold">Detalles</h3>
         <div class="grid grid-cols-2 gap-3">
-          <div v-if="hilo.color" class="celda"><span>Color</span>{{ hilo.color }}</div>
+          <div v-if="hilo.color" class="celda"><span>Color</span><i class="mt-1 block h-6 w-full rounded-lg border border-borde" :style="{ background: hilo.color }" /></div>
           <div v-if="hilo.lote" class="celda"><span>Lote</span>{{ hilo.lote }}</div>
           <div v-if="hilo.composicion" class="celda"><span>Composición</span>{{ hilo.composicion }}</div>
           <div v-if="hilo.grosor != null" class="celda"><span>Grosor</span>{{ GROSOR_LABELS[hilo.grosor] }}</div>
@@ -407,42 +389,42 @@ async function confirmarEliminarMov() {
           <li
             v-for="mov in movimientos"
             :key="mov.id"
-            class="flex items-center gap-3 rounded-2xl border border-borde bg-blanco p-3"
+            class="flex items-center gap-3 tarjeta p-3"
           >
             <span
               class="flex h-9 w-9 items-center justify-center rounded-full text-sm"
-              :class="mov.tipo === 'uso' ? 'bg-durazno-bg' : 'bg-verde-bg'"
+              :class="mov.tipo === 'uso' ? 'bg-durazno-bg text-durazno-text' : 'bg-verde-bg text-verde-text'"
             >
-              {{ mov.tipo === 'uso' ? '✂️' : '＋' }}
+              <IconoApp :n="mov.tipo === 'uso' ? 'usar' : 'mas'" :z="18" />
             </span>
             <div class="min-w-0 flex-1">
               <p class="text-sm font-medium">
                 {{ tipoLabel[mov.tipo] ?? mov.tipo }}
                 <span :class="mov.tipo === 'uso' ? 'text-durazno-text' : 'text-verde-text'" class="font-bold">
-                  {{ mov.tipo === 'uso' ? '−' : '+' }}{{ Math.abs(mov.cantidad).toFixed(1) }}
+                  {{ mov.tipo === 'uso' ? '−' : '+' }}{{ cifra(Math.abs(mov.cantidad)) }} {{ hilo.unidad }}
                 </span>
               </p>
               <p v-if="mov.proyecto?.nombre" class="text-xs text-texto2">{{ mov.proyecto.nombre }}</p>
-              <p v-if="mov.nota" class="text-xs text-texto2/70">{{ mov.nota }}</p>
+              <p v-if="mov.nota" class="text-xs text-texto2">{{ mov.nota }}</p>
             </div>
             <div class="flex shrink-0 flex-col items-end gap-1.5">
-              <time class="text-xs text-texto2/60">
-                {{ new Date(mov.created_at).toLocaleDateString('es-CL') }}
+              <time class="text-xs text-texto2">
+                {{ new Date(mov.created_at).toLocaleDateString('es-CO') }}
               </time>
               <div v-if="editable(mov)" class="flex gap-1">
                 <button
-                  class="flex h-7 w-7 items-center justify-center rounded-lg border border-borde bg-blanco text-xs"
+                  class="flex h-9 w-9 items-center justify-center rounded-xl border border-borde bg-blanco text-texto2"
                   aria-label="Editar movimiento"
                   @click="abrirEditarMov(mov)"
                 >
-                  ✏️
+                  <IconoApp n="editar" :z="18" />
                 </button>
                 <button
-                  class="flex h-7 w-7 items-center justify-center rounded-lg bg-poco-bg text-xs"
+                  class="flex h-9 w-9 items-center justify-center rounded-xl bg-poco-bg text-poco-text"
                   aria-label="Eliminar movimiento"
                   @click="errorEliminarMov = null; movDelete = mov"
                 >
-                  🗑️
+                  <IconoApp n="basura" :z="18" />
                 </button>
               </div>
             </div>
@@ -451,15 +433,20 @@ async function confirmarEliminarMov() {
       </section>
     </template>
 
+    <VacioApp v-else titulo="No encontramos este hilo" texto="Puede que se haya eliminado o que falle la conexión." personaje="pinguino-gris">
+      <NuxtLink to="/inicio" class="inline-block rounded-2xl bg-rosa px-5 py-3 font-bold text-sobre">Volver a la lista</NuxtLink>
+    </VacioApp>
+    </div>
+
     <!-- Modal usar / reponer -->
     <div
       v-if="modal"
       class="fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center"
       @click.self="modal = null"
     >
-      <div class="w-full max-w-md rounded-t-3xl bg-crema p-6 sm:rounded-3xl">
+      <div class="w-full max-w-md hoja rounded-t-3xl bg-crema p-6 sm:rounded-3xl">
         <h3 class="text-center text-lg font-bold">
-          {{ modal === 'usar' ? '✂️ Usar hilo' : '＋ Reponer hilo' }}
+          {{ modal === 'usar' ? 'Usar hilo' : 'Reponer hilo' }}
         </h3>
         <p class="mb-4 mt-1 text-center text-xs text-texto2">
           {{ modal === 'usar'
@@ -487,15 +474,15 @@ async function confirmarEliminarMov() {
             :placeholder="modal === 'usar'
               ? `Ingresa el hilo que utilizaste (en ${etiquetaModo(modo)})`
               : `Ingresa el hilo que agregaste (en ${etiquetaModo(modo)})`"
-            class="mt-1 w-full rounded-xl border border-borde bg-blanco px-3 py-2.5 outline-none placeholder:text-texto2/60 focus:border-rosa"
+            class="mt-1 w-full rounded-xl border border-borde bg-blanco px-3 py-2.5 outline-none placeholder:text-texto2/80 focus:border-rosa"
           >
         </label>
 
         <p v-if="modo !== 'unidad'" class="mb-2 text-center text-xs text-texto2">
-          ≈ {{ cantidadConvertida.toFixed(1) }} {{ hilo?.unidad }}
+          ≈ {{ cifra(cantidadConvertida) }} {{ hilo?.unidad }}
         </p>
         <p v-if="stockInsuficiente" class="mb-2 text-xs text-poco-text">
-          No tienes suficiente cantidad. Disponible: {{ hilo?.cantidad_actual.toFixed(1) }} {{ hilo?.unidad }}
+          No tienes suficiente cantidad. Disponible: {{ cifra(hilo?.cantidad_actual ?? 0) }} {{ hilo?.unidad }}
         </p>
         <div class="mb-2" />
 
@@ -513,7 +500,7 @@ async function confirmarEliminarMov() {
         <!-- Tiempo dedicado (solo con proyecto seleccionado) -->
         <div v-if="modal === 'usar' && proyectoID" class="mb-3 rounded-xl border border-borde bg-blanco p-3">
           <label class="flex cursor-pointer items-center justify-between text-sm">
-            <span class="font-medium">⏱️ ¿Añadir tiempo dedicado?</span>
+            <span class="font-medium">¿Añadir tiempo dedicado?</span>
             <input v-model="anadirTiempo" type="checkbox" class="h-4 w-4 accent-rosa">
           </label>
           <div v-if="anadirTiempo" class="mt-3 flex gap-2">
@@ -532,7 +519,7 @@ async function confirmarEliminarMov() {
               v-model.number="tiempoValor"
               type="number" min="0" step="any"
               :placeholder="tiempoUnidad === 'min' ? 'Ej: 45' : 'Ej: 1.5'"
-              class="min-w-0 flex-1 rounded-xl border border-borde bg-blanco px-3 py-2.5 outline-none placeholder:text-texto2/60 focus:border-rosa"
+              class="min-w-0 flex-1 rounded-xl border border-borde bg-blanco px-3 py-2.5 outline-none placeholder:text-texto2/80 focus:border-rosa"
             >
           </div>
           <p v-if="anadirTiempo && tiempoUnidad === 'horas' && tiempoMinutos > 0" class="mt-2 text-center text-xs text-texto2">
@@ -556,7 +543,7 @@ async function confirmarEliminarMov() {
           </button>
           <button
             :disabled="procesando || cantidad <= 0 || stockInsuficiente"
-            class="flex-1 rounded-2xl py-3 font-semibold text-white disabled:opacity-40"
+            class="flex-1 rounded-2xl py-3 font-semibold text-sobre disabled:opacity-40"
             :class="modal === 'usar' ? 'bg-durazno-text' : 'bg-verde-text'"
             @click="confirmarModal"
           >
@@ -572,7 +559,7 @@ async function confirmarEliminarMov() {
       class="fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center"
       @click.self="movEdit = null"
     >
-      <div class="w-full max-w-md rounded-t-3xl bg-crema p-6 sm:rounded-3xl">
+      <div class="w-full max-w-md hoja rounded-t-3xl bg-crema p-6 sm:rounded-3xl">
         <h3 class="mb-4 text-center text-lg font-bold">
           Editar {{ movEdit.tipo === 'uso' ? 'uso' : 'reposición' }}
         </h3>
@@ -600,7 +587,7 @@ async function confirmarEliminarMov() {
         <!-- Tiempo dedicado (solo usos con proyecto) -->
         <div v-if="movEdit.tipo === 'uso' && editProyecto" class="mb-3 rounded-xl border border-borde bg-blanco p-3">
           <label class="flex cursor-pointer items-center justify-between text-sm">
-            <span class="font-medium">⏱️ Tiempo dedicado</span>
+            <span class="font-medium">Tiempo dedicado</span>
             <input v-model="editAnadirTiempo" type="checkbox" class="h-4 w-4 accent-rosa">
           </label>
           <div v-if="editAnadirTiempo" class="mt-3 flex gap-2">
@@ -619,7 +606,7 @@ async function confirmarEliminarMov() {
               v-model.number="editTiempoValor"
               type="number" min="0" step="any"
               :placeholder="editTiempoUnidad === 'min' ? 'Ej: 45' : 'Ej: 1.5'"
-              class="min-w-0 flex-1 rounded-xl border border-borde bg-blanco px-3 py-2.5 outline-none placeholder:text-texto2/60 focus:border-rosa"
+              class="min-w-0 flex-1 rounded-xl border border-borde bg-blanco px-3 py-2.5 outline-none placeholder:text-texto2/80 focus:border-rosa"
             >
           </div>
           <p v-if="editAnadirTiempo && editTiempoUnidad === 'horas' && editTiempoMinutos > 0" class="mt-2 text-center text-xs text-texto2">
@@ -643,7 +630,7 @@ async function confirmarEliminarMov() {
           </button>
           <button
             :disabled="editProcesando || editCantidad <= 0"
-            class="flex-1 rounded-2xl bg-rosa py-3 font-semibold text-white disabled:opacity-40"
+            class="flex-1 rounded-2xl bg-rosa py-3 font-semibold text-sobre disabled:opacity-40"
             @click="guardarEdicionMov"
           >
             {{ editProcesando ? 'Guardando…' : 'Guardar' }}
@@ -678,7 +665,7 @@ async function confirmarEliminarMov() {
 
 <style scoped>
 .celda {
-  @apply rounded-2xl border border-borde bg-blanco p-3 text-sm font-medium;
+  @apply rounded-2xl border border-borde bg-blanco p-3 text-sm font-bold;
 }
 .celda span {
   @apply block text-xs font-normal text-texto2;

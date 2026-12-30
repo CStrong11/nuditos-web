@@ -92,7 +92,10 @@ function abrirModal(tipo: 'usar' | 'reponer') {
 
 onMounted(() => {
   const accion = route.query.accion
-  if (accion === 'usar' || accion === 'reponer') abrirModal(accion)
+  if (accion !== 'usar' && accion !== 'reponer') return
+  abrirModal(accion)
+  // Sin esto, al recargar o volver atrás se abría otra vez.
+  navigateTo({ path: route.path }, { replace: true })
 })
 
 async function confirmarModal() {
@@ -157,32 +160,18 @@ function detalleMovimiento(mov: any): string {
 </script>
 
 <template>
-  <main class="mx-auto max-w-2xl px-4 py-8">
-    <header class="mb-6 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <NuxtLink to="/insumos" class="text-texto2">←</NuxtLink>
-        <h1 class="text-xl font-bold">Detalle</h1>
-      </div>
-      <div class="flex gap-2">
-        <NuxtLink
-          :to="`/insumos/${insumoID}/editar`"
-          class="rounded-xl border border-borde bg-blanco px-3 py-1.5 text-sm"
-        >
-          Editar
-        </NuxtLink>
-        <button
-          class="rounded-xl bg-poco-bg px-3 py-1.5 text-sm font-medium text-poco-text"
-          @click="errorEliminar = null; modalEliminar = true"
-        >
-          Eliminar
-        </button>
-      </div>
-    </header>
+  <main>
+    <CabeceraApp :titulo="insumo?.nombre ?? 'Insumo'" :subtitulo="insumo?.marca ?? undefined" color="celeste" volver="/insumos" volver-texto="Insumos" angosta>
+      <template #acciones>
+        <MenuAcciones v-if="insumo" :editar-a="`/insumos/${insumoID}/editar`" @eliminar="errorEliminar = null; modalEliminar = true" />
+      </template>
+    </CabeceraApp>
+    <div class="mx-auto max-w-2xl px-4 pb-8 pt-2">
 
-    <p v-if="status === 'pending'" class="py-12 text-center text-texto2">Cargando…</p>
+    <CargandoApp v-if="status === 'pending'" />
 
     <template v-else-if="insumo">
-      <section class="rounded-2xl border border-borde bg-blanco p-5 text-center">
+      <section class="tarjeta p-5 text-center">
         <img
           v-if="insumo.imagen_url"
           :src="insumo.imagen_url"
@@ -191,17 +180,14 @@ function detalleMovimiento(mov: any): string {
         >
         <div
           v-else
-          class="mb-4 flex h-44 w-full items-center justify-center rounded-2xl text-5xl"
-          :style="{ backgroundColor: insumo.color ?? '#D6E6F2' }"
+          class="mx-auto flex h-28 w-28 items-center justify-center rounded-full bg-celeste text-texto"
+          :style="estiloColor(insumo.color)"
         >
-          🧷
+          <IconoApp n="insumos" :z="58" />
         </div>
 
-        <h2 class="text-2xl font-bold">{{ insumo.nombre }}</h2>
-        <p v-if="insumo.marca" class="text-rosa">{{ insumo.marca }}</p>
-
         <!-- Cantidad principal: pares si aplica, si no la medida base -->
-        <p class="mt-4 text-4xl font-bold">
+        <p class="cifra mt-3 text-5xl">
           <template v-if="insumo.tipo_uso === 'par'">
             {{ formatoNum(Number(insumo.cantidad_actual) / 2) }}
             <span class="text-2xl">{{ Number(insumo.cantidad_actual) / 2 === 1 ? 'par' : 'pares' }}</span>
@@ -230,21 +216,21 @@ function detalleMovimiento(mov: any): string {
           v-if="stockBajo"
           class="mx-auto mt-3 flex w-fit items-center gap-1.5 rounded-full bg-poco-bg px-3 py-1.5 text-sm font-semibold text-poco-text"
         >
-          <span class="text-base">⚠️</span> Stock bajo — considera reponer
+          <IconoApp n="alerta" :z="18" /> Se está acabando
         </p>
 
         <div class="mt-5 flex gap-3">
           <button
-            class="flex-1 rounded-2xl bg-durazno-bg py-3 font-semibold text-durazno-text"
+            class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-durazno-bg py-3.5 font-bold text-durazno-text"
             @click="abrirModal('usar')"
           >
-            ✂️ Usar
+            <IconoApp n="usar" /> Usar
           </button>
           <button
-            class="flex-1 rounded-2xl bg-verde-bg py-3 font-semibold text-verde-text"
+            class="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-verde-bg py-3.5 font-bold text-verde-text"
             @click="abrirModal('reponer')"
           >
-            ＋ Reponer
+            <IconoApp n="mas" /> Reponer
           </button>
         </div>
       </section>
@@ -269,7 +255,7 @@ function detalleMovimiento(mov: any): string {
           <div v-if="insumo.cantidad_minima" class="celda">
             <span>Stock mínimo</span>{{ formatoNum(Number(insumo.cantidad_minima)) }} {{ etiquetaBase(insumo) }}
           </div>
-          <div v-if="insumo.color" class="celda"><span>Color</span>{{ insumo.color }}</div>
+          <div v-if="insumo.color" class="celda"><span>Color</span><i class="mt-1 block h-6 w-full rounded-lg border border-borde" :style="{ background: insumo.color }" /></div>
           <div v-if="insumo.descripcion" class="celda col-span-2">
             <span>Descripción</span>{{ insumo.descripcion }}
           </div>
@@ -286,13 +272,13 @@ function detalleMovimiento(mov: any): string {
           <li
             v-for="mov in movimientos"
             :key="mov.id"
-            class="flex items-center gap-3 rounded-2xl border border-borde bg-blanco p-3"
+            class="flex items-center gap-3 tarjeta p-3"
           >
             <span
               class="flex h-9 w-9 items-center justify-center rounded-full text-sm"
-              :class="mov.tipo === 'uso' ? 'bg-durazno-bg' : 'bg-verde-bg'"
+              :class="mov.tipo === 'uso' ? 'bg-durazno-bg text-durazno-text' : 'bg-verde-bg text-verde-text'"
             >
-              {{ mov.tipo === 'uso' ? '✂️' : '＋' }}
+              <IconoApp :n="mov.tipo === 'uso' ? 'usar' : 'mas'" :z="18" />
             </span>
             <div class="min-w-0 flex-1">
               <p class="text-sm font-medium">
@@ -302,15 +288,20 @@ function detalleMovimiento(mov: any): string {
                 </span>
               </p>
               <p v-if="mov.proyecto?.nombre" class="text-xs text-texto2">{{ mov.proyecto.nombre }}</p>
-              <p v-if="mov.nota" class="text-xs text-texto2/70">{{ mov.nota }}</p>
+              <p v-if="mov.nota" class="text-xs text-texto2">{{ mov.nota }}</p>
             </div>
-            <time class="shrink-0 text-xs text-texto2/60">
-              {{ new Date(mov.created_at).toLocaleDateString('es-CL') }}
+            <time class="shrink-0 text-xs text-texto2">
+              {{ new Date(mov.created_at).toLocaleDateString('es-CO') }}
             </time>
           </li>
         </ul>
       </section>
     </template>
+
+    <VacioApp v-else titulo="No encontramos este insumo" texto="Puede que se haya eliminado o que falle la conexión." personaje="pinguino-gris">
+      <NuxtLink to="/insumos" class="inline-block rounded-2xl bg-rosa px-5 py-3 font-bold text-sobre">Volver a la lista</NuxtLink>
+    </VacioApp>
+    </div>
 
     <!-- Modal usar / reponer -->
     <div
@@ -318,9 +309,9 @@ function detalleMovimiento(mov: any): string {
       class="fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center"
       @click.self="modal = null"
     >
-      <div class="w-full max-w-md rounded-t-3xl bg-crema p-6 sm:rounded-3xl">
+      <div class="w-full max-w-md hoja rounded-t-3xl bg-crema p-6 sm:rounded-3xl">
         <h3 class="text-center text-lg font-bold">
-          {{ modal === 'usar' ? '✂️ Usar insumo' : '＋ Reponer insumo' }}
+          {{ modal === 'usar' ? 'Usar insumo' : 'Reponer insumo' }}
         </h3>
         <p class="mb-4 mt-1 text-center text-xs text-texto2">
           {{ modal === 'usar'
@@ -385,7 +376,7 @@ function detalleMovimiento(mov: any): string {
           </button>
           <button
             :disabled="procesando || cantidad <= 0 || stockInsuficiente"
-            class="flex-1 rounded-2xl py-3 font-semibold text-white disabled:opacity-40"
+            class="flex-1 rounded-2xl py-3 font-semibold text-sobre disabled:opacity-40"
             :class="modal === 'usar' ? 'bg-durazno-text' : 'bg-verde-text'"
             @click="confirmarModal"
           >
@@ -409,7 +400,7 @@ function detalleMovimiento(mov: any): string {
 
 <style scoped>
 .celda {
-  @apply rounded-2xl border border-borde bg-blanco p-3 text-sm font-medium;
+  @apply rounded-2xl border border-borde bg-blanco p-3 text-sm font-bold;
 }
 .celda span {
   @apply block text-xs font-normal text-texto2;

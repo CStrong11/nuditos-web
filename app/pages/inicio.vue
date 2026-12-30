@@ -28,7 +28,7 @@ onMounted(() => {
   setTimeout(() => iniciarTour(forzar), 600)
 })
 
-const { data: hilos, status } = await useAsyncData('resumen_hilos', async () => {
+const { data: hilos, status, error, refresh } = await useAsyncData('resumen_hilos', async () => {
   const { data, error } = await supabase
     .from('resumen_hilos')
     .select('*')
@@ -90,6 +90,15 @@ const hilosFiltrados = computed(() => {
   })
 })
 
+const porAcabarse = computed(() => (hilos.value ?? []).filter(stockBajo).length)
+const resumenLista = computed(() => {
+  const n = hilos.value?.length ?? 0
+  if (!n) return 'Tu inventario de hilos'
+  return `${n} ${n === 1 ? 'hilo' : 'hilos'}${porAcabarse.value ? ` · ${porAcabarse.value} por acabarse` : ''}`
+})
+const filtrando = computed(() => !!busqueda.value.trim() || tagsSeleccionados.value.size > 0)
+function limpiarFiltros() { busqueda.value = ''; tagsSeleccionados.value = new Set() }
+
 function porcentaje(h: ResumenHilo): number {
   if (!h.cantidad_inicial) return 0
   return Math.max(0, Math.min(100, (h.cantidad / h.cantidad_inicial) * 100))
@@ -97,38 +106,30 @@ function porcentaje(h: ResumenHilo): number {
 </script>
 
 <template>
-  <main class="mx-auto max-w-3xl px-4 py-8">
-    <header class="mb-6 flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <img src="/nuditos-logo.png" alt="" class="h-10 w-auto">
-        <div>
-          <h1 class="text-2xl font-bold text-rosa">nuditoscol</h1>
-          <p class="text-sm text-texto2">{{ hilosFiltrados.length }} hilos</p>
-        </div>
-      </div>
-      <NuxtLink
-        :to="tieneAcceso ? '/hilos/nuevo' : '/plan'"
-        data-tour="nuevo-hilo"
-        class="rounded-xl bg-rosa px-4 py-2 text-sm font-semibold text-white"
-      >
-        + Nuevo hilo
-      </NuxtLink>
-    </header>
+  <main>
+    <CabeceraApp titulo="Mis hilos" :subtitulo="resumenLista" personaje="pinguino-rosa">
+      <template #acciones>
+        <NuxtLink :to="tieneAcceso ? '/hilos/nuevo' : '/plan'" data-tour="nuevo-hilo" class="flex h-11 shrink-0 items-center gap-1 rounded-full bg-rosa pl-3 pr-4 font-bold text-sobre">
+          <IconoApp n="mas" :z="20" /> Nuevo hilo
+        </NuxtLink>
+      </template>
+    </CabeceraApp>
+    <div class="mx-auto max-w-3xl px-4 pb-8 pt-2">
 
     <input
       v-model="busqueda"
       type="search"
       placeholder="Buscar por nombre o marca…"
-      class="mb-4 w-full rounded-2xl border border-borde bg-blanco px-4 py-3 outline-none placeholder:text-texto2/70 focus:border-rosa"
+      class="mb-4 w-full rounded-2xl border border-borde bg-blanco px-4 py-3 outline-none placeholder:text-texto2/80 focus:border-rosa"
     >
 
     <!-- Filtro por etiquetas -->
     <div v-if="etiquetas?.length" class="mb-6 flex gap-2 overflow-x-auto">
       <button
         v-for="tag in etiquetas" :key="tag.id"
-        class="shrink-0 rounded-xl border px-3 py-1 text-sm font-medium"
+        class="shrink-0 rounded-full border px-4 py-2 text-sm font-bold"
         :class="tagsSeleccionados.has(tag.id)
-          ? 'border-rosa bg-rosa text-white'
+          ? 'border-rosa bg-rosa text-sobre'
           : 'border-borde bg-blanco text-texto'"
         @click="toggleTag(tag.id)"
       >
@@ -136,17 +137,25 @@ function porcentaje(h: ResumenHilo): number {
       </button>
     </div>
 
-    <p v-if="status === 'pending'" class="py-12 text-center text-texto2">Cargando…</p>
+    <CargandoApp v-if="status === 'pending'" />
 
-    <p v-else-if="!hilosFiltrados.length" class="py-12 text-center text-texto2">
-      No hay hilos aún
-    </p>
+    <VacioApp v-else-if="error" titulo="No pudimos cargar tus hilos" texto="Revisa tu conexión. Tus datos están guardados." personaje="pinguino-gris">
+      <button class="rounded-2xl bg-rosa px-5 py-3 font-bold text-sobre" @click="refresh()">Intentar de nuevo</button>
+    </VacioApp>
+
+    <VacioApp v-else-if="!hilosFiltrados.length && filtrando" titulo="Ningún hilo coincide" texto="Prueba con otro nombre, marca o etiqueta." personaje="pinguino-gris">
+      <button class="rounded-2xl bg-rosa-pastel px-5 py-3 font-bold text-rosa" @click="limpiarFiltros">Ver todos</button>
+    </VacioApp>
+
+    <VacioApp v-else-if="!hilosFiltrados.length" titulo="Aquí van a vivir tus hilos" texto="Agrega el primero con su cantidad y su costo, y la app hace las cuentas." personaje="abejita">
+      <NuxtLink :to="tieneAcceso ? '/hilos/nuevo' : '/plan'" class="inline-block rounded-2xl bg-rosa px-5 py-3 font-bold text-sobre">Agregar mi primer hilo</NuxtLink>
+    </VacioApp>
 
     <ul v-else class="space-y-3">
       <li v-for="hilo in hilosFiltrados" :key="hilo.id">
         <NuxtLink
           :to="`/hilos/${hilo.id}`"
-          class="block rounded-2xl border border-borde bg-blanco p-4 transition hover:border-rosa"
+          class="block tarjeta p-4 transition hover:border-rosa"
         >
           <div class="flex items-center gap-4">
             <div class="relative shrink-0">
@@ -156,16 +165,12 @@ function porcentaje(h: ResumenHilo): number {
                 :alt="hilo.nombre"
                 class="h-12 w-12 rounded-xl object-cover"
               >
-              <div
-                v-else
-                class="h-12 w-12 rounded-xl"
-                :style="{ backgroundColor: hilo.color ?? '#D6E6F2' }"
-              />
+              <OvilloColor v-else :color="hilo.color" />
               <!-- Ícono de alerta cuando el stock está bajo el mínimo -->
               <span
                 v-if="stockBajo(hilo)"
-                class="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-blanco bg-poco-text text-[11px] font-bold text-white shadow"
-                title="Stock bajo"
+                class="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-blanco bg-poco-text text-[11px] font-bold text-sobre shadow"
+                title="Se está acabando"
               >
                 !
               </span>
@@ -174,30 +179,31 @@ function porcentaje(h: ResumenHilo): number {
             <div class="min-w-0 flex-1">
               <p class="truncate font-semibold">{{ hilo.nombre }}</p>
               <p class="text-sm" :class="stockBajo(hilo) ? 'font-medium text-poco-text' : 'text-texto2'">
-                {{ hilo.marca ?? 'Sin marca' }} · {{ hilo.cantidad.toFixed(1) }} {{ hilo.unidad }}<template v-if="ovillosHilo(hilo) != null"> · ≈ {{ formatoOvillos(ovillosHilo(hilo)!) }}</template>
+                <span v-if="hilo.marca" class="block truncate">{{ hilo.marca }}</span>
+                <b class="font-bold">{{ cifra(hilo.cantidad) }} {{ hilo.unidad }}</b><template v-if="ovillosHilo(hilo) != null"> · {{ formatoOvillos(ovillosHilo(hilo)!) }}</template>
               </p>
             </div>
 
             <span
               v-if="stockBajo(hilo)"
-              class="shrink-0 rounded-lg bg-poco-bg px-2 py-1 text-xs font-semibold text-poco-text"
+              class="hidden shrink-0 rounded-full bg-poco-bg px-2.5 py-1 text-xs font-bold text-poco-text sm:block"
             >
-              Stock bajo
+              Se está acabando
             </span>
 
             <!-- Acciones rápidas (abren el modal en el detalle) -->
             <div class="flex shrink-0 flex-col gap-1.5">
               <button
-                class="rounded-lg bg-durazno-bg px-3 py-1 text-xs font-semibold text-durazno-text"
+                class="rounded-xl bg-durazno-bg px-3.5 py-2 text-[13px] font-bold leading-none text-durazno-text"
                 @click.prevent.stop="navigateTo(`/hilos/${hilo.id}?accion=usar`)"
               >
-                − usar
+                Usar
               </button>
               <button
-                class="rounded-lg bg-verde-bg px-3 py-1 text-xs font-semibold text-verde-text"
+                class="rounded-xl bg-verde-bg px-3.5 py-2 text-[13px] font-bold leading-none text-verde-text"
                 @click.prevent.stop="navigateTo(`/hilos/${hilo.id}?accion=reponer`)"
               >
-                + reponer
+                Reponer
               </button>
             </div>
           </div>
@@ -212,5 +218,7 @@ function porcentaje(h: ResumenHilo): number {
         </NuxtLink>
       </li>
     </ul>
+    </div>
+
   </main>
 </template>

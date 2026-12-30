@@ -1,9 +1,9 @@
 <template>
-  <main class="mx-auto max-w-2xl px-4 py-8">
-    <header class="mb-6 flex items-center gap-3">
-      <NuxtLink to="/inicio" class="text-texto2">←</NuxtLink>
-      <h1 class="text-xl font-bold">Nuevo hilo</h1>
-    </header>
+  <main>
+    <CabeceraApp titulo="Nuevo hilo" color="acento" volver="/inicio" volver-texto="Mis hilos" angosta />
+    <div class="mx-auto max-w-2xl px-4 pb-8 pt-2">
     <HiloForm />
+    </div>
+
   </main>
 </template>

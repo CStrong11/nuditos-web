@@ -16,11 +16,11 @@ function verInsumos() {
   >
     <div
       v-if="!vista"
-      class="fixed inset-x-3 bottom-24 z-40 mx-auto max-w-sm rounded-2xl border border-borde bg-blanco p-4 shadow-lg sm:right-4 sm:left-auto"
+      class="fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-40 mx-auto max-w-sm tarjeta p-4 shadow-lg sm:right-4 sm:left-auto"
     >
       <div class="flex items-start gap-3">
-        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rosa-pastel text-lg">
-          🧷
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-rosa-pastel text-rosa">
+          <IconoApp n="insumos" />
         </span>
         <div class="min-w-0 flex-1">
           <p class="text-sm font-bold">¡Nueva sección: Insumos!</p>
@@ -29,7 +29,7 @@ function verInsumos() {
           </p>
           <div class="mt-3 flex gap-2">
             <button
-              class="rounded-xl bg-rosa px-3 py-1.5 text-xs font-semibold text-white"
+              class="rounded-xl bg-rosa px-3 py-1.5 text-xs font-semibold text-sobre"
               @click="verInsumos"
             >
               Ver Insumos
@@ -43,11 +43,11 @@ function verInsumos() {
           </div>
         </div>
         <button
-          class="shrink-0 text-texto2/60 hover:text-texto"
+          class="shrink-0 text-texto2 hover:text-texto"
           aria-label="Cerrar aviso"
           @click="marcarVista"
         >
-          ✕
+          <IconoApp n="cerrar" :z="18" />
         </button>
       </div>
     </div>

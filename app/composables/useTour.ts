@@ -32,7 +32,7 @@ export function useTour() {
   const pasos = [
     {
       popover: {
-        title: '¡Bienvenida a NuditosCol! 🧶',
+        title: '¡Bienvenida a NuditosCol!',
         description: 'Te muestro lo esencial en 30 segundos. Puedes cerrar el tour con la ✕ cuando quieras.',
       },
     },
@@ -74,7 +74,7 @@ export function useTour() {
     {
       element: '[data-tour="nuevo-hilo"]',
       popover: {
-        title: '¡A tejer! 🎉',
+        title: '¡A tejer!',
         description: 'Empieza agregando tu primer hilo. Si tienes dudas, entra a Perfil → Ayuda.',
       },
     },

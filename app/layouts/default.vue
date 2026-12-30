@@ -1,11 +1,13 @@
 <script setup lang="ts">
 const tabs = [
-  { to: '/inicio', label: 'Hilos', icon: '🧶', tourId: 'nav-hilos' },
-  { to: '/insumos', label: 'Insumos', icon: '🧷', tourId: 'nav-insumos' },
-  { to: '/proyectos', label: 'Proyectos', icon: '🧺', tourId: 'nav-proyectos' },
-  { to: '/resumen', label: 'Resumen', icon: '📊', tourId: 'nav-resumen' },
-  { to: '/perfil', label: 'Perfil', icon: '👤', tourId: 'nav-perfil' },
-]
+  { to: '/inicio', label: 'Hilos', icon: 'hilos', tourId: 'nav-hilos' },
+  { to: '/insumos', label: 'Insumos', icon: 'insumos', tourId: 'nav-insumos' },
+  { to: '/proyectos', label: 'Proyectos', icon: 'proyectos', tourId: 'nav-proyectos' },
+  { to: '/resumen', label: 'Resumen', icon: 'resumen', tourId: 'nav-resumen' },
+  { to: '/perfil', label: 'Perfil', icon: 'perfil', tourId: 'nav-perfil' },
+] as const
+
+useHead({ link: FUENTES })
 
 const route = useRoute()
 const entrando = useEntradaPlantilla()
@@ -25,12 +27,13 @@ onMounted(() => {
 
 function activa(to: string): boolean {
   if (to === '/inicio') return route.path === '/inicio' || route.path.startsWith('/hilos')
+  if (to === '/perfil') return ['/perfil', '/plan', '/lanacoins', '/ayuda'].some(p => route.path.startsWith(p))
   return route.path.startsWith(to)
 }
 </script>
 
 <template>
-  <div class="pb-24" :class="{ 'pag-enter-active': entrando }">
+  <div class="nd-app barra-abajo" :class="{ 'pag-enter-active': entrando }">
     <!-- Aviso de trial / modo solo lectura -->
     <AccesoBanner v-if="user" class="pt-3" />
 
@@ -39,18 +42,19 @@ function activa(to: string): boolean {
 
     <slot />
 
-    <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-borde bg-blanco/90 backdrop-blur">
+    <nav class="fixed inset-x-0 bottom-0 z-30 border-t border-borde bg-blanco/95 pb-[env(safe-area-inset-bottom)] backdrop-blur" aria-label="Secciones">
       <div class="mx-auto flex max-w-3xl justify-around">
         <NuxtLink
           v-for="tab in tabs"
           :key="tab.to"
           :to="tab.to"
           :data-tour="tab.tourId"
-          class="relative flex flex-1 flex-col items-center gap-0.5 px-1 py-2.5 text-[11px] font-medium sm:text-xs"
+          class="relative flex flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[11.5px] font-bold sm:text-xs"
+          :aria-current="activa(tab.to) ? 'page' : undefined"
           :class="activa(tab.to) ? 'text-rosa' : 'text-texto2'"
         >
-          <span class="relative">
-            <span class="text-xl" :class="activa(tab.to) ? 'salta inline-block' : 'inline-block grayscale opacity-60'">{{ tab.icon }}</span>
+          <span class="flex h-8 w-14 items-center justify-center rounded-full" :class="activa(tab.to) ? 'salta bg-rosa-pastel' : ''">
+            <IconoApp :n="tab.icon" :z="25" />
           </span>
           {{ tab.label }}
         </NuxtLink>
@@ -60,6 +64,7 @@ function activa(to: string): boolean {
 </template>
 
 <style scoped>
+.barra-abajo { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
 /* El ícono de la pestaña da un saltico al entrar. */
 @media (prefers-reduced-motion: no-preference) { .salta { animation: salta .45s cubic-bezier(.3, 1.5, .5, 1); } }
 @keyframes salta { 35% { transform: translateY(-6px) scale(1.14) rotate(-6deg); } }

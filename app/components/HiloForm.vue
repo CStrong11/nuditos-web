@@ -186,9 +186,9 @@ async function guardar() {
     <!-- Foto -->
     <label class="block cursor-pointer">
       <span class="mb-2 block font-semibold">Foto</span>
-      <div class="flex h-40 items-center justify-center overflow-hidden rounded-2xl border border-borde bg-blanco">
+      <div class="flex h-40 items-center justify-center overflow-hidden tarjeta">
         <img v-if="previewFoto" :src="previewFoto" class="h-full w-full object-cover" alt="">
-        <span v-else class="text-sm text-texto2">Agregar foto</span>
+        <span v-else class="flex flex-col items-center gap-1 text-sm font-bold text-rosa"><IconoApp n="camara" :z="30" /> Agregar foto</span>
       </div>
       <input type="file" accept="image/*" class="hidden" @change="elegirFoto">
     </label>
@@ -196,13 +196,13 @@ async function guardar() {
     <div class="grid gap-3 sm:grid-cols-2">
       <input v-model="form.nombre" placeholder="Nombre (obligatorio)" class="campo">
       <input v-model="form.marca" placeholder="Marca" class="campo">
-      <input v-model="form.color" placeholder="Color (hex, ej: #C06B86)" class="campo">
+      <ColorHilo v-model="form.color" />
       <input v-model="form.lote" placeholder="Lote de tintura" class="campo">
       <input v-model="form.composicion" placeholder="Composición" class="campo sm:col-span-2">
     </div>
 
     <!-- Medida -->
-    <div class="rounded-2xl border border-borde bg-blanco p-4">
+    <div class="tarjeta p-4">
       <p class="mb-3 font-semibold">Medida</p>
       <div class="mb-3 flex gap-2">
         <button
@@ -239,7 +239,7 @@ async function guardar() {
             <button
               type="button"
               class="rounded-lg px-2 py-0.5 text-xs font-medium"
-              :class="minimoUnidad === 'unidad' ? 'bg-rosa text-white' : 'text-texto2'"
+              :class="minimoUnidad === 'unidad' ? 'bg-rosa text-sobre' : 'text-texto2'"
               @click="minimoUnidad = 'unidad'"
             >
               {{ form.unidad }}
@@ -247,7 +247,7 @@ async function guardar() {
             <button
               type="button"
               class="rounded-lg px-2 py-0.5 text-xs font-medium"
-              :class="minimoUnidad === 'ovillo' ? 'bg-rosa text-white' : 'text-texto2'"
+              :class="minimoUnidad === 'ovillo' ? 'bg-rosa text-sobre' : 'text-texto2'"
               @click="minimoUnidad = 'ovillo'"
             >
               ovillos
@@ -260,14 +260,14 @@ async function guardar() {
           class="campo"
           :placeholder="minimoUnidad === 'ovillo' ? 'ej. 1 ovillo' : `ej. 20 ${form.unidad}`"
         >
-        <p v-if="minimoUnidad === 'ovillo' && form.cantidad_minima" class="mt-1 text-xs text-texto2/70">
-          = {{ Number(form.cantidad_minima).toFixed(1) }} {{ form.unidad }}
+        <p v-if="minimoUnidad === 'ovillo' && form.cantidad_minima" class="mt-1 text-xs text-texto2">
+          = {{ cifra(Number(form.cantidad_minima)) }} {{ form.unidad }}
         </p>
       </div>
     </div>
 
     <!-- Detalles -->
-    <div class="rounded-2xl border border-borde bg-blanco p-4">
+    <div class="tarjeta p-4">
       <p class="mb-3 font-semibold">Detalles</p>
       <div class="grid gap-3 sm:grid-cols-2">
         <label class="text-sm text-texto2">
@@ -300,7 +300,7 @@ async function guardar() {
     </div>
 
     <!-- Etiquetas -->
-    <div class="rounded-2xl border border-borde bg-blanco p-4">
+    <div class="tarjeta p-4">
       <p class="mb-3 font-semibold">Etiquetas</p>
 
       <div class="mb-3 flex gap-2">
@@ -312,7 +312,7 @@ async function guardar() {
         >
         <button
           type="button"
-          class="rounded-xl bg-rosa px-4 font-bold text-white"
+          class="rounded-xl bg-rosa px-4 font-bold text-sobre"
           @click="crearEtiqueta"
         >
           +
@@ -326,7 +326,7 @@ async function guardar() {
           type="button"
           class="rounded-xl border px-3 py-1 text-sm font-medium"
           :class="tagsSeleccionados.has(tag.id)
-            ? 'border-rosa bg-rosa text-white'
+            ? 'border-rosa bg-rosa text-sobre'
             : 'border-borde bg-blanco text-texto'"
           @click="toggleTag(tag.id)"
         >
@@ -340,7 +340,7 @@ async function guardar() {
     <button
       type="submit"
       :disabled="!form.nombre || guardando"
-      class="w-full rounded-2xl bg-rosa py-3 font-semibold text-white disabled:opacity-40"
+      class="w-full rounded-2xl bg-rosa py-3 font-semibold text-sobre disabled:opacity-40"
     >
       {{ guardando ? 'Guardando…' : (editando ? 'Guardar cambios' : 'Guardar') }}
     </button>
@@ -349,6 +349,6 @@ async function guardar() {
 
 <style scoped>
 .campo {
-  @apply w-full rounded-xl border border-borde bg-blanco px-3 py-2.5 text-texto outline-none placeholder:text-texto2/60 focus:border-rosa;
+  @apply w-full rounded-xl border border-borde bg-blanco px-3 py-2.5 text-texto outline-none placeholder:text-texto2/80 focus:border-rosa;
 }
 </style>

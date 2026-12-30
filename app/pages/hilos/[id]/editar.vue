@@ -11,12 +11,12 @@ const { data: hilo, status } = await useAsyncData(`hilo-editar-${hiloID}`, async
 </script>
 
 <template>
-  <main class="mx-auto max-w-2xl px-4 py-8">
-    <header class="mb-6 flex items-center gap-3">
-      <NuxtLink :to="`/hilos/${hiloID}`" class="text-texto2">←</NuxtLink>
-      <h1 class="text-xl font-bold">Editar hilo</h1>
-    </header>
-    <p v-if="status === 'pending'" class="py-12 text-center text-texto2">Cargando…</p>
+  <main>
+    <CabeceraApp titulo="Editar hilo" color="acento" :volver="`/hilos/${hiloID}`" angosta />
+    <div class="mx-auto max-w-2xl px-4 pb-8 pt-2">
+    <CargandoApp v-if="status === 'pending'" />
     <HiloForm v-else-if="hilo" :hilo="hilo" />
+    </div>
+
   </main>
 </template>

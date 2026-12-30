@@ -17,7 +17,7 @@ defineEmits<{ confirmar: [], cancelar: [] }>()
     class="fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center"
     @click.self="$emit('cancelar')"
   >
-    <div class="w-full max-w-sm rounded-t-3xl bg-crema p-6 sm:rounded-3xl">
+    <div class="w-full max-w-sm hoja rounded-t-3xl bg-crema p-6 sm:rounded-3xl">
       <h3 class="text-center text-lg font-bold">{{ titulo }}</h3>
       <p v-if="mensaje" class="mt-2 text-center text-sm text-texto2">{{ mensaje }}</p>
 
@@ -34,7 +34,7 @@ defineEmits<{ confirmar: [], cancelar: [] }>()
         </button>
         <button
           :disabled="procesando"
-          class="flex-1 rounded-2xl bg-poco-text py-3 font-semibold text-white disabled:opacity-40"
+          class="flex-1 rounded-2xl bg-poco-text py-3 font-semibold text-sobre disabled:opacity-40"
           @click="$emit('confirmar')"
         >
           {{ procesando ? 'Un momento…' : (confirmarTexto ?? 'Eliminar') }}

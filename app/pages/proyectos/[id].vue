@@ -6,9 +6,8 @@ const proyectoID = route.params.id as string
 const tab = ref<'movimientos' | 'porHilo' | 'insumos'>('movimientos')
 
 const { data, status, refresh } = await useAsyncData(`proyecto-${proyectoID}`, async () => {
-  const [proyectoRes, consumoRes, gastosRes, gastosInsumoRes, tiemposRes, perfilRes] = await Promise.all([
+  const [proyectoRes, gastosRes, gastosInsumoRes, tiemposRes, perfilRes] = await Promise.all([
     supabase.from('proyectos').select('*').eq('id', proyectoID).single(),
-    supabase.from('consumo_por_proyecto').select('*').eq('proyecto_id', proyectoID).maybeSingle(),
     supabase
       .from('movimientos_hilo')
       .select(GASTO_SELECT)
@@ -27,7 +26,6 @@ const { data, status, refresh } = await useAsyncData(`proyecto-${proyectoID}`, a
   if (proyectoRes.error) throw proyectoRes.error
   return {
     proyecto: proyectoRes.data as any,
-    consumo: consumoRes.data as any,
     gastos: (gastosRes.data ?? []) as unknown as GastoMovimiento[],
     gastosInsumo: (gastosInsumoRes.data ?? []) as unknown as GastoInsumo[],
     tiempos: (tiemposRes.data ?? []) as { minutos: number }[],
@@ -38,6 +36,9 @@ const { data, status, refresh } = await useAsyncData(`proyecto-${proyectoID}`, a
 const proyecto = computed(() => data.value?.proyecto)
 const gastos = computed(() => data.value?.gastos ?? [])
 const gastosInsumo = computed(() => data.value?.gastosInsumo ?? [])
+
+// Un proyecto que solo gastó insumos abre directo en esa pestaña.
+if (!gastos.value.length && gastosInsumo.value.length) tab.value = 'insumos'
 
 // --- Tiempo y mano de obra ---
 const minutosTotales = computed(() =>
@@ -53,6 +54,9 @@ function formatoTiempo(min: number): string {
   if (h) return `${h}h`
   return `${m}min`
 }
+
+// Por unidad: gramos y metros no se pueden sumar entre sí.
+const consumo = computed(() => consumoPorUnidad(gastos.value))
 
 const gastoHilos = computed(() =>
   gastos.value.reduce((sum, m) => sum + (costoEstimado(m) ?? 0), 0),
@@ -74,6 +78,7 @@ const haySinCosto = computed(() =>
 interface ResumenHiloGasto {
   id: string
   nombre: string
+  color: string | null
   unidad: string
   cantidadTotal: number
   costoTotal: number
@@ -88,6 +93,7 @@ const gastosPorHilo = computed<ResumenHiloGasto[]>(() => {
     .map(([id, movs]) => ({
       id,
       nombre: movs[0]?.hilo?.nombre ?? 'Hilo',
+      color: movs[0]?.hilo?.color ?? null,
       unidad: movs[0]?.hilo?.unidad ?? '',
       cantidadTotal: movs.reduce((s, m) => s + Math.abs(m.cantidad), 0),
       costoTotal: movs.reduce((s, m) => s + (costoEstimado(m) ?? 0), 0),
@@ -154,58 +160,52 @@ async function eliminar() {
 </script>
 
 <template>
-  <main class="mx-auto max-w-2xl px-4 py-8">
-    <header class="mb-6 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <NuxtLink to="/proyectos" class="text-texto2">←</NuxtLink>
-        <h1 class="text-xl font-bold">Detalle</h1>
-      </div>
-      <div class="flex gap-2">
-        <button class="rounded-xl border border-borde bg-blanco px-3 py-1.5 text-sm" @click="abrirEditar">
-          Editar
-        </button>
-        <button
-          class="rounded-xl bg-poco-bg px-3 py-1.5 text-sm font-medium text-poco-text"
-          @click="errorEliminar = null; modalEliminar = true"
-        >
-          Eliminar
-        </button>
-      </div>
-    </header>
+  <main>
+    <CabeceraApp :titulo="proyecto?.nombre ?? 'Proyecto'" :subtitulo="proyecto?.descripcion || undefined" color="crema" volver="/proyectos" volver-texto="Proyectos" angosta>
+      <template #acciones>
+        <MenuAcciones v-if="proyecto" @editar="abrirEditar" @eliminar="errorEliminar = null; modalEliminar = true" />
+      </template>
+    </CabeceraApp>
+    <div class="mx-auto max-w-2xl px-4 pb-8 pt-2">
 
-    <p v-if="status === 'pending'" class="py-12 text-center text-texto2">Cargando…</p>
+    <CargandoApp v-if="status === 'pending'" />
 
     <template v-else-if="proyecto">
       <!-- Cabecera -->
-      <section class="rounded-2xl border border-borde bg-blanco p-5 text-center">
+      <section class="text-center">
         <img
           v-if="proyecto.imagen_url"
           :src="proyecto.imagen_url"
-          class="mb-4 h-44 w-full rounded-2xl object-cover"
+          class="mb-3 h-52 w-full rounded-[22px] object-cover"
           alt=""
         >
-        <h2 class="text-2xl font-bold">{{ proyecto.nombre }}</h2>
-        <p v-if="proyecto.descripcion" class="mt-1 text-sm text-texto2">{{ proyecto.descripcion }}</p>
-        <span class="mt-3 inline-block rounded-lg bg-rosa-pastel px-3 py-1 text-xs font-semibold text-rosa">
+        <span
+          class="inline-block rounded-full px-4 py-1.5 text-sm font-bold"
+          :class="{
+            'bg-verde-bg text-verde-text': proyecto.estado === 'terminado',
+            'bg-durazno-bg text-durazno-text': proyecto.estado === 'pausado',
+            'bg-rosa-pastel text-rosa': !proyecto.estado || proyecto.estado === 'en_progreso',
+          }"
+        >
           {{ estadoLabel[proyecto.estado ?? 'en_progreso'] }}
         </span>
       </section>
 
       <!-- Consumo -->
-      <section v-if="data?.consumo" class="mt-4 rounded-2xl border border-borde bg-blanco p-5 text-center">
+      <section v-if="gastos.length" class="mt-4 tarjeta p-5 text-center">
         <h3 class="font-bold">Consumo total</h3>
-        <p class="mt-1 text-3xl font-bold text-rosa">
-          {{ data.consumo.consumo_total.toFixed(1) }} {{ data.consumo.unidad ?? '' }}
+        <p class="cifra mt-1 text-4xl text-rosa">
+          {{ consumo.map(c => `${cifra(c.total)} ${c.unidad}`).join(' · ') }}
         </p>
-        <p v-if="data.consumo.num_hilos" class="mt-1 text-sm text-texto2">
-          {{ data.consumo.num_hilos }} hilos distintos usados
+        <p class="mt-1 text-sm text-texto2">
+          {{ gastosPorHilo.length }} {{ gastosPorHilo.length === 1 ? 'hilo usado' : 'hilos distintos usados' }}
         </p>
       </section>
 
       <!-- Gasto -->
-      <section v-if="gastos.length || gastosInsumo.length" class="mt-4 rounded-2xl border border-borde bg-blanco p-5 text-center">
+      <section v-if="gastos.length || gastosInsumo.length" class="mt-4 tarjeta p-5 text-center">
         <h3 class="font-bold">Gasto total estimado</h3>
-        <p class="mt-1 text-3xl font-bold text-verde-text">{{ dinero(gastoTotal) }}</p>
+        <p class="cifra mt-1 text-4xl text-verde-text">{{ dinero(gastoTotal) }}</p>
         <p v-if="gastoHilos > 0 && gastoInsumos > 0" class="mt-1 text-xs text-texto2">
           Hilos {{ dinero(gastoHilos) }} · Insumos {{ dinero(gastoInsumos) }}
         </p>
@@ -215,9 +215,9 @@ async function eliminar() {
       </section>
 
       <!-- Tiempo y mano de obra -->
-      <section v-if="minutosTotales > 0" class="mt-4 rounded-2xl border border-borde bg-blanco p-5 text-center">
+      <section v-if="minutosTotales > 0" class="mt-4 tarjeta p-5 text-center">
         <h3 class="font-bold">Tiempo invertido</h3>
-        <p class="mt-1 text-3xl font-bold text-rosa">{{ formatoTiempo(minutosTotales) }}</p>
+        <p class="cifra mt-1 text-4xl text-rosa">{{ formatoTiempo(minutosTotales) }}</p>
         <p v-if="valorHora > 0" class="mt-1 text-sm text-texto2">
           Mano de obra: <span class="font-semibold text-verde-text">{{ dinero(costoManoObra) }}</span>
         </p>
@@ -232,7 +232,7 @@ async function eliminar() {
         class="mt-4 rounded-2xl border-2 border-rosa/40 bg-rosa-pastel/40 p-5 text-center"
       >
         <h3 class="font-bold">Total del proyecto</h3>
-        <p class="mt-1 text-3xl font-bold text-rosa">{{ dinero(totalProyecto) }}</p>
+        <p class="cifra mt-1 text-4xl text-rosa">{{ dinero(totalProyecto) }}</p>
         <p class="mt-1 text-xs text-texto2">
           Materiales {{ dinero(gastoTotal) }} · Mano de obra {{ dinero(costoManoObra) }}
         </p>
@@ -271,9 +271,9 @@ async function eliminar() {
         <ul v-if="tab === 'insumos'" class="space-y-2">
           <li
             v-for="mov in gastosInsumo" :key="mov.id"
-            class="flex items-center gap-3 rounded-2xl border border-borde bg-blanco p-3"
+            class="flex items-center gap-3 tarjeta p-3"
           >
-            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-celeste text-sm">🧷</span>
+            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-celeste text-texto"><IconoApp n="insumos" :z="20" /></span>
             <div class="min-w-0 flex-1">
               <p class="truncate text-sm font-medium">{{ mov.insumo?.nombre ?? 'Insumo' }}</p>
               <p class="text-xs text-texto2">
@@ -284,71 +284,74 @@ async function eliminar() {
                 </template>
                 <template v-else>
                   {{ formatoNum(Math.abs(mov.cantidad)) }}
-                  {{ Math.abs(mov.cantidad) === 1 ? 'unidad' : 'unidades' }}
+                  {{ mov.insumo ? etiquetaBase(mov.insumo, Math.abs(mov.cantidad)) : 'unidades' }}
                 </template>
               </p>
-              <p v-if="mov.nota" class="text-xs text-texto2/70">{{ mov.nota }}</p>
+              <p v-if="mov.nota" class="text-xs text-texto2">{{ mov.nota }}</p>
             </div>
             <div class="shrink-0 text-right">
               <p v-if="costoEstimadoInsumo(mov) != null" class="text-sm font-bold text-verde-text">
                 {{ dinero(costoEstimadoInsumo(mov)!) }}
               </p>
-              <p v-else class="text-xs text-texto2/60">sin costo</p>
-              <time class="text-xs text-texto2/60">
-                {{ new Date(mov.created_at).toLocaleDateString('es-CL') }}
+              <p v-else class="text-xs text-texto2">sin costo</p>
+              <time class="text-xs text-texto2">
+                {{ new Date(mov.created_at).toLocaleDateString('es-CO') }}
               </time>
             </div>
           </li>
         </ul>
 
-        <!-- Por movimiento -->
-        <ul v-if="tab === 'movimientos'" class="space-y-2">
+        <ul v-else-if="tab === 'movimientos'" class="space-y-2">
           <li
             v-for="mov in gastos" :key="mov.id"
-            class="flex items-center gap-3 rounded-2xl border border-borde bg-blanco p-3"
+            class="flex items-center gap-3 tarjeta p-3"
           >
-            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-durazno-bg text-sm">✂️</span>
+            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-durazno-bg text-durazno-text"><IconoApp n="usar" :z="18" /></span>
             <div class="min-w-0 flex-1">
               <p class="truncate text-sm font-medium">{{ mov.hilo?.nombre ?? 'Hilo' }}</p>
               <p class="text-xs text-texto2">
-                {{ Math.abs(mov.cantidad).toFixed(1) }} {{ mov.hilo?.unidad ?? '' }}
+                {{ cifra(Math.abs(mov.cantidad)) }} {{ mov.hilo?.unidad ?? '' }}
               </p>
-              <p v-if="mov.nota" class="text-xs text-texto2/70">{{ mov.nota }}</p>
+              <p v-if="mov.nota" class="text-xs text-texto2">{{ mov.nota }}</p>
             </div>
             <div class="shrink-0 text-right">
               <p v-if="costoEstimado(mov) != null" class="text-sm font-bold text-verde-text">
                 {{ dinero(costoEstimado(mov)!) }}
               </p>
-              <p v-else class="text-xs text-texto2/60">sin costo</p>
-              <time class="text-xs text-texto2/60">
-                {{ new Date(mov.created_at).toLocaleDateString('es-CL') }}
+              <p v-else class="text-xs text-texto2">sin costo</p>
+              <time class="text-xs text-texto2">
+                {{ new Date(mov.created_at).toLocaleDateString('es-CO') }}
               </time>
             </div>
           </li>
         </ul>
 
-        <!-- Por hilo -->
         <ul v-else class="space-y-2">
           <li
             v-for="r in gastosPorHilo" :key="r.id"
-            class="flex items-center gap-3 rounded-2xl border border-borde bg-blanco p-3"
+            class="flex items-center gap-3 tarjeta p-3"
           >
-            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-celeste text-sm">🧶</span>
+            <OvilloColor :color="r.color" :z="38" />
             <div class="min-w-0 flex-1">
               <p class="truncate text-sm font-medium">{{ r.nombre }}</p>
               <p class="text-xs text-texto2">
-                {{ r.cantidadTotal.toFixed(1) }} {{ r.unidad }} en {{ r.usos }} {{ r.usos === 1 ? 'uso' : 'usos' }}
+                {{ cifra(r.cantidadTotal) }} {{ r.unidad }} en {{ r.usos }} {{ r.usos === 1 ? 'uso' : 'usos' }}
               </p>
             </div>
             <div class="shrink-0 text-right">
               <p v-if="r.costoTotal > 0" class="text-sm font-bold text-verde-text">{{ dinero(r.costoTotal) }}</p>
-              <p v-else class="text-xs text-texto2/60">sin costo</p>
-              <p v-if="r.tieneSinCosto && r.costoTotal > 0" class="text-xs text-texto2/60">parcial</p>
+              <p v-else class="text-xs text-texto2">sin costo</p>
+              <p v-if="r.tieneSinCosto && r.costoTotal > 0" class="text-xs text-texto2">parcial</p>
             </div>
           </li>
         </ul>
       </section>
     </template>
+
+    <VacioApp v-else titulo="No encontramos este proyecto" texto="Puede que se haya eliminado o que falle la conexión." personaje="pinguino-gris">
+      <NuxtLink to="/proyectos" class="inline-block rounded-2xl bg-rosa px-5 py-3 font-bold text-sobre">Volver a la lista</NuxtLink>
+    </VacioApp>
+    </div>
 
     <!-- Modal editar -->
     <div
@@ -356,7 +359,7 @@ async function eliminar() {
       class="fixed inset-0 z-50 flex items-end justify-center bg-black/30 sm:items-center"
       @click.self="modalEditar = false"
     >
-      <div class="w-full max-w-md rounded-t-3xl bg-crema p-6 sm:rounded-3xl">
+      <div class="w-full max-w-md hoja rounded-t-3xl bg-crema p-6 sm:rounded-3xl">
         <h3 class="mb-4 text-center text-lg font-bold">Editar proyecto</h3>
 
         <input
@@ -391,7 +394,7 @@ async function eliminar() {
           </button>
           <button
             :disabled="!edicion.nombre || guardando"
-            class="flex-1 rounded-2xl bg-rosa py-3 font-semibold text-white disabled:opacity-40"
+            class="flex-1 rounded-2xl bg-rosa py-3 font-semibold text-sobre disabled:opacity-40"
             @click="guardarEdicion"
           >
             {{ guardando ? 'Guardando…' : 'Guardar' }}

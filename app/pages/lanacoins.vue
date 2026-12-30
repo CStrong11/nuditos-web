@@ -79,14 +79,15 @@ async function copiar() {
 </script>
 
 <template>
-  <main class="mx-auto max-w-2xl px-4 pt-5">
+  <main>
+    <CabeceraApp titulo="LanaCoins" subtitulo="Gánalas y canjéalas por días de acceso" color="crema" volver="/perfil" volver-texto="Perfil" personaje="abejita" angosta />
+    <div class="mx-auto max-w-2xl px-4 pb-8 pt-2">
     <!-- Saldo -->
-    <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-rosa to-[#A85574] p-6 text-center text-white shadow-sm">
-      <p class="text-sm font-medium opacity-90">Tus LanaCoins</p>
-      <p class="mt-1 flex items-center justify-center gap-2 text-5xl font-extrabold" :class="pop !== null ? 'nd-bump' : ''">
+    <section class="relative overflow-hidden tarjeta p-6 text-center">
+      <p class="text-sm font-bold text-texto2">Tienes</p>
+      <p class="mt-1 flex items-center justify-center gap-2 cifra text-6xl text-rosa" :class="pop !== null ? 'nd-bump' : ''">
         <LanaCoin :size="44" /> {{ cargando ? '…' : saldo }}
       </p>
-      <p class="mt-1 text-sm opacity-90">Gánalas y canjéalas por días de acceso</p>
       <div v-if="pop !== null" class="nd-moneda">
         <LanaCoin :size="28" /> +{{ pop }}
       </div>
@@ -107,7 +108,7 @@ async function copiar() {
         <button
           v-for="p in PAQUETES"
           :key="p.dias"
-          class="rounded-2xl border border-borde bg-blanco p-4 text-center transition disabled:opacity-40"
+          class="tarjeta p-4 text-center transition disabled:opacity-40"
           :class="saldo >= p.costo ? 'hover:border-rosa' : ''"
           :disabled="canjeando !== null"
           @click="onCanjear(p.dias, p.costo)"
@@ -126,7 +127,7 @@ async function copiar() {
         <div
           v-for="m in misiones"
           :key="m.clave"
-          class="flex items-center gap-3 rounded-2xl border border-borde bg-blanco p-3"
+          class="flex items-center gap-3 tarjeta p-3"
         >
           <div class="min-w-0 flex-1">
             <p class="font-semibold text-texto">{{ m.titulo }}</p>
@@ -134,17 +135,17 @@ async function copiar() {
           </div>
           <span class="shrink-0 text-sm font-bold text-rosa">+{{ m.recompensa }}</span>
           <span v-if="reclamadas.has(m.clave)" class="shrink-0 rounded-full bg-verde-bg px-3 py-1.5 text-xs font-semibold text-verde-text">
-            ✓ Lista
+            Lista
           </span>
           <button
             v-else-if="cumplidas.has(m.clave)"
-            class="shrink-0 rounded-xl bg-rosa px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
+            class="shrink-0 rounded-xl bg-rosa px-3 py-1.5 text-xs font-semibold text-sobre transition hover:opacity-90"
             @click="onReclamar(m.clave)"
           >
             Reclamar
           </button>
-          <span v-else class="shrink-0 rounded-full bg-crema px-3 py-1.5 text-xs font-semibold text-texto2/70">
-            🔒 Pendiente
+          <span v-else class="flex shrink-0 items-center gap-1 rounded-full bg-crema px-3 py-1.5 text-xs font-semibold text-texto2">
+            <IconoApp n="candado" :z="15" /> Pendiente
           </span>
         </div>
       </div>
@@ -153,15 +154,15 @@ async function copiar() {
     <!-- Referidos -->
     <section class="mt-8">
       <h2 class="mb-2 text-lg font-bold text-texto">Invita y gana</h2>
-      <div class="rounded-2xl border border-borde bg-blanco p-4">
+      <div class="tarjeta p-4">
         <p class="text-sm text-texto2">
           Comparte tu enlace. Cuando una amiga se registre ganas <strong class="text-rosa">+50</strong>,
-          y si se suscribe <strong class="text-rosa">+150</strong> más. Ella recibe <strong class="text-rosa">+30</strong> de bienvenida. 🧶
+          y si se suscribe <strong class="text-rosa">+150</strong> más. Ella recibe <strong class="text-rosa">+30</strong> de bienvenida.
         </p>
         <div class="mt-3 flex items-center gap-2">
           <code class="flex-1 truncate rounded-xl bg-crema px-3 py-2.5 text-sm text-texto">{{ enlaceReferido || 'Generando…' }}</code>
           <button
-            class="shrink-0 rounded-xl bg-rosa px-4 py-2.5 text-sm font-semibold text-white"
+            class="shrink-0 rounded-xl bg-rosa px-4 py-2.5 text-sm font-semibold text-sobre"
             :disabled="!enlaceReferido"
             @click="copiar"
           >
@@ -174,13 +175,13 @@ async function copiar() {
 
     <!-- Cómo ganar más -->
     <section class="mt-8">
-      <div class="rounded-2xl bg-crema p-4 text-sm text-texto2">
+      <div class="rounded-[22px] bg-rosa-pastel p-4 text-sm text-texto">
         <p class="font-semibold text-texto">¿Cómo gano más LanaCoins?</p>
-        <ul class="mt-2 space-y-1">
-          <li>🛍️ Comprar un patrón te da <strong class="text-rosa">+25</strong> y <strong class="text-rosa">30 días</strong> de acceso.</li>
-          <li>💳 Pagar/renovar tu suscripción: <strong class="text-rosa">+100</strong>.</li>
-          <li>🎯 Completa las misiones de arriba.</li>
-          <li>👯 Invita amigas con tu enlace.</li>
+        <ul class="mt-2 list-disc space-y-1 pl-5">
+          <li>Comprar un patrón te da <strong class="text-rosa">+25</strong> y <strong class="text-rosa">30 días</strong> de acceso.</li>
+          <li>Pagar/renovar tu suscripción: <strong class="text-rosa">+100</strong>.</li>
+          <li>Completa las misiones de arriba.</li>
+          <li>Invita amigas con tu enlace.</li>
         </ul>
       </div>
     </section>
@@ -189,9 +190,9 @@ async function copiar() {
     <section class="mt-8">
       <h2 class="mb-2 text-lg font-bold text-texto">Historial</h2>
       <div v-if="!movimientos.length" class="rounded-2xl border border-dashed border-borde bg-blanco p-6 text-center text-sm text-texto2">
-        Aún no tienes movimientos. ¡Completa una misión para empezar! 🧶
+        Aún no tienes movimientos. ¡Completa una misión para empezar!
       </div>
-      <div v-else class="divide-y divide-borde overflow-hidden rounded-2xl border border-borde bg-blanco">
+      <div v-else class="divide-y divide-borde overflow-hidden tarjeta">
         <div v-for="m in movimientos" :key="m.id" class="flex items-center gap-3 px-4 py-3">
           <div class="min-w-0 flex-1">
             <p class="truncate text-sm font-medium text-texto">{{ etiquetaMov(m) }}</p>
@@ -206,6 +207,7 @@ async function copiar() {
         </div>
       </div>
     </section>
+    </div>
   </main>
 </template>
 

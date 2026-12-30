@@ -1,5 +1,6 @@
 <script setup lang="ts">
 definePageMeta({ layout: false })
+useHead({ link: FUENTES })
 
 const supabase = useSupabaseClient()
 const user = useSupabaseUser()
@@ -118,11 +119,11 @@ async function entrarConGoogle() {
 </script>
 
 <template>
-  <main class="flex min-h-screen items-center justify-center px-4">
+  <main class="nd-app flex min-h-screen items-center justify-center px-4">
     <div class="w-full max-w-sm">
       <div class="mb-8 text-center">
         <img src="/nuditos-logo.png" alt="NuditosCol" class="mx-auto mb-3 h-24 w-auto">
-        <h1 class="text-4xl font-bold text-rosa">nuditoscol</h1>
+        <h1 class="text-5xl font-extrabold text-rosa">nuditoscol</h1>
         <p class="mt-1 text-sm text-texto2">{{ subtitulo }}</p>
       </div>
 
@@ -132,7 +133,7 @@ async function entrarConGoogle() {
           v-model="nombre"
           type="text"
           placeholder="Tu nombre"
-          class="w-full rounded-2xl border border-borde bg-blanco px-4 py-3 outline-none placeholder:text-texto2/70 focus:border-rosa"
+          class="w-full rounded-2xl border border-borde bg-blanco px-4 py-3 outline-none placeholder:text-texto2/80 focus:border-rosa"
         >
         <input
           v-if="modo === 'registro'"
@@ -140,7 +141,7 @@ async function entrarConGoogle() {
           type="text"
           placeholder="Código de referido (opcional)"
           autocapitalize="characters"
-          class="w-full rounded-2xl border border-borde bg-blanco px-4 py-3 uppercase outline-none placeholder:text-texto2/70 placeholder:normal-case focus:border-rosa"
+          class="w-full rounded-2xl border border-borde bg-blanco px-4 py-3 uppercase outline-none placeholder:text-texto2/80 placeholder:normal-case focus:border-rosa"
         >
         <input
           v-model="entrada"
@@ -148,7 +149,7 @@ async function entrarConGoogle() {
           :placeholder="modo === 'login' ? 'Correo o usuario' : 'Correo'"
           autocapitalize="none"
           autocomplete="username"
-          class="w-full rounded-2xl border border-borde bg-blanco px-4 py-3 outline-none placeholder:text-texto2/70 focus:border-rosa"
+          class="w-full rounded-2xl border border-borde bg-blanco px-4 py-3 outline-none placeholder:text-texto2/80 focus:border-rosa"
         >
         <div v-if="modo !== 'olvide'" class="relative">
           <input
@@ -156,7 +157,7 @@ async function entrarConGoogle() {
             :type="mostrarPassword ? 'text' : 'password'"
             placeholder="Contraseña"
             :autocomplete="modo === 'registro' ? 'new-password' : 'current-password'"
-            class="w-full rounded-2xl border border-borde bg-blanco px-4 py-3 pr-12 outline-none placeholder:text-texto2/70 focus:border-rosa"
+            class="w-full rounded-2xl border border-borde bg-blanco px-4 py-3 pr-12 outline-none placeholder:text-texto2/80 focus:border-rosa"
           >
           <button
             type="button"
@@ -185,7 +186,7 @@ async function entrarConGoogle() {
         <button
           type="submit"
           :disabled="cargando || !puedeEnviar"
-          class="w-full rounded-2xl bg-rosa py-3 font-semibold text-white transition disabled:opacity-40"
+          class="w-full rounded-2xl bg-rosa py-3 font-semibold text-sobre transition disabled:opacity-40"
         >
           {{ cargando ? 'Un momento…' : (modo === 'registro' ? 'Crear cuenta' : modo === 'olvide' ? 'Enviar correo de recuperación' : 'Entrar') }}
         </button>
@@ -230,7 +231,7 @@ async function entrarConGoogle() {
       </template>
 
       <!-- Legales -->
-      <div class="mt-10 text-center text-xs text-texto2/70">
+      <div class="mt-10 text-center text-xs text-texto2">
         <p v-if="modo === 'registro'" class="mb-2">
           Al crear tu cuenta aceptas nuestros términos y políticas.
         </p>
@@ -247,7 +248,7 @@ async function entrarConGoogle() {
             Reembolsos
           </NuxtLink>
         </div>
-        <p class="mt-3 text-texto2/50">© 2026 NuditosCol</p>
+        <p class="mt-3 text-texto2">© 2026 NuditosCol</p>
       </div>
     </div>
   </main>

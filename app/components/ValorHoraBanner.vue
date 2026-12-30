@@ -22,13 +22,13 @@ const mostrar = computed(() =>
 <template>
   <div v-if="mostrar" class="mx-auto flex max-w-3xl items-center gap-2 px-4 py-2 text-sm">
     <div class="flex w-full items-center gap-2 rounded-xl bg-celeste px-3 py-2 text-texto">
-      <span>⏱️</span>
+      <IconoApp n="reloj" />
       <span class="flex-1 font-medium">
         Define el <strong>valor de tu hora</strong> para calcular la mano de obra de tus proyectos.
       </span>
       <NuxtLink
         to="/perfil"
-        class="shrink-0 rounded-lg bg-rosa px-2.5 py-1 text-xs font-semibold text-white"
+        class="shrink-0 rounded-lg bg-rosa px-2.5 py-1 text-xs font-semibold text-sobre"
       >
         Definir
       </NuxtLink>
@@ -37,7 +37,7 @@ const mostrar = computed(() =>
         aria-label="Descartar"
         @click="descartado = true"
       >
-        ✕
+        <IconoApp n="cerrar" :z="18" />
       </button>
     </div>
   </div>

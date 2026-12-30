@@ -9,7 +9,32 @@ export function userID(u: any): string {
 }
 
 export function dinero(v: number): string {
-  return '$' + new Intl.NumberFormat('es-CL', { maximumFractionDigits: 2 }).format(v)
+  return '$' + new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 }).format(v)
+}
+
+/// Fondo del color elegido, con el icono claro u oscuro según lo que se lea mejor.
+export function estiloColor(c?: string | null): Record<string, string> | undefined {
+  if (!c) return undefined
+  const m = /^#([0-9a-f]{6})$/i.exec(c.trim())
+  if (!m) return { backgroundColor: c }
+  const n = parseInt(m[1]!, 16)
+  const luz = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255
+  return { backgroundColor: c, color: luz > 0.55 ? '#4A443D' : '#FFFFFF' }
+}
+
+/// Cantidades para leer: hasta un decimal, y sin «,0» de más (44 g, 0,9 ovillos).
+export function cifra(n: number): string {
+  return new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 }).format(Number(n) || 0)
+}
+
+/// Consumo sumado por unidad: gramos con gramos y metros con metros.
+export function consumoPorUnidad(movs: { cantidad: number, hilo?: { unidad: string } | null }[]): { unidad: string, total: number }[] {
+  const t: Record<string, number> = {}
+  for (const m of movs) {
+    const u = m.hilo?.unidad ?? ''
+    t[u] = (t[u] ?? 0) + Math.abs(Number(m.cantidad))
+  }
+  return Object.entries(t).map(([unidad, total]) => ({ unidad, total })).sort((a, b) => b.total - a.total)
 }
 
 /// A dónde ir tras iniciar sesión, según el dominio. El panel admin se queda
@@ -35,8 +60,7 @@ export function ovillosDe(
 
 export function formatoOvillos(n: number): string {
   const redondeado = Math.round(n * 10) / 10
-  const texto = Number.isInteger(redondeado) ? String(redondeado) : redondeado.toFixed(1)
-  return `${texto} ${redondeado === 1 ? 'ovillo' : 'ovillos'}`
+  return `${cifra(redondeado)} ${redondeado === 1 ? 'ovillo' : 'ovillos'}`
 }
 
 /// Una cantidad expresada en todas las medidas computables del hilo:
@@ -47,10 +71,10 @@ export function medidasDe(
   pesoPorOvillo?: number | null,
   metrosPorOvillo?: number | null,
 ): string[] {
-  const partes = [`${cantidad.toFixed(1)} ${unidad}`]
+  const partes = [`${cifra(cantidad)} ${unidad}`]
   if (pesoPorOvillo && metrosPorOvillo) {
-    if (unidad === 'g') partes.push(`${(cantidad * metrosPorOvillo / pesoPorOvillo).toFixed(1)} m`)
-    else if (unidad === 'm') partes.push(`${(cantidad * pesoPorOvillo / metrosPorOvillo).toFixed(1)} g`)
+    if (unidad === 'g') partes.push(`${cifra(cantidad * metrosPorOvillo / pesoPorOvillo)} m`)
+    else if (unidad === 'm') partes.push(`${cifra(cantidad * pesoPorOvillo / metrosPorOvillo)} g`)
   }
   const ovillos = ovillosDe(cantidad, unidad, pesoPorOvillo, metrosPorOvillo)
   if (ovillos != null) partes.push(formatoOvillos(ovillos))
@@ -74,6 +98,7 @@ export interface GastoMovimiento {
   created_at: string
   hilo: {
     nombre: string
+    color?: string | null
     costo: number | null
     unidad: string
     peso_por_ovillo: number | null
@@ -82,7 +107,7 @@ export interface GastoMovimiento {
 }
 
 export const GASTO_SELECT =
-  'id, hilo_id, proyecto_id, cantidad, tipo, nota, created_at, hilo:hilo_id(nombre, costo, unidad, peso_por_ovillo, metros_por_ovillo)'
+  'id, hilo_id, proyecto_id, cantidad, tipo, nota, created_at, hilo:hilo_id(nombre, color, costo, unidad, peso_por_ovillo, metros_por_ovillo)'
 
 /// `costo` es precio por ovillo; se prorratea con peso/metros por ovillo.
 export function costoEstimado(m: GastoMovimiento): number | null {
@@ -189,8 +214,7 @@ export function medidasInsumo(cantidadBase: number, i: InsumoBase): string[] {
 }
 
 export function formatoNum(n: number): string {
-  const r = Math.round(n * 100) / 100
-  return Number.isInteger(r) ? String(r) : String(r)
+  return new Intl.NumberFormat('es-CO', { maximumFractionDigits: 2 }).format(n)
 }
 
 export interface GastoInsumo {
@@ -204,13 +228,14 @@ export interface GastoInsumo {
   insumo: {
     nombre: string
     tipo_uso: string
+    unidad?: string | null
     costo: number | null
     unidades_por_paquete: number | null
   } | null
 }
 
 export const GASTO_INSUMO_SELECT =
-  'id, insumo_id, proyecto_id, cantidad, tipo, nota, created_at, insumo:insumo_id(nombre, tipo_uso, costo, unidades_por_paquete)'
+  'id, insumo_id, proyecto_id, cantidad, tipo, nota, created_at, insumo:insumo_id(nombre, tipo_uso, unidad, costo, unidades_por_paquete)'
 
 export function costoEstimadoInsumo(m: GastoInsumo): number | null {
   if (!m.insumo) return null

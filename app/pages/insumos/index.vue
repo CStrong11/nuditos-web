@@ -7,7 +7,7 @@ const busqueda = ref('')
 const { marcarVista } = useNovedadInsumos()
 onMounted(marcarVista)
 
-const { data: insumos, status } = await useAsyncData('insumos', async () => {
+const { data: insumos, status, error, refresh } = await useAsyncData('insumos', async () => {
   const { data, error } = await supabase.from('insumos').select('*').order('nombre')
   if (error) throw error
   return (data ?? []) as any[]
@@ -27,6 +27,13 @@ function stockBajo(i: any): boolean {
   return Number(i.cantidad_actual) <= min
 }
 
+const resumenLista = computed(() => {
+  const n = insumos.value?.length ?? 0
+  if (!n) return 'Ojitos, relleno, etiquetas…'
+  const pocos = (insumos.value ?? []).filter(stockBajo).length
+  return `${n} ${n === 1 ? 'insumo' : 'insumos'}${pocos ? ` · ${pocos} por acabarse` : ''}`
+})
+
 function porcentaje(i: any): number {
   const ini = Number(i.cantidad_inicial)
   if (!ini) return 0
@@ -45,41 +52,42 @@ function resumenCantidad(i: any): string {
 </script>
 
 <template>
-  <main class="mx-auto max-w-3xl px-4 py-8">
-    <header class="mb-6 flex items-center justify-between">
-      <div>
-        <h1 class="text-2xl font-bold text-rosa">Insumos</h1>
-        <p class="text-sm text-texto2">{{ filtrados.length }} insumos</p>
-      </div>
-      <NuxtLink
-        :to="tieneAcceso ? '/insumos/nuevo' : '/plan'"
-        class="rounded-xl bg-rosa px-4 py-2 text-sm font-semibold text-white"
-      >
-        + Nuevo insumo
-      </NuxtLink>
-    </header>
+  <main>
+    <CabeceraApp titulo="Insumos" :subtitulo="resumenLista" color="celeste" personaje="pinguino-azul">
+      <template #acciones>
+        <NuxtLink :to="tieneAcceso ? '/insumos/nuevo' : '/plan'" class="flex h-11 shrink-0 items-center gap-1 rounded-full bg-rosa pl-3 pr-4 font-bold text-sobre">
+          <IconoApp n="mas" :z="20" /> Nuevo insumo
+        </NuxtLink>
+      </template>
+    </CabeceraApp>
+    <div class="mx-auto max-w-3xl px-4 pb-8 pt-2">
 
     <input
       v-model="busqueda"
       type="search"
       placeholder="Buscar por nombre o marca…"
-      class="mb-6 w-full rounded-2xl border border-borde bg-blanco px-4 py-3 outline-none placeholder:text-texto2/70 focus:border-rosa"
+      class="mb-6 w-full rounded-2xl border border-borde bg-blanco px-4 py-3 outline-none placeholder:text-texto2/80 focus:border-rosa"
     >
 
-    <p v-if="status === 'pending'" class="py-12 text-center text-texto2">Cargando…</p>
+    <CargandoApp v-if="status === 'pending'" />
 
-    <div v-else-if="!filtrados.length" class="py-12 text-center">
-      <p class="text-texto2">No hay insumos aún</p>
-      <p class="mt-1 text-sm text-texto2/70">
-        Ojitos de seguridad, etiquetas, cajitas, rellenos…
-      </p>
-    </div>
+    <VacioApp v-else-if="error" titulo="No pudimos cargar tus insumos" texto="Revisa tu conexión. Tus datos están guardados." personaje="pinguino-gris">
+      <button class="rounded-2xl bg-rosa px-5 py-3 font-bold text-sobre" @click="refresh()">Intentar de nuevo</button>
+    </VacioApp>
+
+    <VacioApp v-else-if="!filtrados.length && busqueda.trim()" titulo="Ningún insumo coincide" texto="Prueba con otro nombre o marca." personaje="pinguino-gris">
+      <button class="rounded-2xl bg-rosa-pastel px-5 py-3 font-bold text-rosa" @click="busqueda = ''">Ver todos</button>
+    </VacioApp>
+
+    <VacioApp v-else-if="!filtrados.length" titulo="Guarda aquí tus insumos" texto="Ojitos de seguridad, relleno, etiquetas, cajitas…" personaje="pinguino-azul">
+      <NuxtLink :to="tieneAcceso ? '/insumos/nuevo' : '/plan'" class="inline-block rounded-2xl bg-rosa px-5 py-3 font-bold text-sobre">Agregar mi primer insumo</NuxtLink>
+    </VacioApp>
 
     <ul v-else class="space-y-3">
       <li v-for="insumo in filtrados" :key="insumo.id">
         <NuxtLink
           :to="`/insumos/${insumo.id}`"
-          class="block rounded-2xl border border-borde bg-blanco p-4 transition hover:border-rosa"
+          class="block tarjeta p-4 transition hover:border-rosa"
         >
           <div class="flex items-center gap-4">
             <div class="relative shrink-0">
@@ -91,15 +99,15 @@ function resumenCantidad(i: any): string {
               >
               <div
                 v-else
-                class="flex h-12 w-12 items-center justify-center rounded-xl text-lg"
-                :style="{ backgroundColor: insumo.color ?? '#D6E6F2' }"
+                class="flex h-12 w-12 items-center justify-center rounded-2xl bg-celeste text-texto"
+                :style="estiloColor(insumo.color)"
               >
-                🧷
+                <IconoApp n="insumos" :z="26" />
               </div>
               <span
                 v-if="stockBajo(insumo)"
-                class="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-blanco bg-poco-text text-[11px] font-bold text-white shadow"
-                title="Stock bajo"
+                class="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-blanco bg-poco-text text-[11px] font-bold text-sobre shadow"
+                title="Se está acabando"
               >
                 !
               </span>
@@ -108,29 +116,30 @@ function resumenCantidad(i: any): string {
             <div class="min-w-0 flex-1">
               <p class="truncate font-semibold">{{ insumo.nombre }}</p>
               <p class="text-sm" :class="stockBajo(insumo) ? 'font-medium text-poco-text' : 'text-texto2'">
-                {{ insumo.marca ?? 'Sin marca' }} · {{ resumenCantidad(insumo) }}
+                <span v-if="insumo.marca" class="block truncate">{{ insumo.marca }}</span>
+                <b class="font-bold">{{ resumenCantidad(insumo) }}</b>
               </p>
             </div>
 
             <span
               v-if="stockBajo(insumo)"
-              class="hidden shrink-0 rounded-lg bg-poco-bg px-2 py-1 text-xs font-semibold text-poco-text sm:block"
+              class="hidden shrink-0 rounded-full bg-poco-bg px-2.5 py-1 text-xs font-bold text-poco-text sm:block"
             >
-              Stock bajo
+              Se está acabando
             </span>
 
             <div class="flex shrink-0 flex-col gap-1.5">
               <button
-                class="rounded-lg bg-durazno-bg px-3 py-1 text-xs font-semibold text-durazno-text"
+                class="rounded-xl bg-durazno-bg px-3.5 py-2 text-[13px] font-bold leading-none text-durazno-text"
                 @click.prevent.stop="navigateTo(`/insumos/${insumo.id}?accion=usar`)"
               >
-                − usar
+                Usar
               </button>
               <button
-                class="rounded-lg bg-verde-bg px-3 py-1 text-xs font-semibold text-verde-text"
+                class="rounded-xl bg-verde-bg px-3.5 py-2 text-[13px] font-bold leading-none text-verde-text"
                 @click.prevent.stop="navigateTo(`/insumos/${insumo.id}?accion=reponer`)"
               >
-                + reponer
+                Reponer
               </button>
             </div>
           </div>
@@ -145,5 +154,7 @@ function resumenCantidad(i: any): string {
         </NuxtLink>
       </li>
     </ul>
+    </div>
+
   </main>
 </template>

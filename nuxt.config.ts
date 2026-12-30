@@ -5,7 +5,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
   modules: ['@nuxtjs/supabase', '@nuxtjs/tailwindcss', '@vite-pwa/nuxt', '@vercel/analytics/nuxt'],
-  css: ['~/assets/css/tema.css', 'driver.js/dist/driver.css', '~/assets/css/tour.css', '~/assets/css/entradas.css'],
+  css: ['~/assets/css/tema.css', 'driver.js/dist/driver.css', '~/assets/css/tour.css', '~/assets/css/entradas.css', '~/assets/css/app.css'],
   // La raíz "/" es el landing público; la app vive en "/inicio".
   // Enlaces viejos a /landing redirigen a la raíz.
   routeRules: {

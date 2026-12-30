@@ -77,17 +77,19 @@ const etiquetaPeriodo = computed(() => {
 })
 
 // ---------- Stock / catálogos (una sola vez, no dependen del período) ----------
-const { data: base, status: statusBase } = await useAsyncData('resumen-base', async () => {
-  const [hilosRes, resumenRes, insumosRes, proyectosRes] = await Promise.all([
-    supabase.from('hilos').select('id, nombre, unidad, cantidad_actual, peso_por_ovillo, metros_por_ovillo').order('nombre'),
-    supabase.from('resumen_hilos').select('id, stock_bajo'),
+const { data: base, status: statusBase, error: errorBase, refresh: recargar } = await useAsyncData('resumen-base', async () => {
+  const [hilosRes, insumosRes, proyectosRes] = await Promise.all([
+    supabase.from('hilos').select('id, nombre, color, unidad, cantidad_actual, cantidad_minima, peso_por_ovillo, metros_por_ovillo').order('nombre'),
     supabase.from('insumos').select('*').order('nombre'),
     supabase.from('proyectos').select('id, nombre, estado').order('nombre'),
   ])
-  const resumen = (resumenRes.data ?? []) as any[]
+  const fallo = hilosRes.error ?? insumosRes.error ?? proyectosRes.error
+  if (fallo) throw fallo
+  const hilos = (hilosRes.data ?? []) as any[]
   return {
-    hilos: (hilosRes.data ?? []) as any[],
-    stockBajoIds: new Set(resumen.filter(r => r.stock_bajo).map(r => r.id)) as Set<string>,
+    hilos,
+    // La misma regla que la lista de hilos: hay mínimo y queda eso o menos.
+    stockBajoIds: new Set(hilos.filter(h => Number(h.cantidad_minima) > 0 && Number(h.cantidad_actual) <= Number(h.cantidad_minima)).map(h => h.id)) as Set<string>,
     insumos: (insumosRes.data ?? []) as any[],
     proyectos: (proyectosRes.data ?? []) as any[],
   }
@@ -188,18 +190,20 @@ const porInsumo = computed(() => {
 
 // Consumo mensual (hilo) dentro del período
 const consumoMensual = computed(() => {
-  const porMes: Record<string, { total: number, unidad: string }> = {}
+  const porMes: Record<string, GastoMovimiento[]> = {}
   for (const m of movHiloFiltrado.value) {
     const d = new Date(m.created_at)
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-    if (!porMes[key]) porMes[key] = { total: 0, unidad: m.hilo?.unidad ?? '' }
-    porMes[key].total += Math.abs(m.cantidad)
+    ;(porMes[key] ??= []).push(m)
   }
   return Object.entries(porMes)
-    .map(([mes, v]) => ({ mes, consumo_total: v.total, unidad: v.unidad }))
-    .sort((a, b) => b.mes.localeCompare(a.mes))
+    .sort((a, b) => b[0].localeCompare(a[0]))
+    // Una barra por unidad: gramos y metros no se pueden sumar.
+    .flatMap(([mes, v]) => consumoPorUnidad(v).map(c => ({ mes, consumo_total: c.total, unidad: c.unidad })))
 })
-const maxMensual = computed(() => Math.max(1, ...consumoMensual.value.map(m => m.consumo_total)))
+function maxMensual(unidad: string) {
+  return Math.max(1, ...consumoMensual.value.filter(m => m.unidad === unidad).map(m => m.consumo_total))
+}
 
 // ===================== PROYECTOS: gasto del período =====================
 interface ProyectoResumen {
@@ -209,8 +213,7 @@ interface ProyectoResumen {
   gastoHilos: number
   gastoInsumos: number
   gastoTotal: number
-  consumoHilo: number
-  unidadHilo: string
+  consumoHilo: string
   numMovimientos: number
   numHilos: number
   tieneSinCosto: boolean
@@ -218,12 +221,12 @@ interface ProyectoResumen {
 
 const porProyecto = computed<ProyectoResumen[]>(() => {
   type Acc = {
-    gastoHilos: number, gastoInsumos: number, consumoHilo: number,
-    unidad: string, hilos: Set<string>, movs: number, sinCosto: boolean
+    gastoHilos: number, gastoInsumos: number,
+    usos: GastoMovimiento[], hilos: Set<string>, movs: number, sinCosto: boolean
   }
   const mapa: Record<string, Acc> = {}
   const ensure = (id: string): Acc =>
-    (mapa[id] ??= { gastoHilos: 0, gastoInsumos: 0, consumoHilo: 0, unidad: '', hilos: new Set(), movs: 0, sinCosto: false })
+    (mapa[id] ??= { gastoHilos: 0, gastoInsumos: 0, usos: [], hilos: new Set(), movs: 0, sinCosto: false })
 
   for (const m of movHiloFiltrado.value) {
     if (!m.proyecto_id) continue
@@ -231,8 +234,7 @@ const porProyecto = computed<ProyectoResumen[]>(() => {
     const c = costoEstimado(m)
     if (c != null) a.gastoHilos += c
     else a.sinCosto = true
-    a.consumoHilo += Math.abs(m.cantidad)
-    if (m.hilo?.unidad) a.unidad = m.hilo.unidad
+    a.usos.push(m)
     a.hilos.add(m.hilo_id)
     a.movs++
   }
@@ -254,8 +256,7 @@ const porProyecto = computed<ProyectoResumen[]>(() => {
       gastoHilos: a.gastoHilos,
       gastoInsumos: a.gastoInsumos,
       gastoTotal: a.gastoHilos + a.gastoInsumos,
-      consumoHilo: a.consumoHilo,
-      unidadHilo: a.unidad,
+      consumoHilo: consumoPorUnidad(a.usos).map(c => `${cifra(c.total)} ${c.unidad}`).join(' · '),
       numMovimientos: a.movs,
       numHilos: a.hilos.size,
       tieneSinCosto: a.sinCosto,
@@ -307,34 +308,31 @@ const estadoLabel: Record<string, string> = {
 function nombreMes(mes: string): string {
   const d = new Date(`${mes}-01T00:00:00`)
   if (Number.isNaN(d.getTime())) return mes
-  return d.toLocaleDateString('es-CL', { month: 'short', year: 'numeric' })
+  const t = d.toLocaleDateString('es-CO', { month: 'long', year: 'numeric' })
+  return t.charAt(0).toUpperCase() + t.slice(1)
 }
 </script>
 
 <template>
-  <main class="mx-auto max-w-3xl px-4 py-8">
-    <header class="mb-4">
-      <h1 class="text-2xl font-bold text-rosa">Resumen</h1>
-      <p class="text-sm text-texto2">
-        {{ vista === 'hilos' ? 'tu consumo de hilos' : 'tu gasto en proyectos' }}
-      </p>
-    </header>
+  <main>
+    <CabeceraApp titulo="Resumen" :subtitulo="vista === 'hilos' ? 'Tu consumo de hilos' : 'Tu gasto en proyectos'" color="verde" personaje="pinguino-gris" />
+    <div class="mx-auto max-w-3xl px-4 pb-8 pt-2">
 
     <!-- Switch principal: Hilos / Proyectos -->
     <div class="mb-4 flex rounded-xl border border-borde bg-blanco p-1">
       <button
         class="flex-1 rounded-lg py-2 text-sm font-semibold"
-        :class="vista === 'hilos' ? 'bg-rosa text-white' : 'text-texto2'"
+        :class="vista === 'hilos' ? 'bg-rosa text-sobre' : 'text-texto2'"
         @click="vista = 'hilos'"
       >
-        🧶 Hilos
+        Hilos e insumos
       </button>
       <button
         class="flex-1 rounded-lg py-2 text-sm font-semibold"
-        :class="vista === 'proyectos' ? 'bg-rosa text-white' : 'text-texto2'"
+        :class="vista === 'proyectos' ? 'bg-rosa text-sobre' : 'text-texto2'"
         @click="vista = 'proyectos'"
       >
-        📋 Proyectos
+        Proyectos
       </button>
     </div>
 
@@ -342,7 +340,7 @@ function nombreMes(mes: string): string {
     <div class="mb-2 flex gap-2 overflow-x-auto pb-1">
       <button
         v-for="p in periodos" :key="p.id"
-        class="shrink-0 rounded-xl border px-3 py-1.5 text-sm font-medium"
+        class="shrink-0 rounded-full border px-4 py-2 text-sm font-bold"
         :class="periodo === p.id ? 'border-rosa bg-rosa-pastel text-rosa' : 'border-borde bg-blanco text-texto2'"
         @click="periodo = p.id"
       >
@@ -364,17 +362,21 @@ function nombreMes(mes: string): string {
       <p v-if="rangoExcedido" class="mt-2 rounded-xl bg-poco-bg px-3 py-2 text-xs text-poco-text">
         El rango no puede superar los 6 meses. Ajusta las fechas para ver los datos.
       </p>
-      <p v-else class="mt-1.5 text-xs text-texto2/60">Máximo 6 meses.</p>
+      <p v-else class="mt-1.5 text-xs text-texto2">Máximo 6 meses.</p>
     </div>
     <div v-else class="mb-4" />
 
-    <p v-if="statusBase === 'pending'" class="py-12 text-center text-texto2">Cargando…</p>
+    <CargandoApp v-if="statusBase === 'pending'" />
+
+    <VacioApp v-else-if="errorBase" titulo="No pudimos cargar tu resumen" texto="Revisa tu conexión. Tus datos están guardados." personaje="pinguino-gris">
+      <button class="rounded-2xl bg-rosa px-5 py-3 font-bold text-sobre" @click="recargar()">Intentar de nuevo</button>
+    </VacioApp>
 
     <template v-else-if="base">
       <!-- Indicador sutil mientras se recargan los movimientos del período -->
       <p
         v-if="statusMovs === 'pending'"
-        class="mb-3 text-center text-xs text-texto2/70"
+        class="mb-3 text-center text-xs text-texto2"
       >
         Actualizando…
       </p>
@@ -409,29 +411,29 @@ function nombreMes(mes: string): string {
         <template v-if="tab === 'general'">
           <!-- Totales (stock actual) -->
           <div class="mb-6 grid grid-cols-3 gap-3">
-            <div class="rounded-2xl border border-borde bg-blanco p-4 text-center">
-              <p class="text-3xl font-bold text-rosa">{{ totalHilos }}</p>
+            <div class="tarjeta p-4 text-center">
+              <p class="cifra text-3xl text-rosa">{{ totalHilos }}</p>
               <p class="text-xs text-texto2">hilos distintos</p>
             </div>
-            <div class="rounded-2xl border border-borde bg-blanco p-4 text-center">
-              <p class="text-3xl font-bold text-rosa">
-                {{ Number.isInteger(Math.round(ovillos.total * 10) / 10) ? Math.round(ovillos.total) : ovillos.total.toFixed(1) }}
+            <div class="tarjeta p-4 text-center">
+              <p class="cifra text-3xl text-rosa">
+                {{ cifra(ovillos.total) }}
               </p>
               <p class="text-xs text-texto2">ovillos en total</p>
-              <p v-if="ovillos.sinDato" class="mt-0.5 text-[10px] text-texto2/60">
+              <p v-if="ovillos.sinDato" class="mt-0.5 text-[10px] text-texto2">
                 sin contar {{ ovillos.sinDato }} sin dato de ovillo
               </p>
             </div>
-            <div class="rounded-2xl border border-borde bg-blanco p-4 text-center">
-              <p class="text-3xl font-bold" :class="stockBajoHilos ? 'text-poco-text' : 'text-verde-text'">
+            <div class="tarjeta p-4 text-center">
+              <p class="cifra text-3xl" :class="stockBajoHilos ? 'text-poco-text' : 'text-verde-text'">
                 {{ stockBajoHilos }}
               </p>
-              <p class="text-xs text-texto2">con stock bajo</p>
+              <p class="text-xs text-texto2">por acabarse</p>
             </div>
           </div>
 
           <!-- Consumo mensual -->
-          <section class="rounded-2xl border border-borde bg-blanco p-5">
+          <section class="tarjeta p-5">
             <div class="mb-4 flex items-baseline justify-between">
               <h2 class="font-bold">Consumo mensual</h2>
               <span class="text-xs text-texto2">{{ etiquetaPeriodo }}</span>
@@ -440,15 +442,15 @@ function nombreMes(mes: string): string {
               Sin consumo en este período
             </p>
             <ul v-else class="space-y-3">
-              <li v-for="m in consumoMensual" :key="m.mes">
+              <li v-for="m in consumoMensual" :key="m.mes + m.unidad">
                 <div class="mb-1 flex justify-between text-sm">
-                  <span class="capitalize text-texto2">{{ nombreMes(m.mes) }}</span>
-                  <span class="font-semibold">{{ m.consumo_total.toFixed(1) }} {{ m.unidad ?? '' }}</span>
+                  <span class="text-texto2">{{ nombreMes(m.mes) }}</span>
+                  <span class="font-semibold">{{ cifra(m.consumo_total) }} {{ m.unidad }}</span>
                 </div>
                 <div class="h-3 overflow-hidden rounded-full bg-crema">
                   <div
                     class="h-full rounded-full bg-rosa"
-                    :style="{ width: `${(m.consumo_total / maxMensual) * 100}%` }"
+                    :style="{ width: `${(m.consumo_total / maxMensual(m.unidad)) * 100}%` }"
                   />
                 </div>
               </li>
@@ -464,7 +466,7 @@ function nombreMes(mes: string): string {
           <ul v-else class="space-y-3">
             <li
               v-for="h in porHilo" :key="h.id"
-              class="rounded-2xl border border-borde bg-blanco p-4"
+              class="tarjeta p-4"
             >
               <div class="flex items-center justify-between gap-3">
                 <NuxtLink :to="`/hilos/${h.id}`" class="truncate font-semibold hover:text-rosa">
@@ -474,7 +476,7 @@ function nombreMes(mes: string): string {
                   v-if="h.stockBajo"
                   class="shrink-0 rounded-lg bg-poco-bg px-2 py-0.5 text-xs font-semibold text-poco-text"
                 >
-                  Stock bajo
+                  Se está acabando
                 </span>
               </div>
 
@@ -487,7 +489,7 @@ function nombreMes(mes: string): string {
                   <span class="text-texto2">Consumido:</span>
                   <span class="font-medium text-durazno-text"> {{ h.consumo.join(' · ') }}</span>
                 </p>
-                <p v-else class="text-xs text-texto2/60">Sin consumo en este período</p>
+                <p v-else class="text-xs text-texto2">Sin consumo en este período</p>
               </div>
             </li>
           </ul>
@@ -496,15 +498,15 @@ function nombreMes(mes: string): string {
         <!-- ===== Insumos ===== -->
         <template v-if="tab === 'insumos'">
           <div class="mb-6 grid grid-cols-2 gap-3">
-            <div class="rounded-2xl border border-borde bg-blanco p-4 text-center">
-              <p class="text-3xl font-bold text-rosa">{{ totalInsumos }}</p>
+            <div class="tarjeta p-4 text-center">
+              <p class="cifra text-3xl text-rosa">{{ totalInsumos }}</p>
               <p class="text-xs text-texto2">insumos distintos</p>
             </div>
-            <div class="rounded-2xl border border-borde bg-blanco p-4 text-center">
-              <p class="text-3xl font-bold" :class="insumosStockBajo ? 'text-poco-text' : 'text-verde-text'">
+            <div class="tarjeta p-4 text-center">
+              <p class="cifra text-3xl" :class="insumosStockBajo ? 'text-poco-text' : 'text-verde-text'">
                 {{ insumosStockBajo }}
               </p>
-              <p class="text-xs text-texto2">con stock bajo</p>
+              <p class="text-xs text-texto2">por acabarse</p>
             </div>
           </div>
 
@@ -514,7 +516,7 @@ function nombreMes(mes: string): string {
           <ul v-else class="space-y-3">
             <li
               v-for="i in porInsumo" :key="i.id"
-              class="rounded-2xl border border-borde bg-blanco p-4"
+              class="tarjeta p-4"
             >
               <div class="flex items-center justify-between gap-3">
                 <NuxtLink :to="`/insumos/${i.id}`" class="truncate font-semibold hover:text-rosa">
@@ -524,7 +526,7 @@ function nombreMes(mes: string): string {
                   v-if="i.stockBajo"
                   class="shrink-0 rounded-lg bg-poco-bg px-2 py-0.5 text-xs font-semibold text-poco-text"
                 >
-                  Stock bajo
+                  Se está acabando
                 </span>
               </div>
               <div class="mt-2 grid gap-1 text-sm">
@@ -537,7 +539,7 @@ function nombreMes(mes: string): string {
                   <span class="font-medium text-durazno-text"> {{ i.consumo.join(' · ') }}</span>
                   <span v-if="i.valorUsado > 0" class="text-verde-text"> · {{ dinero(i.valorUsado) }}</span>
                 </p>
-                <p v-else class="text-xs text-texto2/60">Sin consumo en este período</p>
+                <p v-else class="text-xs text-texto2">Sin consumo en este período</p>
               </div>
             </li>
           </ul>
@@ -548,18 +550,18 @@ function nombreMes(mes: string): string {
       <template v-else>
         <!-- KPIs de gasto -->
         <div class="mb-6 grid grid-cols-2 gap-3">
-          <div class="col-span-2 rounded-2xl border border-borde bg-blanco p-5 text-center">
+          <div class="col-span-2 tarjeta p-5 text-center">
             <p class="text-xs text-texto2">Gastado en el período</p>
-            <p class="mt-1 text-4xl font-bold text-verde-text">{{ dinero(gastoGlobal) }}</p>
+            <p class="cifra mt-1 text-5xl text-verde-text">{{ dinero(gastoGlobal) }}</p>
             <p v-if="gastoSinProyecto > 0" class="mt-1 text-xs text-texto2">
               incluye {{ dinero(gastoSinProyecto) }} sin proyecto asignado
             </p>
           </div>
-          <div class="rounded-2xl border border-borde bg-blanco p-4 text-center">
-            <p class="text-3xl font-bold text-rosa">{{ porProyecto.length }}</p>
+          <div class="tarjeta p-4 text-center">
+            <p class="cifra text-3xl text-rosa">{{ porProyecto.length }}</p>
             <p class="text-xs text-texto2">proyectos con gasto</p>
           </div>
-          <div class="rounded-2xl border border-borde bg-blanco p-4 text-center">
+          <div class="tarjeta p-4 text-center">
             <p class="truncate text-lg font-bold text-rosa">{{ proyectoTop ? proyectoTop.nombre : '—' }}</p>
             <p class="text-xs text-texto2">
               {{ proyectoTop ? `el más caro · ${dinero(proyectoTop.gastoTotal)}` : 'sin gasto aún' }}
@@ -568,7 +570,7 @@ function nombreMes(mes: string): string {
         </div>
 
         <!-- Gasto mensual -->
-        <section class="mb-6 rounded-2xl border border-borde bg-blanco p-5">
+        <section class="mb-6 tarjeta p-5">
           <div class="mb-4 flex items-baseline justify-between">
             <h2 class="font-bold">Gasto mensual</h2>
             <span class="text-xs text-texto2">{{ etiquetaPeriodo }}</span>
@@ -579,7 +581,7 @@ function nombreMes(mes: string): string {
           <ul v-else class="space-y-3">
             <li v-for="m in gastoMensual" :key="m.mes">
               <div class="mb-1 flex justify-between text-sm">
-                <span class="capitalize text-texto2">{{ nombreMes(m.mes) }}</span>
+                <span class="text-texto2">{{ nombreMes(m.mes) }}</span>
                 <span class="font-semibold text-verde-text">{{ dinero(m.total) }}</span>
               </div>
               <div class="h-3 overflow-hidden rounded-full bg-crema">
@@ -601,7 +603,7 @@ function nombreMes(mes: string): string {
           <ul v-else class="space-y-3">
             <li
               v-for="p in porProyecto" :key="p.id"
-              class="rounded-2xl border border-borde bg-blanco p-4"
+              class="tarjeta p-4"
             >
               <div class="flex items-center justify-between gap-3">
                 <NuxtLink :to="`/proyectos/${p.id}`" class="truncate font-semibold hover:text-rosa">
@@ -622,11 +624,11 @@ function nombreMes(mes: string): string {
                 <span v-if="p.gastoHilos > 0 && p.gastoInsumos > 0">
                   Hilos {{ dinero(p.gastoHilos) }} · Insumos {{ dinero(p.gastoInsumos) }}
                 </span>
-                <span v-if="p.consumoHilo > 0">
-                  {{ p.consumoHilo.toFixed(1) }} {{ p.unidadHilo }} · {{ p.numHilos }} {{ p.numHilos === 1 ? 'hilo' : 'hilos' }}
+                <span v-if="p.consumoHilo">
+                  {{ p.consumoHilo }} · {{ p.numHilos }} {{ p.numHilos === 1 ? 'hilo' : 'hilos' }}
                 </span>
                 <span>{{ p.numMovimientos }} {{ p.numMovimientos === 1 ? 'movimiento' : 'movimientos' }}</span>
-                <span v-if="p.tieneSinCosto" class="text-texto2/60">· no incluye usos sin costo</span>
+                <span v-if="p.tieneSinCosto" class="text-texto2">· no incluye usos sin costo</span>
               </div>
             </li>
           </ul>
@@ -637,5 +639,7 @@ function nombreMes(mes: string): string {
         </section>
       </template>
     </template>
+    </div>
+
   </main>
 </template>

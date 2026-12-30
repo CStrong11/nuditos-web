@@ -7,47 +7,37 @@ function alternar(id: string) {
 }
 
 const secciones = [
-  { id: 'empezar', icono: '🚀', titulo: 'Primeros pasos' },
-  { id: 'hilos', icono: '🧶', titulo: 'Hilos: agregar, usar y reponer' },
-  { id: 'insumos', icono: '🧷', titulo: 'Insumos', nuevo: true },
-  { id: 'proyectos', icono: '🧺', titulo: 'Proyectos y cuánto gastaste' },
-  { id: 'resumen', icono: '📊', titulo: 'Resumen y estadísticas' },
-  { id: 'perfil', icono: '👤', titulo: 'Tu perfil y la apariencia' },
-  { id: 'instalar', icono: '📱', titulo: 'Instalar la app en tu teléfono' },
-  { id: 'faq', icono: '❓', titulo: 'Preguntas frecuentes' },
-]
+  { id: 'empezar', icono: 'recorrido', titulo: 'Primeros pasos' },
+  { id: 'hilos', icono: 'hilos', titulo: 'Hilos: agregar, usar y reponer' },
+  { id: 'insumos', icono: 'insumos', titulo: 'Insumos' },
+  { id: 'proyectos', icono: 'proyectos', titulo: 'Proyectos y cuánto gastaste' },
+  { id: 'resumen', icono: 'resumen', titulo: 'Resumen y estadísticas' },
+  { id: 'perfil', icono: 'perfil', titulo: 'Tu perfil y la apariencia' },
+  { id: 'instalar', icono: 'telefono', titulo: 'Instalar la app en tu teléfono' },
+  { id: 'faq', icono: 'ayuda', titulo: 'Preguntas frecuentes' },
+] as const
 </script>
 
 <template>
-  <main class="mx-auto max-w-2xl px-4 py-8">
-    <header class="mb-6 flex items-center gap-3">
-      <NuxtLink to="/perfil" class="text-texto2">←</NuxtLink>
-      <div>
-        <h1 class="text-2xl font-bold text-rosa">Ayuda</h1>
-        <p class="text-sm text-texto2">Tutoriales y respuestas rápidas</p>
-      </div>
-    </header>
+  <main>
+    <CabeceraApp titulo="Ayuda" subtitulo="Tutoriales y respuestas rápidas" color="celeste" volver="/perfil" volver-texto="Perfil" personaje="pinguino-azul" angosta />
+    <div class="mx-auto max-w-2xl px-4 pb-8 pt-2">
 
     <div class="space-y-3">
       <section
         v-for="s in secciones" :key="s.id"
-        class="overflow-hidden rounded-2xl border border-borde bg-blanco"
+        class="overflow-hidden tarjeta"
       >
         <button
           class="flex w-full items-center gap-3 p-4 text-left"
+          :aria-expanded="abierta === s.id"
           @click="alternar(s.id)"
         >
-          <span class="text-xl">{{ s.icono }}</span>
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rosa-pastel text-rosa"><IconoApp :n="s.icono" /></span>
           <span class="flex-1 font-semibold">
             {{ s.titulo }}
-            <span
-              v-if="s.nuevo"
-              class="ml-1.5 rounded-full bg-rosa px-1.5 py-px text-[9px] font-bold uppercase text-white"
-            >
-              new
-            </span>
           </span>
-          <span class="text-texto2 transition" :class="abierta === s.id ? 'rotate-180' : ''">⌄</span>
+          <IconoApp n="baja" :z="20" class="text-texto2 transition" :class="abierta === s.id ? 'rotate-180' : ''" />
         </button>
 
         <div v-if="abierta === s.id" class="ayuda border-t border-borde px-4 pb-5 pt-4">
@@ -59,7 +49,7 @@ const secciones = [
               <li>Agrega tus <strong>hilos</strong> desde la pestaña Hilos → «+ Nuevo hilo».</li>
               <li>Agrega tus <strong>insumos</strong> (ojitos, rellenos, etiquetas…) en la pestaña Insumos.</li>
               <li>Crea un <strong>proyecto</strong> en la pestaña Proyectos.</li>
-              <li>Cada vez que tejas, registra lo que gastaste con el botón <strong>«− usar»</strong> y asígnalo a ese proyecto.</li>
+              <li>Cada vez que tejas, registra lo que gastaste con el botón <strong>«Usar»</strong> y asígnalo a ese proyecto.</li>
             </ol>
             <p>Con eso, la app calcula sola tu inventario, tu consumo y el costo de cada proyecto.</p>
           </template>
@@ -70,18 +60,18 @@ const secciones = [
             <p>Pestaña <strong>Hilos</strong> → «+ Nuevo hilo». Solo el nombre es obligatorio, pero mientras más completes, más te sirve la app.</p>
 
             <div class="tip">
-              <strong>💡 El dato más importante:</strong> llena <strong>«Peso por ovillo»</strong> y <strong>«Metros por ovillo»</strong> junto con el <strong>precio</strong>. Sin ellos la app no puede calcular cuántos ovillos te quedan ni cuánto dinero llevas gastado en cada proyecto.
+              <strong>El dato más importante:</strong> llena <strong>«Peso por ovillo»</strong> y <strong>«Metros por ovillo»</strong> junto con el <strong>precio</strong>. Sin ellos la app no puede calcular cuántos ovillos te quedan ni cuánto dinero llevas gastado en cada proyecto.
             </div>
 
             <h3>Usar y reponer</h3>
-            <p>Desde la lista (botones «− usar» / «+ reponer») o desde el detalle del hilo:</p>
+            <p>Desde la lista (botones «Usar» / «Reponer») o desde el detalle del hilo:</p>
             <ul>
               <li><strong>Usar</strong>: registras lo que gastaste tejiendo. Ojo: se ingresa <em>lo que usaste</em>, no lo que te queda.</li>
               <li><strong>Reponer</strong>: cuando compras más del mismo hilo.</li>
             </ul>
             <p>Si el hilo tiene datos de ovillo, puedes escribir la cantidad en <strong>gramos, metros u ovillos</strong> y la app convierte sola. Te muestra la equivalencia antes de confirmar.</p>
 
-            <h3>Alerta de stock bajo</h3>
+            <h3>Aviso de «Se está acabando»</h3>
             <p>Al crear o editar un hilo puedes definir un <strong>«Stock mínimo»</strong> (en gramos/metros o en ovillos). Cuando el hilo baje de ese número, verás un ícono rojo <strong>«!»</strong> sobre su foto y un aviso en el detalle.</p>
             <p class="nota">Si nunca defines un stock mínimo, no aparecerá ninguna alerta para ese hilo.</p>
 
@@ -132,16 +122,16 @@ const secciones = [
               <li>Un detalle en tres pestañas: <strong>Movimientos</strong> (cada uso), <strong>Por hilo</strong> (cuánto se llevó cada hilo) e <strong>Insumos</strong>.</li>
             </ul>
             <div class="tip">
-              <strong>💡 Al terminar un proyecto</strong> tendrás exactamente cuánto te costó en material — muy útil para ponerle precio a lo que vendes.
+              <strong>Al terminar un proyecto</strong> tendrás exactamente cuánto te costó en material — muy útil para ponerle precio a lo que vendes.
             </div>
             <p class="nota">Si un hilo o insumo no tiene precio y datos de paquete/ovillo, sus usos no suman al gasto y la app te lo avisa con una nota.</p>
           </template>
 
           <!-- Resumen -->
           <template v-else-if="s.id === 'resumen'">
-            <p>La pestaña <strong>Resumen</strong> tiene tres vistas:</p>
+            <p>La pestaña <strong>Resumen</strong> se divide en <strong>Hilos e insumos</strong> y <strong>Proyectos</strong>, y arriba eliges el período. En Proyectos ves cuánto gastaste, mes por mes y proyecto por proyecto. En Hilos e insumos hay tres vistas:</p>
             <ul>
-              <li><strong>General</strong> — cuántos hilos tienes, cuántos ovillos en total, cuántos con stock bajo, y tu consumo por mes y por proyecto.</li>
+              <li><strong>General</strong> — cuántos hilos tienes, cuántos ovillos en total, cuántos están por acabarse y tu consumo por mes.</li>
               <li><strong>Por hilo</strong> — de cada hilo: lo que te queda y lo que has consumido, expresado en gramos, metros y ovillos a la vez.</li>
               <li><strong>Insumos</strong> — lo mismo para tus insumos, más el valor de lo consumido.</li>
             </ul>
@@ -175,7 +165,7 @@ const secciones = [
 
           <!-- FAQ -->
           <template v-else-if="s.id === 'faq'">
-            <h3>No me aparece la alerta de stock bajo</h3>
+            <h3>No me aparece el aviso «Se está acabando»</h3>
             <p>Es porque ese hilo o insumo no tiene un <strong>«Stock mínimo»</strong> definido. Edítalo y ponle el número desde el cual quieres que te avise.</p>
 
             <h3>Mi proyecto dice $0 o «sin costo»</h3>
@@ -185,7 +175,7 @@ const secciones = [
             <p>Sí. Tu información se guarda en la nube, así que entras con la misma cuenta desde donde quieras y ves lo mismo.</p>
 
             <h3>Me equivoqué en un movimiento</h3>
-            <p>Puedes compensarlo con el movimiento contrario: si usaste de más, «repón» la diferencia (y viceversa). Todo queda registrado en el historial del hilo o insumo.</p>
+            <p>En un hilo, abre su detalle y busca el movimiento en el <strong>Historial</strong>: con el lápiz lo corriges y con la papelera lo eliminas, y la cantidad se ajusta sola. En un insumo, compénsalo con el movimiento contrario: si anotaste de más, «repón» la diferencia.</p>
 
             <h3>¿Se pierden mis datos si no entro por un tiempo?</h3>
             <p>No. Tu inventario queda guardado en tu cuenta.</p>
@@ -198,18 +188,20 @@ const secciones = [
     </div>
 
     <!-- Contacto -->
-    <section class="mt-6 rounded-2xl border border-borde bg-blanco p-5 text-center">
+    <section class="mt-6 tarjeta p-5 text-center">
       <p class="font-semibold">¿No encontraste lo que buscabas?</p>
       <p class="mt-1 text-sm text-texto2">
         Escríbenos y te ayudamos con gusto.
       </p>
       <a
         :href="`mailto:${CORREO_SOPORTE}?subject=Ayuda%20con%20NuditosCol`"
-        class="mt-3 inline-block rounded-2xl bg-rosa px-5 py-2.5 text-sm font-semibold text-white"
+        class="mt-3 inline-block rounded-2xl bg-rosa px-5 py-2.5 text-sm font-semibold text-sobre"
       >
         Escribir a soporte
       </a>
     </section>
+    </div>
+
   </main>
 </template>
 

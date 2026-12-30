@@ -82,7 +82,7 @@ async function cambiarPassword() {
   nuevaPassword.value = ''
   confirmarPassword.value = ''
   editandoPassword.value = false
-  avisar('Contraseña actualizada ✓')
+  avisar('Contraseña actualizada')
 }
 
 // --- Seguridad: cambiar correo ---
@@ -157,7 +157,7 @@ async function cambiarAvatar(e: Event) {
 const { $aplicarTema } = useNuxtApp()
 const acentos = ['rosa', 'durazno', 'verde', 'celeste', 'lila']
 const coloresAcento: Record<string, string> = {
-  rosa: '#C06B86', durazno: '#A85C32', verde: '#4E7A4A', celeste: '#4A7BA6', lila: '#7B5EA6',
+  rosa: '#A94F6D', durazno: '#964E26', verde: '#3E673B', celeste: '#34628C', lila: '#6C4F96',
 }
 
 async function guardarTema(campos: Record<string, string>) {
@@ -191,24 +191,33 @@ async function crearEtiqueta() {
   await refreshNuxtData('etiquetas')
 }
 
-async function eliminarEtiqueta(id: string) {
-  const { error } = await supabase.from('etiquetas').delete().eq('id', id)
-  if (error) { avisar(error.message, true); return }
+// Se pregunta antes: borrar una etiqueta la quita de todos los hilos.
+const etiquetaABorrar = ref<{ id: string, nombre: string } | null>(null)
+const borrandoEtiqueta = ref(false)
+const errorEtiqueta = ref<string | null>(null)
+
+async function eliminarEtiqueta() {
+  if (!etiquetaABorrar.value) return
+  borrandoEtiqueta.value = true
+  const { error } = await supabase.from('etiquetas').delete().eq('id', etiquetaABorrar.value.id)
+  borrandoEtiqueta.value = false
+  if (error) { errorEtiqueta.value = error.message; return }
+  etiquetaABorrar.value = null
   await refreshEtiquetas()
   await refreshNuxtData('etiquetas')
 }
 
 async function cerrarSesion() {
   await supabase.auth.signOut()
-  navigateTo('/login')
+  // Recarga completa: si entra otra persona, no ve el plan ni el valor hora de esta.
+  await navigateTo('/login', { external: true })
 }
 </script>
 
 <template>
-  <main class="mx-auto max-w-2xl px-4 py-8">
-    <header class="mb-6">
-      <h1 class="text-2xl font-bold text-rosa">Perfil</h1>
-    </header>
+  <main>
+    <CabeceraApp :titulo="`Hola, ${String(displayName).split(' ')[0]}`" subtitulo="Tu cuenta y la apariencia de la app" angosta personaje="pinguino-azul" />
+    <div class="mx-auto max-w-2xl px-4 pb-8 pt-2">
 
     <p
       v-if="mensaje"
@@ -219,7 +228,7 @@ async function cerrarSesion() {
     </p>
 
     <!-- Cabecera de perfil -->
-    <section class="rounded-2xl border border-borde bg-blanco p-6 text-center">
+    <section class="tarjeta p-6 text-center">
       <label class="relative mx-auto block h-20 w-20 cursor-pointer">
         <img
           v-if="perfil?.avatar_url"
@@ -233,8 +242,8 @@ async function cerrarSesion() {
         >
           {{ iniciales }}
         </span>
-        <span class="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-rosa text-xs text-white">
-          {{ subiendoAvatar ? '…' : '📷' }}
+        <span class="absolute -bottom-1 -right-1 flex h-7 w-7 items-center justify-center rounded-full bg-rosa text-xs text-sobre">
+          <template v-if="subiendoAvatar">…</template><IconoApp v-else n="camara" :z="16" />
         </span>
         <input type="file" accept="image/*" class="hidden" @change="cambiarAvatar">
       </label>
@@ -246,14 +255,14 @@ async function cerrarSesion() {
             v-model="nuevoNombre"
             class="w-48 rounded-xl border border-borde px-3 py-1.5 text-center outline-none focus:border-rosa"
           >
-          <button class="text-verde-text" @click="guardarNombre">✓</button>
+          <button class="p-2 text-verde-text" aria-label="Guardar nombre" @click="guardarNombre"><IconoApp n="listo" /></button>
         </div>
         <button
           v-else
           class="text-lg font-semibold"
           @click="nuevoNombre = displayName; editandoNombre = true"
         >
-          {{ displayName }} <span class="text-xs text-texto2">✏️</span>
+          {{ displayName }} <IconoApp n="editar" :z="16" class="ml-1 inline text-texto2" />
         </button>
       </div>
 
@@ -266,12 +275,12 @@ async function cerrarSesion() {
             autocapitalize="none"
             class="w-48 rounded-xl border border-borde px-3 py-1.5 text-center outline-none focus:border-rosa"
           >
-          <button class="text-verde-text" @click="guardarUsername">✓</button>
+          <button class="p-2 text-verde-text" aria-label="Guardar usuario" @click="guardarUsername"><IconoApp n="listo" /></button>
         </div>
         <button
           v-else
           class="text-sm"
-          :class="perfil?.username ? 'font-medium text-rosa' : 'text-texto2/60'"
+          :class="perfil?.username ? 'font-medium text-rosa' : 'text-texto2'"
           @click="nuevoUsername = perfil?.username ?? ''; editandoUsername = true"
         >
           {{ perfil?.username ? `@${perfil.username}` : 'Definir usuario' }}
@@ -280,20 +289,20 @@ async function cerrarSesion() {
     </section>
 
     <!-- Info -->
-    <section class="mt-4 divide-y divide-borde rounded-2xl border border-borde bg-blanco">
+    <section class="mt-4 divide-y divide-borde tarjeta">
       <div class="flex items-center gap-3 px-4 py-3">
-        <span>✉️</span>
+        <IconoApp n="correo" class="text-rosa" />
         <div>
           <p class="text-xs text-texto2">Email</p>
           <p class="text-sm font-medium">{{ user?.email }}</p>
         </div>
       </div>
       <div class="flex items-center gap-3 px-4 py-3">
-        <span>📅</span>
+        <IconoApp n="fecha" class="text-rosa" />
         <div>
           <p class="text-xs text-texto2">Miembro desde</p>
           <p class="text-sm font-medium">
-            {{ perfil?.created_at ? new Date(perfil.created_at).toLocaleDateString('es-CL', { dateStyle: 'medium' }) : '—' }}
+            {{ perfil?.created_at ? new Date(perfil.created_at).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }) : '—' }}
           </p>
         </div>
       </div>
@@ -302,20 +311,20 @@ async function cerrarSesion() {
     <!-- LanaCoins -->
     <NuxtLink
       to="/lanacoins"
-      class="mt-4 flex items-center gap-3 rounded-2xl border border-borde bg-blanco p-4 transition hover:border-rosa"
+      class="mt-4 flex items-center gap-3 tarjeta p-4 transition hover:border-rosa"
     >
       <LanaCoin :size="26" />
       <div class="min-w-0 flex-1">
         <p class="font-bold text-texto">LanaCoins</p>
-        <p v-if="(lanaSaldo ?? 0) >= 150" class="text-xs font-semibold text-verde-text">¡Puedes canjear 7 días! 🎉</p>
+        <p v-if="(lanaSaldo ?? 0) >= 150" class="text-xs font-semibold text-verde-text">¡Puedes canjear 7 días!</p>
         <p v-else class="text-xs text-texto2">Gana y canjea por días de acceso</p>
       </div>
       <span class="flex shrink-0 items-center gap-1 font-bold text-rosa"><LanaCoin :size="18" /> {{ lanaSaldo ?? '…' }}</span>
-      <span class="shrink-0 text-texto2">›</span>
+      <IconoApp n="sigue" :z="18" class="text-texto2" />
     </NuxtLink>
 
     <!-- Seguridad -->
-    <section class="mt-4 rounded-2xl border border-borde bg-blanco p-4">
+    <section class="mt-4 tarjeta p-4">
       <h2 class="mb-3 font-bold">Seguridad</h2>
 
       <!-- Cambiar correo -->
@@ -326,10 +335,10 @@ async function cerrarSesion() {
             <p class="truncate text-xs text-texto2">{{ user?.email }}</p>
           </div>
           <button
-            class="shrink-0 rounded-xl border border-borde bg-blanco px-3 py-1.5 text-sm text-texto2"
+            class="shrink-0 rounded-xl border border-borde bg-blanco px-4 py-2.5 text-sm font-bold text-rosa"
             @click="nuevoEmail = ''; editandoEmail = true"
           >
-            ✏️ Cambiar
+            Cambiar
           </button>
         </div>
         <div v-else>
@@ -347,13 +356,13 @@ async function cerrarSesion() {
             </button>
             <button
               :disabled="guardandoEmail"
-              class="flex-1 rounded-xl bg-rosa py-2 text-sm font-semibold text-white disabled:opacity-40"
+              class="flex-1 rounded-xl bg-rosa py-2 text-sm font-semibold text-sobre disabled:opacity-40"
               @click="cambiarEmail"
             >
               {{ guardandoEmail ? 'Enviando…' : 'Guardar' }}
             </button>
           </div>
-          <p class="mt-2 text-xs text-texto2/70">Te enviaremos un correo para confirmar el cambio.</p>
+          <p class="mt-2 text-xs text-texto2">Te enviaremos un correo para confirmar el cambio.</p>
         </div>
       </div>
 
@@ -365,10 +374,10 @@ async function cerrarSesion() {
             <p class="text-xs text-texto2">••••••••</p>
           </div>
           <button
-            class="shrink-0 rounded-xl border border-borde bg-blanco px-3 py-1.5 text-sm text-texto2"
+            class="shrink-0 rounded-xl border border-borde bg-blanco px-4 py-2.5 text-sm font-bold text-rosa"
             @click="nuevaPassword = ''; confirmarPassword = ''; editandoPassword = true"
           >
-            ✏️ Cambiar
+            Cambiar
           </button>
         </div>
         <div v-else>
@@ -394,7 +403,7 @@ async function cerrarSesion() {
             </button>
             <button
               :disabled="guardandoPassword"
-              class="flex-1 rounded-xl bg-rosa py-2 text-sm font-semibold text-white disabled:opacity-40"
+              class="flex-1 rounded-xl bg-rosa py-2 text-sm font-semibold text-sobre disabled:opacity-40"
               @click="cambiarPassword"
             >
               {{ guardandoPassword ? 'Guardando…' : 'Guardar' }}
@@ -405,7 +414,7 @@ async function cerrarSesion() {
     </section>
 
     <!-- Apariencia -->
-    <section class="mt-4 rounded-2xl border border-borde bg-blanco p-4">
+    <section class="mt-4 tarjeta p-4">
       <h2 class="mb-3 font-bold">Apariencia</h2>
 
       <div class="mb-4 flex gap-2">
@@ -423,17 +432,17 @@ async function cerrarSesion() {
       <div class="flex gap-3">
         <button
           v-for="a in acentos" :key="a"
-          class="flex h-10 w-10 items-center justify-center rounded-full text-white"
+          class="flex h-11 w-11 items-center justify-center rounded-full text-white" :aria-label="`Color ${a}`" :aria-pressed="(perfil?.color_tema ?? 'rosa') === a"
           :style="{ backgroundColor: coloresAcento[a] }"
           @click="guardarTema({ color_tema: a })"
         >
-          <span v-if="perfil?.color_tema === a">✓</span>
+          <IconoApp v-if="(perfil?.color_tema ?? 'rosa') === a" n="listo" />
         </button>
       </div>
     </section>
 
     <!-- Valor hora -->
-    <section class="mt-4 rounded-2xl border border-borde bg-blanco p-4">
+    <section class="mt-4 tarjeta p-4">
       <h2 class="mb-1 font-bold">Valor de tu hora</h2>
       <p class="mb-3 text-xs text-texto2">
         Se usa para calcular la mano de obra de tus proyectos.
@@ -449,7 +458,7 @@ async function cerrarSesion() {
           @keydown.enter="guardarValorHora"
         >
         <button
-          class="shrink-0 rounded-xl bg-rosa px-4 py-2 text-sm font-semibold text-white"
+          class="shrink-0 rounded-xl bg-rosa px-4 py-2 text-sm font-semibold text-sobre"
           @click="guardarValorHora"
         >
           Guardar
@@ -463,19 +472,19 @@ async function cerrarSesion() {
             {{ dinero(perfil.valor_hora) }}
             <span class="text-sm font-normal text-texto2">/ hora</span>
           </template>
-          <span v-else class="text-base font-normal text-texto2/60">Sin definir</span>
+          <span v-else class="text-base font-normal text-texto2">Sin definir</span>
         </p>
         <button
-          class="shrink-0 rounded-xl border border-borde bg-blanco px-3 py-1.5 text-sm text-texto2"
+          class="shrink-0 rounded-xl border border-borde bg-blanco px-4 py-2.5 text-sm font-bold text-rosa"
           @click="editarValorHora"
         >
-          ✏️ Editar
+          Editar
         </button>
       </div>
     </section>
 
     <!-- Etiquetas -->
-    <section class="mt-4 rounded-2xl border border-borde bg-blanco p-4">
+    <section class="mt-4 tarjeta p-4">
       <h2 class="mb-3 font-bold">Etiquetas</h2>
 
       <div class="mb-3 flex gap-2">
@@ -485,7 +494,7 @@ async function cerrarSesion() {
           class="flex-1 rounded-xl border border-borde bg-blanco px-3 py-2 text-sm outline-none focus:border-rosa"
           @keydown.enter="crearEtiqueta"
         >
-        <button class="rounded-xl bg-rosa px-4 font-bold text-white" @click="crearEtiqueta">+</button>
+        <button class="rounded-xl bg-rosa px-4 font-bold text-sobre" @click="crearEtiqueta">+</button>
       </div>
 
       <p v-if="!etiquetas?.length" class="text-sm text-texto2">Sin etiquetas</p>
@@ -495,7 +504,7 @@ async function cerrarSesion() {
           class="flex items-center gap-2 rounded-xl border border-borde bg-blanco px-3 py-1 text-sm"
         >
           {{ tag.nombre }}
-          <button class="text-xs text-texto2" @click="eliminarEtiqueta(tag.id)">✕</button>
+          <button class="-mr-1 p-1 text-texto2" :aria-label="`Eliminar la etiqueta ${tag.nombre}`" @click="errorEtiqueta = null; etiquetaABorrar = tag"><IconoApp n="cerrar" :z="15" /></button>
         </span>
       </div>
     </section>
@@ -503,10 +512,10 @@ async function cerrarSesion() {
     <!-- Mi plan -->
     <NuxtLink
       to="/plan"
-      class="mt-4 flex items-center gap-3 rounded-2xl border border-borde bg-blanco p-4 transition hover:border-rosa"
+      class="mt-4 flex items-center gap-3 tarjeta p-4 transition hover:border-rosa"
     >
-      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rosa-pastel text-lg">
-        💳
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rosa-pastel text-rosa">
+        <IconoApp n="plan" />
       </span>
       <span class="min-w-0 flex-1">
         <span class="block font-semibold">Mi plan</span>
@@ -514,31 +523,31 @@ async function cerrarSesion() {
           Suscripción, pagos y facturación
         </span>
       </span>
-      <span class="shrink-0 text-texto2">›</span>
+      <IconoApp n="sigue" :z="18" class="text-texto2" />
     </NuxtLink>
 
     <!-- Ver tutorial de nuevo -->
     <button
-      class="mt-3 flex w-full items-center gap-3 rounded-2xl border border-borde bg-blanco p-4 text-left transition hover:border-rosa"
+      class="mt-3 flex w-full items-center gap-3 tarjeta p-4 text-left transition hover:border-rosa"
       @click="navigateTo('/inicio?tour=1')"
     >
-      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rosa-pastel text-lg">
-        🧭
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rosa-pastel text-rosa">
+        <IconoApp n="recorrido" />
       </span>
       <span class="min-w-0 flex-1">
         <span class="block font-semibold">Ver el tutorial</span>
         <span class="block text-xs text-texto2">Repite el recorrido guiado de la app</span>
       </span>
-      <span class="shrink-0 text-texto2">›</span>
+      <IconoApp n="sigue" :z="18" class="text-texto2" />
     </button>
 
     <!-- Ayuda -->
     <NuxtLink
       to="/ayuda"
-      class="mt-3 flex items-center gap-3 rounded-2xl border border-borde bg-blanco p-4 transition hover:border-rosa"
+      class="mt-3 flex items-center gap-3 tarjeta p-4 transition hover:border-rosa"
     >
-      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rosa-pastel text-lg">
-        💬
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rosa-pastel text-rosa">
+        <IconoApp n="ayuda" />
       </span>
       <span class="min-w-0 flex-1">
         <span class="block font-semibold">Ayuda y tutoriales</span>
@@ -546,7 +555,7 @@ async function cerrarSesion() {
           Cómo usar la app, preguntas frecuentes y soporte
         </span>
       </span>
-      <span class="shrink-0 text-texto2">›</span>
+      <IconoApp n="sigue" :z="18" class="text-texto2" />
     </NuxtLink>
 
     <button
@@ -557,7 +566,7 @@ async function cerrarSesion() {
     </button>
 
     <!-- Legales -->
-    <div class="mt-8 text-center text-xs text-texto2/70">
+    <div class="mt-8 text-center text-xs text-texto2">
       <div class="flex flex-wrap justify-center gap-x-3 gap-y-1">
         <NuxtLink to="/terminos" class="underline-offset-2 hover:text-rosa hover:underline">
           Términos y Condiciones
@@ -571,7 +580,18 @@ async function cerrarSesion() {
           Reembolsos
         </NuxtLink>
       </div>
-      <p class="mt-3 text-texto2/50">NuditosCol web v1.0 · © 2026 NuditosCol</p>
+      <p class="mt-3 text-texto2">NuditosCol web v1.0 · © 2026 NuditosCol</p>
     </div>
+    </div>
+
+    <ConfirmModal
+      :abierto="!!etiquetaABorrar"
+      :titulo="`¿Eliminar «${etiquetaABorrar?.nombre}»?`"
+      mensaje="Se quitará de todos los hilos que la tienen. Los hilos no se borran."
+      :procesando="borrandoEtiqueta"
+      :error="errorEtiqueta"
+      @confirmar="eliminarEtiqueta"
+      @cancelar="etiquetaABorrar = null"
+    />
   </main>
 </template>

@@ -12,23 +12,30 @@
   --blanco: 255 255 255;
   --borde: 236 227 214;
   --texto: 74 68 61;
-  --texto2: 154 144 133;
+  --texto2: 111 102 92;
   --verde-bg: 220 237 216;
-  --verde-text: 78 122 74;
+  --verde-text: 62 103 59;
   --durazno-bg: 251 230 214;
-  --durazno-text: 168 92 50;
+  --durazno-text: 150 78 38;
   --celeste: 214 230 242;
   --poco-bg: 251 224 214;
-  --poco-text: 181 83 42;
-  --acento: 192 107 134;
-  --acento-pastel: 246 215 224;
+  --poco-text: 160 68 30;
+  --acento: 169 79 109;
+  --acento-pastel: 251 234 240;
+  /* Texto sobre un botón de color: blanco de día, oscuro de noche. */
+  --sobre: 255 255 255;
+  /* Portadas de la app (CabeceraApp). La de «acento» cambia con el color elegido. */
+  --portada-acento: 246 215 224;
+  --portada-crema: 251 233 201;
+  --portada-verde: 220 237 216;
+  --portada-celeste: 214 230 242;
 }
 
 /* Acentos (modo claro) */
-html[data-acento='durazno'] { --acento: 168 92 50; --acento-pastel: 251 230 214; }
-html[data-acento='verde']   { --acento: 78 122 74; --acento-pastel: 220 237 216; }
-html[data-acento='celeste'] { --acento: 74 123 166; --acento-pastel: 214 230 242; }
-html[data-acento='lila']    { --acento: 123 94 166; --acento-pastel: 230 220 242; }
+html[data-acento='durazno'] { --acento: 150 78 38; --acento-pastel: 251 230 214; --portada-acento: 251 230 214; }
+html[data-acento='verde']   { --acento: 62 103 59; --acento-pastel: 220 237 216; --portada-acento: 220 237 216; }
+html[data-acento='celeste'] { --acento: 52 98 140; --acento-pastel: 214 230 242; --portada-acento: 214 230 242; }
+html[data-acento='lila']    { --acento: 108 79 150; --acento-pastel: 230 220 242; --portada-acento: 230 220 242; }
 
 /* Modo oscuro */
 html.oscuro {
@@ -47,10 +54,15 @@ html.oscuro {
   --poco-text: 224 143 96;
   --acento: 217 140 163;
   --acento-pastel: 68 39 49;
+  --sobre: 40 28 30;
+  --portada-acento: 68 39 49;
+  --portada-crema: 62 49 30;
+  --portada-verde: 44 59 42;
+  --portada-celeste: 38 52 64;
 }
 
 /* Acentos (modo oscuro) */
-html.oscuro[data-acento='durazno'] { --acento: 224 163 119; --acento-pastel: 68 48 31; }
-html.oscuro[data-acento='verde']   { --acento: 156 203 150; --acento-pastel: 44 59 42; }
-html.oscuro[data-acento='celeste'] { --acento: 143 184 219; --acento-pastel: 38 55 67; }
-html.oscuro[data-acento='lila']    { --acento: 184 163 224; --acento-pastel: 53 43 69; }
+html.oscuro[data-acento='durazno'] { --acento: 224 163 119; --acento-pastel: 68 48 31; --portada-acento: 68 48 31; }
+html.oscuro[data-acento='verde']   { --acento: 156 203 150; --acento-pastel: 44 59 42; --portada-acento: 44 59 42; }
+html.oscuro[data-acento='celeste'] { --acento: 143 184 219; --acento-pastel: 38 55 67; --portada-acento: 38 55 67; }
+html.oscuro[data-acento='lila']    { --acento: 184 163 224; --acento-pastel: 53 43 69; --portada-acento: 53 43 69; }

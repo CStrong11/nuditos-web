@@ -171,9 +171,9 @@ async function guardar() {
     <!-- Foto -->
     <label class="block cursor-pointer">
       <span class="mb-2 block font-semibold">Foto</span>
-      <div class="flex h-40 items-center justify-center overflow-hidden rounded-2xl border border-borde bg-blanco">
+      <div class="flex h-40 items-center justify-center overflow-hidden tarjeta">
         <img v-if="previewFoto" :src="previewFoto" class="h-full w-full object-cover" alt="">
-        <span v-else class="text-sm text-texto2">Agregar foto</span>
+        <span v-else class="flex flex-col items-center gap-1 text-sm font-bold text-rosa"><IconoApp n="camara" :z="30" /> Agregar foto</span>
       </div>
       <input type="file" accept="image/*" class="hidden" @change="elegirFoto">
     </label>
@@ -181,11 +181,11 @@ async function guardar() {
     <div class="grid gap-3 sm:grid-cols-2">
       <input v-model="form.nombre" placeholder="Nombre (ej. Ojitos de seguridad 12mm)" class="campo sm:col-span-2">
       <input v-model="form.marca" placeholder="Marca (opcional)" class="campo">
-      <input v-model="form.color" placeholder="Color (opcional)" class="campo">
+      <ColorHilo v-model="form.color" />
     </div>
 
     <!-- Tipo de uso -->
-    <div class="rounded-2xl border border-borde bg-blanco p-4">
+    <div class="tarjeta p-4">
       <p class="mb-1 font-semibold">¿Cómo se mide?</p>
       <p class="mb-3 text-xs text-texto2">
         Define cómo llevarás el inventario de este insumo.
@@ -220,7 +220,7 @@ async function guardar() {
     </div>
 
     <!-- Precio (opcional) -->
-    <div class="rounded-2xl border border-borde bg-blanco p-4">
+    <div class="tarjeta p-4">
       <p class="mb-1 font-semibold">Precio <span class="text-xs font-normal text-texto2">(opcional)</span></p>
       <p class="mb-3 text-xs text-texto2">
         Para calcular cuánto aporta este insumo al costo de tus proyectos.
@@ -276,7 +276,7 @@ async function guardar() {
           type="number" min="0" step="any" placeholder="ej. 90"
           class="campo mt-1"
         >
-        <span v-if="form.tipo_uso === 'par'" class="mt-1 block text-xs text-texto2/70">
+        <span v-if="form.tipo_uso === 'par'" class="mt-1 block text-xs text-texto2">
           Es el precio de una sola unidad; el par cuesta el doble.
         </span>
       </label>
@@ -291,7 +291,7 @@ async function guardar() {
     </div>
 
     <!-- Cantidad -->
-    <div class="rounded-2xl border border-borde bg-blanco p-4">
+    <div class="tarjeta p-4">
       <p class="mb-3 font-semibold">Cantidad</p>
 
       <template v-if="!editando">
@@ -301,7 +301,7 @@ async function guardar() {
             <button
               type="button"
               class="rounded-lg px-2 py-0.5 text-xs font-medium"
-              :class="modoCantidad === 'pieza' ? 'bg-rosa text-white' : 'text-texto2'"
+              :class="modoCantidad === 'pieza' ? 'bg-rosa text-sobre' : 'text-texto2'"
               @click="modoCantidad = 'pieza'"
             >
               {{ etiquetaPieza(form.tipo_uso, 2, form.unidad) }}
@@ -309,7 +309,7 @@ async function guardar() {
             <button
               type="button"
               class="rounded-lg px-2 py-0.5 text-xs font-medium"
-              :class="modoCantidad === 'paquete' ? 'bg-rosa text-white' : 'text-texto2'"
+              :class="modoCantidad === 'paquete' ? 'bg-rosa text-sobre' : 'text-texto2'"
               @click="modoCantidad = 'paquete'"
             >
               paquetes
@@ -338,7 +338,7 @@ async function guardar() {
             <button
               type="button"
               class="rounded-lg px-2 py-0.5 text-xs font-medium"
-              :class="minimoUnidad === 'pieza' ? 'bg-rosa text-white' : 'text-texto2'"
+              :class="minimoUnidad === 'pieza' ? 'bg-rosa text-sobre' : 'text-texto2'"
               @click="minimoUnidad = 'pieza'"
             >
               pares
@@ -346,7 +346,7 @@ async function guardar() {
             <button
               type="button"
               class="rounded-lg px-2 py-0.5 text-xs font-medium"
-              :class="minimoUnidad === 'unidad' ? 'bg-rosa text-white' : 'text-texto2'"
+              :class="minimoUnidad === 'unidad' ? 'bg-rosa text-sobre' : 'text-texto2'"
               @click="minimoUnidad = 'unidad'"
             >
               unidades
@@ -359,10 +359,10 @@ async function guardar() {
           placeholder="Avísame cuando quede menos de…"
           class="campo"
         >
-        <p v-if="form.tipo_uso === 'par' && form.cantidad_minima" class="mt-1 text-xs text-texto2/70">
+        <p v-if="form.tipo_uso === 'par' && form.cantidad_minima" class="mt-1 text-xs text-texto2">
           = {{ formatoNum(Number(form.cantidad_minima)) }} unidades
         </p>
-        <p v-else-if="medible && form.cantidad_minima" class="mt-1 text-xs text-texto2/70">
+        <p v-else-if="medible && form.cantidad_minima" class="mt-1 text-xs text-texto2">
           Avisar cuando quede menos de {{ formatoNum(Number(form.cantidad_minima)) }} {{ form.unidad }}
         </p>
       </div>
@@ -378,7 +378,7 @@ async function guardar() {
     <button
       type="submit"
       :disabled="!form.nombre || guardando"
-      class="w-full rounded-2xl bg-rosa py-3 font-semibold text-white disabled:opacity-40"
+      class="w-full rounded-2xl bg-rosa py-3 font-semibold text-sobre disabled:opacity-40"
     >
       {{ guardando ? 'Guardando…' : (editando ? 'Guardar cambios' : 'Guardar') }}
     </button>
@@ -387,6 +387,6 @@ async function guardar() {
 
 <style scoped>
 .campo {
-  @apply w-full rounded-xl border border-borde bg-blanco px-3 py-2.5 text-texto outline-none placeholder:text-texto2/60 focus:border-rosa;
+  @apply w-full rounded-xl border border-borde bg-blanco px-3 py-2.5 text-texto outline-none placeholder:text-texto2/80 focus:border-rosa;
 }
 </style>

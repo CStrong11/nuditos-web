@@ -1,0 +1,23 @@
+/* Aspecto de la app (plantilla default y login). Todo sale de las variables de
+   tema.css, así que sirve igual de noche y con cualquier color elegido.
+   Va con :where() para que cualquier clase de Tailwind le gane. */
+:where(.nd-app) :where(h1, h2, h3, .cifra) { font-family: 'Baloo 2', Nunito, ui-rounded, sans-serif; letter-spacing: -.01em; }
+:where(.nd-app) :where(.cifra) { line-height: 1.1; font-weight: 800; }
+
+:where(.tarjeta) {
+  border: 1px solid rgb(var(--borde));
+  border-radius: 22px;
+  background: rgb(var(--blanco));
+  box-shadow: 0 2px 0 rgb(var(--borde) / .7);
+}
+
+/* Hojas que suben desde abajo: si el contenido es más alto que la pantalla se
+   puede deslizar, y el botón no queda debajo de la barra del iPhone. */
+.hoja { max-height: 92vh; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+
+.nd-app :is(a, button, input, select, textarea, label):focus-visible { outline: 3px solid rgb(var(--acento) / .45); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .nd-app :is(button, a.boton, a.tarjeta):active { transform: scale(.98); }
+}
+
+.nd-app ::placeholder { color: rgb(var(--texto2)); opacity: .9; }

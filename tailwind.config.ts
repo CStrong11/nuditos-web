@@ -18,12 +18,15 @@ export default <Partial<Config>>{
         'verde-text': 'rgb(var(--verde-text) / <alpha-value>)',
         'durazno-bg': 'rgb(var(--durazno-bg) / <alpha-value>)',
         'durazno-text': 'rgb(var(--durazno-text) / <alpha-value>)',
+        sobre: 'rgb(var(--sobre) / <alpha-value>)',
         celeste: 'rgb(var(--celeste) / <alpha-value>)',
         'poco-bg': 'rgb(var(--poco-bg) / <alpha-value>)',
         'poco-text': 'rgb(var(--poco-text) / <alpha-value>)',
       },
       fontFamily: {
-        rounded: ['ui-rounded', 'SF Pro Rounded', 'Nunito', 'system-ui', 'sans-serif'],
+        // Nunito y Baloo 2 se cargan en la app y el login (FUENTES en utils/fuentes.ts).
+        rounded: ['Nunito', 'ui-rounded', 'SF Pro Rounded', 'system-ui', 'sans-serif'],
+        titulo: ['"Baloo 2"', 'Nunito', 'ui-rounded', 'sans-serif'],
       },
     },
   },

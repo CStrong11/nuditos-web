@@ -2,7 +2,11 @@
 const { tieneAcceso, esVitalicia, enTrial, diasTrialRestantes } = useSuscripcion()
 
 // Mostrar cuando: no hay acceso (modo lectura) o el trial está por terminar.
+// Solo tras montar: el servidor pinta la plantilla antes de saber el plan.
+const montado = ref(false)
+onMounted(() => { montado.value = true })
 const mostrar = computed(() => {
+  if (!montado.value) return false
   if (esVitalicia.value) return false
   if (!tieneAcceso.value) return true
   return enTrial.value && (diasTrialRestantes.value ?? 99) <= 7
@@ -22,7 +26,7 @@ const modoLectura = computed(() => !tieneAcceso.value)
       class="flex w-full items-center gap-2 rounded-xl px-3 py-2"
       :class="modoLectura ? 'bg-poco-bg' : 'bg-rosa-pastel'"
     >
-      <span>{{ modoLectura ? '🔒' : '⏳' }}</span>
+      <IconoApp :n="modoLectura ? 'candado' : 'reloj'" />
       <span class="flex-1 font-medium">
         <template v-if="modoLectura">
           Tu acceso terminó — modo solo lectura. Suscríbete para seguir editando.
@@ -32,7 +36,7 @@ const modoLectura = computed(() => !tieneAcceso.value)
           {{ diasTrialRestantes }} día{{ diasTrialRestantes === 1 ? '' : 's' }}.
         </template>
       </span>
-      <span class="shrink-0 rounded-lg bg-rosa px-2.5 py-1 text-xs font-semibold text-white">
+      <span class="shrink-0 rounded-lg bg-rosa px-2.5 py-1 text-xs font-semibold text-sobre">
         Ver planes
       </span>
     </div>
