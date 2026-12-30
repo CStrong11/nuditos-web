@@ -2,13 +2,17 @@
 // (Independiente del SMTP de Supabase, que es solo para correos de auth.)
 
 const REMITENTE = 'NuditosCol <hola@nuditoscol.com>'
-const LOGO = 'https://www.nuditoscol.com/nuditos-logo.png'
+// hola@ solo envía: el dominio no tiene buzón. Las respuestas llegan aquí.
+const RESPUESTAS = 'cristianvabusiness@gmail.com'
+const WEB = 'https://www.nuditoscol.com'
+const LOGO = `${WEB}/nuditos-logo.png`
 
 /// Envía un correo HTML. Devuelve true si Resend lo aceptó.
 export async function enviarCorreo(opts: {
   to: string
   subject: string
   html: string
+  headers?: Record<string, string>
 }): Promise<boolean> {
   const c = useRuntimeConfig()
   const apiKey = c.resendApiKey as string
@@ -20,7 +24,7 @@ export async function enviarCorreo(opts: {
     await $fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: { from: REMITENTE, to: opts.to, subject: opts.subject, html: opts.html },
+      body: { from: REMITENTE, reply_to: RESPUESTAS, to: opts.to, subject: opts.subject, html: opts.html, headers: opts.headers },
     })
     return true
   } catch (e: any) {
@@ -29,94 +33,112 @@ export async function enviarCorreo(opts: {
   }
 }
 
-/// Envoltura de marca: fondo crema, tarjeta blanca con logo arriba. El
-/// wordmark va también como texto por si el cliente bloquea imágenes.
-function plantilla(titulo: string, cuerpoHtml: string): string {
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+
+/// Envoltura de marca, como las páginas: portada rosada con los personajes tras
+/// la hebra, contenido en blanco y pie verde con el gatito. Las dos franjas son
+/// PNG (public/correo) porque Gmail no muestra SVG; sin imágenes se lee igual.
+/// `resumen` es la línea que se ve en la bandeja junto al asunto.
+function plantilla(o: { titulo: string; resumen: string; cuerpo: string }): string {
   return `<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
-<body style="margin:0;padding:0;background-color:#FBF6EE;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FBF6EE;padding:32px 16px;">
-    <tr><td align="center">
-      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:500px;background-color:#ffffff;border:1px solid #EDE4D8;border-radius:24px;overflow:hidden;">
-        <tr><td style="padding:34px 34px 8px;text-align:center;">
-          <img src="${LOGO}" width="64" height="64" alt="NuditosCol" style="display:block;margin:0 auto 8px;width:64px;height:auto;">
-          <div style="font-family:'Baloo 2',Nunito,sans-serif;font-size:24px;font-weight:800;color:#C06B86;letter-spacing:-0.5px;">nuditoscol</div>
-        </td></tr>
-        <tr><td style="padding:12px 34px 34px;text-align:center;">
-          <h1 style="margin:8px 0 4px;font-size:21px;font-weight:800;color:#4A443D;">${titulo}</h1>
-          ${cuerpoHtml}
-        </td></tr>
-        <tr><td style="padding:18px 34px;border-top:1px solid #EDE4D8;background-color:#FDFAF5;text-align:center;">
-          <p style="margin:0;font-size:12px;color:#B5A99B;">Hecho con hilo y amor · © 2026 NuditosCol · nuditoscol.com</p>
-        </td></tr>
-      </table>
-    </td></tr>
-  </table>
+<html lang="es" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>${o.titulo}</title></head>
+<body style="margin:0;padding:0;background-color:#FBF6EE;font-family:Nunito,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+  <div lang="es" dir="ltr">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${o.resumen}</div>
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#FBF6EE;"><tr><td align="center" style="padding:28px 12px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:500px;background-color:#ffffff;border-radius:28px;overflow:hidden;">
+      <tr><td align="center" style="padding:30px 26px 6px;background-color:#F6D7E0;">
+        <table role="presentation" cellpadding="0" cellspacing="0"><tr>
+          <td style="padding:7px 18px 7px 12px;background-color:#ffffff;border-radius:99px;"><a href="${WEB}" style="font-size:20px;font-weight:800;letter-spacing:-0.4px;color:#A94F6D;text-decoration:none;"><img src="${LOGO}" width="34" alt="" style="width:34px;height:auto;vertical-align:middle;border:0;">&nbsp;nuditoscol</a></td>
+        </tr></table>
+        <h1 style="margin:20px 0 0;font-family:'Baloo 2',Nunito,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:30px;line-height:1.12;font-weight:800;letter-spacing:-0.7px;color:#4A443D;">${o.titulo}</h1>
+      </td></tr>
+      <tr><td style="font-size:0;line-height:0;background-color:#F6D7E0;"><img src="${WEB}/correo/arriba.png" width="500" alt="" style="display:block;width:100%;height:auto;border:0;"></td></tr>
+      <tr><td align="center" style="padding:14px 30px 4px;background-color:#ffffff;">
+        ${o.cuerpo}
+      </td></tr>
+      <tr><td style="font-size:0;line-height:0;background-color:#ffffff;"><img src="${WEB}/correo/abajo.png" width="500" alt="" style="display:block;width:100%;height:auto;border:0;"></td></tr>
+      <tr><td align="center" style="padding:12px 26px 26px;background-color:#4E7A4A;">
+        <p style="margin:0;font-size:13px;line-height:1.7;color:#F4F9F2;">Hecho con hilo y cariño en Montería, Colombia<br>
+          <a href="${WEB}/tienda-de-patrones" style="color:#ffffff;font-weight:700;">Más patrones</a> &nbsp;·&nbsp; <a href="https://www.instagram.com/nuditos.col_/" style="color:#ffffff;font-weight:700;">Instagram</a></p>
+      </td></tr>
+    </table>
+  </td></tr></table>
+  </div>
 </body></html>`
 }
 
-/// Tarjeta de producto: miniatura + nombre del patrón.
+const parrafo = (html: string) => `<p style="margin:0 0 20px;font-size:16px;line-height:1.6;color:#57494C;">${html}</p>`
+const letraChica = (html: string) => `<p style="margin:0 0 10px;font-size:13px;line-height:1.55;color:#7D7368;">${html}</p>`
+
+/// Foto del patrón con marco blanco, como en la página, y su nombre.
 function tarjetaProducto(titulo: string, thumbnailUrl?: string | null): string {
   const img = thumbnailUrl
-    ? `<img src="${thumbnailUrl}" width="120" height="120" alt="" style="display:block;margin:0 auto 10px;width:120px;height:120px;object-fit:cover;border-radius:16px;border:1px solid #EDE4D8;">`
+    ? `<img src="${thumbnailUrl}" width="150" height="150" alt="" style="display:block;margin:0 auto 12px;width:150px;height:150px;object-fit:cover;border-radius:20px;border:6px solid #ffffff;">`
     : ''
   return `
-    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px auto 22px;background-color:#FDFAF5;border:1px solid #EDE4D8;border-radius:18px;"><tr>
-      <td style="padding:18px 22px;text-align:center;">
+    <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 22px;"><tr>
+      <td align="center" style="padding:18px 26px;background-color:#FBE9C9;border-radius:26px;">
         ${img}
-        <div style="font-size:16px;font-weight:800;color:#4A443D;">${titulo}</div>
+        <div style="font-size:17px;line-height:1.25;font-weight:800;color:#4A443D;">${esc(titulo)}</div>
       </td>
     </tr></table>`
 }
 
 function boton(url: string, texto: string): string {
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 18px;"><tr>
-    <td style="border-radius:16px;background-color:#C06B86;">
-      <a href="${url}" style="display:inline-block;padding:15px 34px;font-size:15px;font-weight:700;color:#ffffff;text-decoration:none;border-radius:16px;">${texto}</a>
+  return `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 auto 20px;"><tr>
+    <td style="border-radius:18px;background-color:#C06B86;border-bottom:4px solid #A05370;">
+      <a href="${url}" style="display:inline-block;padding:15px 34px 13px;font-size:17px;font-weight:800;color:#ffffff;text-decoration:none;">${texto}</a>
     </td></tr></table>`
 }
 
+/// "2027-01-15" → "15 de enero"
+const diaLanzamiento = (fecha: string) =>
+  new Date(`${fecha.slice(0, 10)}T12:00:00Z`).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', timeZone: 'UTC' })
+
 /// Correo de entrega: el patrón ya está disponible para descargar.
 export function correoEntrega(opts: { titulo: string; descargaUrl: string; thumbnailUrl?: string | null }): { subject: string; html: string } {
-  const cuerpo = `
-    <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#6B6B6B;">
-      ¡Gracias por tu compra! Tu patrón ya está listo para descargar. 💛
-    </p>
-    ${tarjetaProducto(opts.titulo, opts.thumbnailUrl)}
-    ${boton(opts.descargaUrl, 'Descargar mi patrón')}
-    <p style="margin:0 0 6px;font-size:13px;line-height:1.5;color:#9A9A9A;">¿No funciona el botón? Copia y pega este enlace:</p>
-    <p style="margin:0;font-size:12px;line-height:1.5;word-break:break-all;"><a href="${opts.descargaUrl}" style="color:#C06B86;">${opts.descargaUrl}</a></p>
-    <p style="margin:20px 0 0;font-size:12px;color:#B5A99B;">El enlace estará disponible por 7 días. Guarda tu PDF en un lugar seguro.</p>`
-  return { subject: `Tu patrón "${opts.titulo}" está listo`, html: plantilla('¡Tu patrón está listo!', cuerpo) }
+  return {
+    subject: `Tu patrón "${opts.titulo}" está listo`,
+    html: plantilla({
+      titulo: '¡Tu patrón está listo!',
+      resumen: 'Descárgalo ahora: el enlace dura 7 días.',
+      cuerpo: `${parrafo('Gracias por tejer con nosotros. Descarga tu PDF, busca tus hilos y a disfrutar. 🧶')}
+        ${tarjetaProducto(opts.titulo, opts.thumbnailUrl)}
+        ${boton(opts.descargaUrl, 'Descargar mi patrón')}
+        ${letraChica('El enlace funciona por <strong>7 días</strong>. Guarda el PDF en un lugar seguro.')}
+        ${letraChica(`¿No funciona el botón? Copia y pega este enlace:<br><a href="${opts.descargaUrl}" style="color:#A94F6D;word-break:break-all;">${opts.descargaUrl}</a>`)}`,
+    }),
+  }
 }
 
-/// Correo de preventa: compra confirmada, se entrega el día del lanzamiento.
+/// Correo de preventa: reserva confirmada, se entrega el día del lanzamiento.
 export function correoPreventa(opts: { titulo: string; fecha: string; thumbnailUrl?: string | null }): { subject: string; html: string } {
-  const cuerpo = `
-    <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#6B6B6B;">
-      ¡Gracias por tu compra en preventa! Reservaste tu patrón. 🧶
-    </p>
-    ${tarjetaProducto(opts.titulo, opts.thumbnailUrl)}
-    <p style="margin:0;font-size:15px;line-height:1.6;color:#6B6B6B;">
-      Te enviaremos el PDF por este mismo correo el
-      <strong style="color:#C06B86;">${opts.fecha}</strong>, el día de su lanzamiento. No tienes que hacer nada más. 💛
-    </p>`
-  return { subject: `Reservaste "${opts.titulo}" — te llega el ${opts.fecha}`, html: plantilla('¡Compra confirmada!', cuerpo) }
+  const dia = diaLanzamiento(opts.fecha)
+  return {
+    subject: `Reservaste "${opts.titulo}": te llega el ${dia}`,
+    html: plantilla({
+      titulo: '¡Tu patrón está reservado!',
+      resumen: `Te llega a este correo el ${dia}.`,
+      cuerpo: `${parrafo('Gracias por reservarlo en preventa. Serás de las primeras personas en tejerlo. 💛')}
+        ${tarjetaProducto(opts.titulo, opts.thumbnailUrl)}
+        ${parrafo(`Te enviaremos el PDF a este mismo correo el <strong style="color:#A94F6D;">${dia}</strong>, el día de su lanzamiento. No tienes que hacer nada más.`)}`,
+    }),
+  }
 }
 
 /// Invitación a opinar, unos días después de recibir el patrón.
 export function correoOpinion(opts: { titulo: string; opinarUrl: string; thumbnailUrl?: string | null }): { subject: string; html: string } {
-  const cuerpo = `
-    <p style="margin:0 0 18px;font-size:15px;line-height:1.6;color:#6B6B6B;">
-      Hace unos días descargaste este patrón. ¿Nos cuentas qué te pareció? Tu opinión, buena o mala,
-      ayuda a otras tejedoras a decidirse y a nosotros a mejorar. 🧶
-    </p>
-    ${tarjetaProducto(opts.titulo, opts.thumbnailUrl)}
-    ${boton(opts.opinarUrl, 'Dejar mi opinión')}
-    <p style="margin:0;font-size:13px;line-height:1.5;color:#9A9A9A;">Toma menos de un minuto y no necesitas cuenta.</p>
-    <p style="margin:20px 0 0;font-size:12px;line-height:1.5;color:#B5A99B;">
-      Solo te preguntamos una vez por cada patrón.
-      <a href="${opts.opinarUrl}?baja=1" style="color:#B5A99B;">No quiero recibir más correos como este</a>
-    </p>`
-  return { subject: `¿Qué tal te pareció "${opts.titulo}"?`, html: plantilla('¿Cómo te fue con tu patrón?', cuerpo) }
+  return {
+    subject: `¿Qué tal te pareció "${opts.titulo}"?`,
+    html: plantilla({
+      titulo: '¿Cómo te fue con tu patrón?',
+      resumen: 'Cuéntanos en menos de un minuto, sin crear cuenta.',
+      cuerpo: `${parrafo('Hace unos días descargaste este patrón. ¿Nos cuentas qué te pareció? Tu opinión, buena o mala, ayuda a otras tejedoras a decidirse y a nosotros a mejorar.')}
+        ${tarjetaProducto(opts.titulo, opts.thumbnailUrl)}
+        ${boton(opts.opinarUrl, 'Dejar mi opinión')}
+        ${letraChica('Toma menos de un minuto y no necesitas cuenta.')}
+        ${letraChica(`Solo te preguntamos una vez por cada patrón. <a href="${opts.opinarUrl}?baja=1" style="color:#7D7368;">No quiero recibir más correos como este</a>`)}`,
+    }),
+  }
 }

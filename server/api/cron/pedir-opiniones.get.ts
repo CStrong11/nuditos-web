@@ -4,9 +4,10 @@ import { esDelEquipo } from '../../utils/opiniones'
 import { thumbnailUrl } from '../../utils/patrones'
 
 // Cron diario (Vercel): a los 7 días de recibir un patrón, invita a opinar.
-// Una sola vez por patrón y máximo un correo al día por persona.
+// Una sola vez por patrón y máximo un correo por semana a cada persona.
 const DIAS_ESPERA = 7
 const DIAS_MAXIMO = 60
+const DIAS_ENTRE_CORREOS = 7
 const TOPE_DIARIO = 25 // Resend gratis da 100 al día y también entrega los PDF
 
 const haceDias = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000).toISOString()
@@ -32,10 +33,12 @@ export default defineEventHandler(async (event) => {
     .limit(300)
   if (error) throw createError({ statusCode: 500, statusMessage: error.message })
 
-  // Quien pidió no recibir más, aunque haya sido con otra compra.
+  // Quien pidió no recibir más (aunque haya sido con otra compra) y quien ya
+  // recibió uno esta semana por otro patrón.
   const correos = [...new Set((compras ?? []).map(x => x.email))]
   const { data: bajas, error: e2 } = correos.length
-    ? await db.from('compras_patron').select('email').eq('sin_opiniones', true).in('email', correos)
+    ? await db.from('compras_patron').select('email').in('email', correos)
+        .or(`sin_opiniones.eq.true,opinion_pedida_en.gte.${haceDias(DIAS_ENTRE_CORREOS)}`)
     : { data: [], error: null }
   if (e2) throw createError({ statusCode: 500, statusMessage: e2.message })
   const saltar = new Set((bajas ?? []).map(x => x.email))
@@ -58,7 +61,12 @@ export default defineEventHandler(async (event) => {
       opinarUrl: `${c.public.sitioUrl}/opinar/${compra.token}`,
       thumbnailUrl: thumbnailUrl(db, compra.patron.thumbnail_path),
     })
-    if (await enviarCorreo({ to: compra.email, subject, html })) enviados += 1
+    // El «cancelar suscripción» que Gmail pone junto al remitente.
+    const headers = {
+      'List-Unsubscribe': `<${c.public.sitioUrl}/api/tienda/baja-opiniones?token=${compra.token}>`,
+      'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+    }
+    if (await enviarCorreo({ to: compra.email, subject, html, headers })) enviados += 1
     else { await marcar(null); fallidos += 1 }
   }
 
