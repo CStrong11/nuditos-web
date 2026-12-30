@@ -6,7 +6,7 @@ useSeo(() => ({ titulo: 'Términos y Condiciones — NuditosCol', descripcion: '
 <template>
   <article>
     <h1>Términos y Condiciones</h1>
-    <p class="actualizado">Última actualización: 14 de julio de 2026</p>
+    <p class="actualizado">Última actualización: 30 de diciembre de 2026</p>
 
     <h2>1. Quiénes somos</h2>
     <p>
@@ -19,7 +19,7 @@ useSeo(() => ({ titulo: 'Términos y Condiciones — NuditosCol', descripcion: '
       Montería, Córdoba, Colombia (en adelante, «NuditosCol», «nosotros»).
     </p>
     <p>
-      Puedes contactarnos en <strong>cristianvabusiness@gmail.com</strong>, que es también nuestro
+      Puedes contactarnos en <strong>{{ CORREO_SOPORTE }}</strong>, que es también nuestro
       canal para notificaciones, peticiones, quejas y reclamos. Los datos completos de identificación
       del responsable están a disposición de cualquier consumidor o autoridad que los solicite a
       través de dicho correo.
@@ -112,7 +112,7 @@ useSeo(() => ({ titulo: 'Términos y Condiciones — NuditosCol', descripcion: '
     </p>
     <p>
       Puedes solicitar la eliminación de tu cuenta y de tus datos en cualquier momento escribiéndonos
-      a cristianvabusiness@gmail.com.
+      a {{ CORREO_SOPORTE }}.
     </p>
 
     <h2>7. Propiedad intelectual</h2>
@@ -177,7 +177,7 @@ useSeo(() => ({ titulo: 'Términos y Condiciones — NuditosCol', descripcion: '
     <h2>13. Contacto</h2>
     <p>
       Para cualquier duda sobre estos Términos, escríbenos a
-      cristianvabusiness@gmail.com.
+      {{ CORREO_SOPORTE }}.
     </p>
   </article>
 </template>

@@ -35,7 +35,7 @@ useSeo(() => ({ titulo: 'Política de Reembolsos — NuditosCol', descripcion: '
       pagado</strong>, sin penalización alguna y sin que tengas que dar explicaciones.
     </p>
     <p>
-      Para ejercerlo, escríbenos a cristianvabusiness@gmail.com desde el correo con
+      Para ejercerlo, escríbenos a {{ CORREO_SOPORTE }} desde el correo con
       el que te registraste, indicando que deseas retractarte.
     </p>
 
@@ -83,7 +83,7 @@ useSeo(() => ({ titulo: 'Política de Reembolsos — NuditosCol', descripcion: '
 
     <h2>6. Cómo solicitar un reembolso</h2>
     <p>
-      Escríbenos a cristianvabusiness@gmail.com desde el correo con el que te
+      Escríbenos a {{ CORREO_SOPORTE }} desde el correo con el que te
       registraste o hiciste la compra, e indícanos:
     </p>
     <ul>
@@ -114,7 +114,7 @@ useSeo(() => ({ titulo: 'Política de Reembolsos — NuditosCol', descripcion: '
     <h2>9. Contacto y reclamaciones</h2>
     <p>
       Para cualquier duda sobre esta política, escríbenos a
-      cristianvabusiness@gmail.com.
+      {{ CORREO_SOPORTE }}.
     </p>
     <p>
       Si no estás conforme con nuestra respuesta, puedes presentar una reclamación ante la

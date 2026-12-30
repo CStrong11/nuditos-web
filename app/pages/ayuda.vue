@@ -204,7 +204,7 @@ const secciones = [
         Escríbenos y te ayudamos con gusto.
       </p>
       <a
-        href="mailto:cristianvabusiness@gmail.com?subject=Ayuda%20con%20NuditosCol"
+        :href="`mailto:${CORREO_SOPORTE}?subject=Ayuda%20con%20NuditosCol`"
         class="mt-3 inline-block rounded-2xl bg-rosa px-5 py-2.5 text-sm font-semibold text-white"
       >
         Escribir a soporte

@@ -2,8 +2,6 @@
 // (Independiente del SMTP de Supabase, que es solo para correos de auth.)
 
 const REMITENTE = 'NuditosCol <hola@nuditoscol.com>'
-// hola@ solo envía: el dominio no tiene buzón. Las respuestas llegan aquí.
-const RESPUESTAS = 'cristianvabusiness@gmail.com'
 const WEB = 'https://www.nuditoscol.com'
 const LOGO = `${WEB}/nuditos-logo.png`
 
@@ -24,7 +22,7 @@ export async function enviarCorreo(opts: {
     await $fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: { from: REMITENTE, reply_to: RESPUESTAS, to: opts.to, subject: opts.subject, html: opts.html, headers: opts.headers },
+      body: { from: REMITENTE, reply_to: CORREO_SOPORTE, to: opts.to, subject: opts.subject, html: opts.html, headers: opts.headers },
     })
     return true
   } catch (e: any) {

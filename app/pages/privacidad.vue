@@ -19,7 +19,7 @@ useSeo(() => ({ titulo: 'Política de Privacidad — NuditosCol', descripcion: '
     <ul>
       <li><strong>Responsable:</strong> Cristian Morales, persona natural</li>
       <li><strong>Domicilio:</strong> Montería, Córdoba, Colombia</li>
-      <li><strong>Correo de contacto:</strong> cristianvabusiness@gmail.com</li>
+      <li><strong>Correo de contacto:</strong> {{ CORREO_SOPORTE }}</li>
     </ul>
     <p>
       NuditosCol es un proyecto independiente operado por una persona natural. Los datos completos de
@@ -122,7 +122,7 @@ useSeo(() => ({ titulo: 'Política de Privacidad — NuditosCol', descripcion: '
 
     <h3>Cómo ejercer tus derechos</h3>
     <p>
-      Escríbenos a cristianvabusiness@gmail.com indicando tu solicitud y el correo
+      Escríbenos a {{ CORREO_SOPORTE }} indicando tu solicitud y el correo
       con el que te registraste. Conforme a la ley:
     </p>
     <ul>
@@ -137,7 +137,7 @@ useSeo(() => ({ titulo: 'Política de Privacidad — NuditosCol', descripcion: '
     <h2>7. Eliminación de tu cuenta</h2>
     <p>
       Puedes solicitar la eliminación completa de tu cuenta y de todos tus datos escribiéndonos a
-      cristianvabusiness@gmail.com. Procesaremos la solicitud dentro de los plazos
+      {{ CORREO_SOPORTE }}. Procesaremos la solicitud dentro de los plazos
       legales. Ten en cuenta que podremos conservar cierta información por el tiempo que exijan las
       obligaciones legales y contables (por ejemplo, facturas y registros de pago).
     </p>
@@ -184,7 +184,7 @@ useSeo(() => ({ titulo: 'Política de Privacidad — NuditosCol', descripcion: '
     <h2>13. Contacto</h2>
     <p>
       Para cualquier duda sobre esta política o sobre el tratamiento de tus datos, escríbenos a
-      cristianvabusiness@gmail.com.
+      {{ CORREO_SOPORTE }}.
     </p>
   </article>
 </template>

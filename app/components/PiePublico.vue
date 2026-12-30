@@ -44,7 +44,7 @@ const columnas = computed(() => {
           <p>{{ t.marca }}</p>
           <NuxtLink to="/sobre-nosotros" :hreflang="idioma === 'es' ? undefined : 'es'">{{ t.nosotros }}<small v-if="idioma !== 'es'">ES</small></NuxtLink>
           <NuxtLink to="/ayuda">{{ t.ayuda }}</NuxtLink>
-          <a href="mailto:cristianvabusiness@gmail.com?subject=Ayuda%20con%20NuditosCol">{{ t.soporte }}</a>
+          <a :href="`mailto:${CORREO_SOPORTE}?subject=Ayuda%20con%20NuditosCol`">{{ t.soporte }}</a>
         </div>
       </nav>
     </div>
