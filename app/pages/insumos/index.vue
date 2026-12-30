@@ -53,7 +53,7 @@ function resumenCantidad(i: any): string {
 
 <template>
   <main>
-    <CabeceraApp titulo="Insumos" :subtitulo="resumenLista" color="celeste" personaje="pinguino-azul">
+    <CabeceraApp titulo="Mis insumos" :subtitulo="resumenLista" color="celeste" personaje="pinguino-azul">
       <template #acciones>
         <NuxtLink :to="tieneAcceso ? '/insumos/nuevo' : '/plan'" class="flex h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-rosa px-4 font-bold text-sobre">
           Nuevo insumo
@@ -61,6 +61,7 @@ function resumenCantidad(i: any): string {
       </template>
     </CabeceraApp>
     <div class="mx-auto max-w-3xl px-4 pb-8 pt-2">
+    <PestanasMateriales />
 
     <input
       v-model="busqueda"

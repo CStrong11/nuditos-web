@@ -17,60 +17,49 @@ const filtros = [
 ]
 
 const { data, status, error: errorCarga, refresh } = await useAsyncData('proyectos', async () => {
-  const [proyectosRes, gastosRes, gastosInsumoRes] = await Promise.all([
+  const [proyectosRes, gastosRes, gastosInsumoRes, tiemposRes, perfilRes] = await Promise.all([
     supabase.from('proyectos').select('*').order('nombre'),
     supabase.from('movimientos_hilo').select(GASTO_SELECT).eq('tipo', 'uso').not('proyecto_id', 'is', null),
     supabase.from('movimientos_insumo').select(GASTO_INSUMO_SELECT).eq('tipo', 'uso').not('proyecto_id', 'is', null),
+    supabase.from('tiempos_proyecto').select('proyecto_id, minutos'),
+    supabase.from('perfiles').select('valor_hora').maybeSingle(),
   ])
   if (proyectosRes.error) throw proyectosRes.error
+  const valorHora = Number((perfilRes.data as any)?.valor_hora ?? 0)
+  const gastos = (gastosRes.data ?? []) as unknown as GastoMovimiento[]
+  const insumos = (gastosInsumoRes.data ?? []) as unknown as GastoInsumo[]
+  const tiempos = (tiemposRes.data ?? []) as { proyecto_id: string, minutos: number }[]
 
-  // El consumo se suma por unidad: gramos y metros no se pueden mezclar.
-  const movsPorProyecto: Record<string, GastoMovimiento[]> = {}
-  const gastoPorProyecto: Record<string, number> = {}
-  for (const mov of (gastosRes.data ?? []) as unknown as GastoMovimiento[]) {
-    if (mov.proyecto_id) (movsPorProyecto[mov.proyecto_id] ??= []).push(mov)
-    const costo = costoEstimado(mov)
-    if (costo != null && mov.proyecto_id) {
-      gastoPorProyecto[mov.proyecto_id] = (gastoPorProyecto[mov.proyecto_id] ?? 0) + costo
+  return ((proyectosRes.data ?? []) as any[]).map((p) => {
+    const g = gastos.filter(m => m.proyecto_id === p.id)
+    const minutos = tiempos.filter(t => t.proyecto_id === p.id).reduce((s, t) => s + Number(t.minutos), 0)
+    return {
+      ...p,
+      // El consumo se suma por unidad: gramos y metros no se pueden mezclar.
+      detalle: [minutos ? duracion(minutos) : '', ...consumoPorUnidad(g).map(c => `${cifra(c.total)} ${c.unidad}`)].filter(Boolean).join(' · '),
+      costo: costoProyecto(g, insumos.filter(m => m.proyecto_id === p.id), minutos, valorHora).total,
     }
-  }
-  // Los insumos suman al mismo gasto del proyecto
-  for (const mov of (gastosInsumoRes.data ?? []) as unknown as GastoInsumo[]) {
-    const costo = costoEstimadoInsumo(mov)
-    if (costo != null && mov.proyecto_id) {
-      gastoPorProyecto[mov.proyecto_id] = (gastoPorProyecto[mov.proyecto_id] ?? 0) + costo
-    }
-  }
-
-  return {
-    proyectos: (proyectosRes.data ?? []) as any[],
-    consumo: Object.fromEntries(Object.entries(movsPorProyecto).map(([id, m]) => [id, {
-      total: consumoPorUnidad(m).map(c => `${cifra(c.total)} ${c.unidad}`).join(' · '),
-      hilos: new Set(m.map(x => x.hilo_id)).size,
-    }])) as Record<string, { total: string, hilos: number }>,
-    gastoPorProyecto,
-  }
+  })
 })
 
 const proyectosFiltrados = computed(() => {
-  const lista = data.value?.proyectos ?? []
+  const lista = data.value ?? []
   if (!filtro.value) return lista
   return lista.filter(p => (p.estado ?? 'en_progreso') === filtro.value)
 })
 
 const resumenLista = computed(() => {
-  const lista = data.value?.proyectos ?? []
+  const lista = data.value ?? []
   if (!lista.length) return 'Lo que estás tejiendo'
   const vivos = lista.filter(p => (p.estado ?? 'en_progreso') === 'en_progreso').length
   return `${lista.length} ${lista.length === 1 ? 'proyecto' : 'proyectos'}${vivos ? ` · ${vivos} en progreso` : ''}`
 })
 
-const estadoLabel: Record<string, string> = {
-  en_progreso: 'En progreso', pausado: 'Pausado', terminado: 'Terminado',
-}
-
 // --- Crear proyecto ---
 const modalCrear = ref(false)
+// Desde Inicio se llega con ?nuevo=1 para crearlo de una vez.
+const route = useRoute()
+onMounted(() => { if (route.query.nuevo) nuevoProyecto() })
 const nuevo = reactive({ nombre: '', descripcion: '', estado: 'en_progreso' })
 const guardando = ref(false)
 const error = ref<string | null>(null)
@@ -128,7 +117,7 @@ async function crearProyecto() {
       <button class="rounded-2xl bg-rosa px-5 py-3 font-bold text-sobre" @click="refresh()">Intentar de nuevo</button>
     </VacioApp>
 
-    <VacioApp v-else-if="!proyectosFiltrados.length && data?.proyectos.length" titulo="Nada por aquí" texto="No tienes proyectos en este estado." personaje="pinguino-gris">
+    <VacioApp v-else-if="!proyectosFiltrados.length && data?.length" titulo="Nada por aquí" texto="No tienes proyectos en este estado." personaje="pinguino-gris">
       <button class="rounded-2xl bg-rosa-pastel px-5 py-3 font-bold text-rosa" @click="filtro = null">Ver todos</button>
     </VacioApp>
 
@@ -154,7 +143,7 @@ async function crearProyecto() {
                   'bg-rosa-pastel text-rosa': !p.estado || p.estado === 'en_progreso',
                 }"
               >
-                {{ estadoLabel[p.estado ?? 'en_progreso'] }}
+                {{ ESTADOS[p.estado ?? 'en_progreso'] }}
               </span>
             </div>
 
@@ -166,19 +155,9 @@ async function crearProyecto() {
             >
           </div>
 
-          <div class="mt-3 flex gap-6 text-sm">
-            <div v-if="data?.consumo[p.id]">
-              <p class="font-bold">{{ data.consumo[p.id]!.total }}</p>
-              <p class="text-xs text-texto2">de hilo</p>
-            </div>
-            <div v-if="data?.consumo[p.id]">
-              <p class="font-bold">{{ data.consumo[p.id]!.hilos }}</p>
-              <p class="text-xs text-texto2">{{ data.consumo[p.id]!.hilos === 1 ? 'hilo usado' : 'hilos usados' }}</p>
-            </div>
-            <div v-if="data?.gastoPorProyecto[p.id]">
-              <p class="font-bold text-verde-text">{{ dinero(data.gastoPorProyecto[p.id]) }}</p>
-              <p class="text-xs text-texto2">gastado</p>
-            </div>
+          <div v-if="p.detalle || p.costo > 0" class="mt-3 flex items-end justify-between gap-3 border-t border-borde pt-3">
+            <p class="min-w-0 text-sm text-texto2">{{ p.detalle }}</p>
+            <p v-if="p.costo > 0" class="shrink-0 text-right"><span class="block text-xs text-texto2">Te cuesta</span><span class="font-titulo text-xl font-extrabold leading-tight">{{ dineroRedondo(p.costo) }}</span></p>
           </div>
         </NuxtLink>
       </li>
@@ -207,7 +186,7 @@ async function crearProyecto() {
         />
         <div class="mb-4 flex gap-2">
           <button
-            v-for="(label, id) in estadoLabel" :key="id"
+            v-for="(label, id) in ESTADOS" :key="id"
             class="flex-1 rounded-xl border py-2 text-xs font-medium"
             :class="nuevo.estado === id ? 'border-rosa bg-rosa-pastel text-rosa' : 'border-borde bg-blanco text-texto2'"
             @click="nuevo.estado = id"

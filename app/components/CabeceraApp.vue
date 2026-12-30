@@ -8,6 +8,7 @@ withDefaults(defineProps<{
   volver?: string
   volverTexto?: string
   personaje?: 'abejita' | 'pinguino-rosa' | 'pinguino-azul' | 'pinguino-gris'
+  imagen?: string | null
   angosta?: boolean
 }>(), { color: 'acento', volverTexto: 'Volver' })
 const route = useRoute()
@@ -16,7 +17,7 @@ const route = useRoute()
 <template>
   <header class="cab" :style="{ background: `rgb(var(--portada-${color}))` }">
     <div class="mx-auto px-5" :class="angosta ? 'max-w-2xl' : 'max-w-3xl'">
-      <div class="cab-in" :class="{ 'cab-con': personaje }">
+      <div class="cab-in" :class="{ 'cab-con': personaje || imagen }">
         <div class="flex min-h-[40px] items-center justify-between gap-3">
           <NuxtLink v-if="volver" :to="volver" class="cab-marca -ml-1 py-1"><IconoApp n="volver" /> {{ volverTexto }}</NuxtLink>
           <span v-else class="cab-marca"><img src="/logo-web.webp" alt="" width="40" height="24"> <b>nuditoscol</b></span>
@@ -28,7 +29,8 @@ const route = useRoute()
         <h1 class="mt-2 text-texto">{{ titulo }}</h1>
         <p v-if="subtitulo" class="cab-sub text-texto">{{ subtitulo }}</p>
         <slot />
-        <img v-if="personaje" :src="`/personajes/${personaje}.svg`" alt="" class="cab-pers">
+        <img v-if="imagen" :src="imagen" alt="" class="cab-foto">
+        <img v-else-if="personaje" :src="`/personajes/${personaje}.svg`" alt="" class="cab-pers">
       </div>
     </div>
     <div class="cab-hilo" aria-hidden="true"><i /><b /><u /></div>
@@ -45,6 +47,9 @@ h1 { font-weight: 800; font-size: clamp(30px, 8vw, 38px); line-height: 1.06; let
 .cab-sub { margin-top: 2px; font-size: 16px; font-weight: 600; opacity: .88; }
 .cab-con h1, .cab-con .cab-sub { max-width: calc(100% - 118px); }
 .cab-pers { position: absolute; right: 0; bottom: 6px; width: 112px; height: auto; pointer-events: none; }
+/* Con foto, el título nunca baja de la altura que ella necesita. */
+.cab-foto { position: absolute; right: 0; bottom: 34px; width: 96px; height: 96px; border-radius: 22px; object-fit: cover; border: 4px solid rgb(var(--blanco)); }
+.cab-in:has(.cab-foto) { min-height: 188px; }
 /* La hebra con máscaras: así toma los colores del tema, también de noche. */
 .cab-hilo { position: absolute; left: 0; right: 0; bottom: -1px; height: 32px; pointer-events: none; }
 .cab-hilo > * { position: absolute; inset: 0; }

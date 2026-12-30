@@ -1,224 +1,222 @@
 <script setup lang="ts">
-interface ResumenHilo {
-  id: string
-  nombre: string
-  color: string | null
-  marca: string | null
-  cantidad: number
-  unidad: string
-  cantidad_inicial: number
-  cantidad_minima: number | null
-  etiquetas: string | null
-  stock_bajo: boolean | null
-  imagen_url: string | null
-}
+import { NuxtLink } from '#components'
 
+// Lo primero que se ve: lo que se está tejiendo, lo que falta comprar y el mes.
 const supabase = useSupabaseClient()
+const user = useSupabaseUser()
+const route = useRoute()
 const { tieneAcceso } = useSuscripcion()
 const { iniciarTour } = useTour()
-const busqueda = ref('')
-const tagsSeleccionados = ref<Set<string>>(new Set())
 
-// Tour de bienvenida (una vez por cuenta nueva). Un pequeño delay deja que
-// el nav y el botón terminen de montarse antes de resaltarlos.
-// Con ?tour=1 (desde Perfil → "Ver tutorial") se fuerza aunque ya se haya visto.
-const route = useRoute()
-onMounted(() => {
-  const forzar = route.query.tour === '1'
-  setTimeout(() => iniciarTour(forzar), 600)
-})
+// Tour de bienvenida: una vez por cuenta nueva, o con ?tour=1 desde el perfil.
+onMounted(() => { setTimeout(() => iniciarTour(route.query.tour === '1'), 600) })
 
-const { data: hilos, status, error, refresh } = await useAsyncData('resumen_hilos', async () => {
-  const { data, error } = await supabase
-    .from('resumen_hilos')
-    .select('*')
-    .order('nombre')
-  if (error) throw error
-  return (data ?? []) as ResumenHilo[]
-})
-
-const { data: etiquetas } = await useAsyncData('etiquetas', async () => {
-  const { data } = await supabase.from('etiquetas').select('id, nombre').order('nombre')
-  return (data ?? []) as { id: string, nombre: string }[]
-})
-
-// La vista resumen_hilos no expone los datos de ovillo; se traen aparte
-// para mostrar el equivalente en ovillos de cada hilo.
-const { data: datosOvillo } = await useAsyncData('hilos-ovillos', async () => {
-  const { data } = await supabase.from('hilos').select('id, peso_por_ovillo, metros_por_ovillo')
-  const mapa: Record<string, { peso: number | null, metros: number | null }> = {}
-  for (const h of (data ?? []) as any[]) {
-    mapa[h.id] = { peso: h.peso_por_ovillo, metros: h.metros_por_ovillo }
+const { data, status, error, refresh } = await useAsyncData('inicio', async () => {
+  const mes = inicioDeMes().toISOString()
+  const ultimos = (tabla: string) => {
+    const q = supabase.from(tabla).select('proyecto_id, created_at')
+    return (tabla === 'tiempos_proyecto' ? q : q.eq('tipo', 'uso')).order('created_at', { ascending: false }).limit(40)
   }
-  return mapa
+  const [perfil, proyectos, hilos, insumos, uh, ui, ut, mesH, mesI, mesT] = await Promise.all([
+    supabase.from('perfiles').select('nombre, valor_hora').maybeSingle(),
+    supabase.from('proyectos').select('id, nombre, estado, imagen_url, created_at'),
+    supabase.from('hilos').select('id, nombre, marca, color, imagen_url, unidad, cantidad_actual, cantidad_minima, peso_por_ovillo, metros_por_ovillo, costo'),
+    supabase.from('insumos').select('*'),
+    ultimos('movimientos_hilo'), ultimos('movimientos_insumo'), ultimos('tiempos_proyecto'),
+    supabase.from('movimientos_hilo').select(GASTO_SELECT).eq('tipo', 'uso').gte('created_at', mes),
+    supabase.from('movimientos_insumo').select(GASTO_INSUMO_SELECT).eq('tipo', 'uso').gte('created_at', mes),
+    supabase.from('tiempos_proyecto').select('minutos').gte('created_at', mes),
+  ])
+  const fallo = proyectos.error ?? hilos.error ?? insumos.error
+  if (fallo) throw fallo
+
+  const valorHora = Number((perfil.data as any)?.valor_hora ?? 0)
+  const usos = [...(uh.data ?? []), ...(ui.data ?? []), ...(ut.data ?? [])] as { proyecto_id: string | null, created_at: string }[]
+
+  // En progreso, del que se tocó más hace poco al que menos.
+  const toque = (p: any) => usos.filter(u => u.proyecto_id === p.id).reduce((m, u) => u.created_at > m ? u.created_at : m, '')
+  const vivos = ((proyectos.data ?? []) as any[]).filter(p => (p.estado ?? 'en_progreso') === 'en_progreso')
+    .map(p => ({ ...p, toque: toque(p) }))
+    .sort((a, b) => b.toque.localeCompare(a.toque) || String(b.created_at).localeCompare(String(a.created_at)))
+  const primeros = vivos.slice(0, 3), ids = primeros.map(p => p.id)
+  const [gh, gi, gt] = ids.length
+    ? await Promise.all([
+        supabase.from('movimientos_hilo').select(GASTO_SELECT).eq('tipo', 'uso').in('proyecto_id', ids),
+        supabase.from('movimientos_insumo').select(GASTO_INSUMO_SELECT).eq('tipo', 'uso').in('proyecto_id', ids),
+        supabase.from('tiempos_proyecto').select('proyecto_id, minutos').in('proyecto_id', ids),
+      ])
+    : [{ data: [] }, { data: [] }, { data: [] }]
+
+  const materiales = [...(hilos.data ?? []).map(materialDeHilo), ...(insumos.data ?? []).map(materialDeInsumo)]
+  const delMes = costoProyecto((mesH.data ?? []) as any, (mesI.data ?? []) as any, 0, 0)
+  return {
+    nombre: (perfil.data as any)?.nombre as string | null,
+    hayHilos: !!hilos.data?.length,
+    hayProyectos: !!proyectos.data?.length,
+    hayUsos: usos.length > 0,
+    enProgreso: vivos.length,
+    tejiendo: primeros.map((p) => {
+      const suyo = (x: any) => x.proyecto_id === p.id
+      const h = ((gh.data ?? []) as any[]).filter(suyo), i = ((gi.data ?? []) as any[]).filter(suyo)
+      const minutos = ((gt.data ?? []) as any[]).filter(suyo).reduce((s, t) => s + Number(t.minutos), 0)
+      const distintos = new Map(h.map(m => [m.hilo_id, m.hilo?.color ?? null]))
+      return { id: p.id as string, nombre: p.nombre as string, imagen: p.imagen_url as string | null, minutos, hilos: distintos.size, colores: [...distintos.values()].slice(0, 3) as (string | null)[], total: costoProyecto(h, i, minutos, valorHora).total }
+    }),
+    // Lo más urgente primero.
+    porComprar: materiales.filter(m => m.minimo > 0 && m.disponible <= m.minimo).sort((a, b) => a.disponible / a.minimo - b.disponible / b.minimo),
+    gastoMes: delMes.total,
+    minutosMes: ((mesT.data ?? []) as any[]).reduce((s, t) => s + Number(t.minutos), 0),
+  }
 })
 
-function ovillosHilo(h: ResumenHilo): number | null {
-  const d = datosOvillo.value?.[h.id]
-  return d ? ovillosDe(h.cantidad, h.unidad, d.peso, d.metros) : null
-}
-
-// Stock bajo calculado en cliente (no depende del flag de la vista):
-// hay mínimo definido > 0 y la cantidad es menor o igual.
-function stockBajo(h: ResumenHilo): boolean {
-  const min = Number(h.cantidad_minima)
-  if (!min || Number.isNaN(min)) return !!h.stock_bajo
-  return Number(h.cantidad) <= min
-}
-
-function toggleTag(id: string) {
-  const s = new Set(tagsSeleccionados.value)
-  s.has(id) ? s.delete(id) : s.add(id)
-  tagsSeleccionados.value = s
-}
-
-const hilosFiltrados = computed(() => {
-  const q = busqueda.value.trim().toLowerCase()
-  const nombresSel = (etiquetas.value ?? [])
-    .filter(t => tagsSeleccionados.value.has(t.id))
-    .map(t => t.nombre)
-
-  return (hilos.value ?? []).filter((h) => {
-    const coincideBusqueda = !q
-      || h.nombre.toLowerCase().includes(q)
-      || h.marca?.toLowerCase().includes(q)
-
-    const tagsHilo = h.etiquetas?.split(',').map(s => s.trim()) ?? []
-    const coincideTags = !nombresSel.length || nombresSel.some(n => tagsHilo.includes(n))
-
-    return coincideBusqueda && coincideTags
-  })
+const nombre = computed(() => {
+  const n = data.value?.nombre ?? user.value?.user_metadata?.full_name ?? user.value?.user_metadata?.nombre
+  return n ? String(n).trim().split(/\s+/)[0] : ''
 })
+const principal = computed(() => data.value?.tejiendo[0])
+const verTodo = ref(false)
+const compras = computed(() => (data.value?.porComprar ?? []).slice(0, verTodo.value ? undefined : 3))
 
-const porAcabarse = computed(() => (hilos.value ?? []).filter(stockBajo).length)
-const resumenLista = computed(() => {
-  const n = hilos.value?.length ?? 0
-  if (!n) return 'Tu inventario de hilos'
-  return `${n} ${n === 1 ? 'hilo' : 'hilos'}${porAcabarse.value ? ` · ${porAcabarse.value} por acabarse` : ''}`
-})
-const filtrando = computed(() => !!busqueda.value.trim() || tagsSeleccionados.value.size > 0)
-function limpiarFiltros() { busqueda.value = ''; tagsSeleccionados.value = new Set() }
-
-function porcentaje(h: ResumenHilo): number {
-  if (!h.cantidad_inicial) return 0
-  return Math.max(0, Math.min(100, (h.cantidad / h.cantidad_inicial) * 100))
+function detalle(p: { minutos: number, hilos: number }) {
+  return [p.minutos ? duracion(p.minutos) : '', p.hilos ? `${p.hilos} ${p.hilos === 1 ? 'hilo' : 'hilos'}` : ''].filter(Boolean).join(' · ')
 }
+
+// Guía para quien empieza; desaparece sola cuando completa los tres pasos.
+const pasos = computed(() => {
+  const d = data.value, si = (r: string) => tieneAcceso.value ? r : '/plan'
+  return [
+    { hecho: !!d?.hayHilos, titulo: 'Agrega tus hilos', texto: 'Con su cantidad y lo que costaron.', ruta: si('/hilos/nuevo') },
+    { hecho: !!d?.hayProyectos, titulo: 'Crea un proyecto', texto: 'Lo que estás tejiendo ahora.', ruta: si('/proyectos?nuevo=1') },
+    { hecho: !!d?.hayUsos, titulo: 'Registra lo que usaste', texto: 'Y la app te dice cuánto te cuesta.', ruta: '/registrar' },
+  ]
+})
+const siguiente = computed(() => pasos.value.findIndex(p => !p.hecho))
 </script>
 
 <template>
   <main>
-    <CabeceraApp titulo="Mis hilos" :subtitulo="resumenLista" personaje="pinguino-rosa">
-      <template #acciones>
-        <NuxtLink :to="tieneAcceso ? '/hilos/nuevo' : '/plan'" data-tour="nuevo-hilo" class="flex h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-rosa px-4 font-bold text-sobre">
-          Nuevo hilo
-        </NuxtLink>
-      </template>
-    </CabeceraApp>
+    <CabeceraApp :titulo="nombre ? `¡Hola, ${nombre}!` : '¡Hola!'" subtitulo="¿Qué vas a tejer hoy?" personaje="pinguino-rosa" />
     <div class="mx-auto max-w-3xl px-4 pb-8 pt-2">
 
-    <input
-      v-model="busqueda"
-      type="search"
-      placeholder="Buscar por nombre o marca…"
-      class="mb-4 w-full rounded-2xl border border-borde bg-blanco px-4 py-3 outline-none placeholder:text-texto2/80 focus:border-rosa"
-    >
+    <CargandoApp v-if="status === 'pending' && !data" />
 
-    <!-- Filtro por etiquetas -->
-    <div v-if="etiquetas?.length" class="mb-6 flex gap-2 overflow-x-auto">
-      <button
-        v-for="tag in etiquetas" :key="tag.id"
-        class="shrink-0 rounded-full border px-4 py-2 text-sm font-bold"
-        :class="tagsSeleccionados.has(tag.id)
-          ? 'border-rosa bg-rosa text-sobre'
-          : 'border-borde bg-blanco text-texto'"
-        @click="toggleTag(tag.id)"
-      >
-        {{ tag.nombre }}
-      </button>
-    </div>
-
-    <CargandoApp v-if="status === 'pending'" />
-
-    <VacioApp v-else-if="error" titulo="No pudimos cargar tus hilos" texto="Revisa tu conexión. Tus datos están guardados." personaje="pinguino-gris">
+    <VacioApp v-else-if="error || !data" titulo="No pudimos cargar tu taller" texto="Revisa tu conexión. Tus datos están guardados." personaje="pinguino-gris">
       <button class="rounded-2xl bg-rosa px-5 py-3 font-bold text-sobre" @click="refresh()">Intentar de nuevo</button>
     </VacioApp>
 
-    <VacioApp v-else-if="!hilosFiltrados.length && filtrando" titulo="Ningún hilo coincide" texto="Prueba con otro nombre, marca o etiqueta." personaje="pinguino-gris">
-      <button class="rounded-2xl bg-rosa-pastel px-5 py-3 font-bold text-rosa" @click="limpiarFiltros">Ver todos</button>
-    </VacioApp>
-
-    <VacioApp v-else-if="!hilosFiltrados.length" titulo="Aquí van a vivir tus hilos" texto="Agrega el primero con su cantidad y su costo, y la app hace las cuentas." personaje="abejita">
-      <NuxtLink :to="tieneAcceso ? '/hilos/nuevo' : '/plan'" class="inline-block rounded-2xl bg-rosa px-5 py-3 font-bold text-sobre">Agregar mi primer hilo</NuxtLink>
-    </VacioApp>
-
-    <ul v-else class="space-y-3">
-      <li v-for="hilo in hilosFiltrados" :key="hilo.id">
-        <NuxtLink
-          :to="`/hilos/${hilo.id}`"
-          class="block tarjeta p-4 transition hover:border-rosa"
-        >
-          <div class="flex items-center gap-4">
-            <div class="relative shrink-0">
-              <img
-                v-if="hilo.imagen_url"
-                :src="hilo.imagen_url"
-                :alt="hilo.nombre"
-                class="h-12 w-12 rounded-xl object-cover"
-              >
-              <OvilloColor v-else :color="hilo.color" />
-              <!-- Ícono de alerta cuando el stock está bajo el mínimo -->
-              <span
-                v-if="stockBajo(hilo)"
-                class="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-blanco bg-poco-text text-[11px] font-bold text-sobre shadow"
-                title="Se está acabando"
-              >
-                !
-              </span>
-            </div>
-
-            <div class="min-w-0 flex-1">
-              <p class="truncate font-semibold">{{ hilo.nombre }}</p>
-              <p class="text-sm" :class="stockBajo(hilo) ? 'font-medium text-poco-text' : 'text-texto2'">
-                <span v-if="hilo.marca" class="block truncate">{{ hilo.marca }}</span>
-                <b class="font-bold">{{ cifra(hilo.cantidad) }} {{ hilo.unidad }}</b><template v-if="ovillosHilo(hilo) != null"> · {{ formatoOvillos(ovillosHilo(hilo)!) }}</template>
-              </p>
-            </div>
-
-            <span
-              v-if="stockBajo(hilo)"
-              class="hidden shrink-0 rounded-full bg-poco-bg px-2.5 py-1 text-xs font-bold text-poco-text sm:block"
+    <div v-else class="space-y-7">
+      <!-- Primeros pasos -->
+      <section v-if="siguiente >= 0" data-tour="empezar">
+        <h2 class="titulo">Empieza por aquí</h2>
+        <ol class="space-y-2.5">
+          <li v-for="(p, i) in pasos" :key="p.titulo">
+            <component
+              :is="p.hecho ? 'div' : NuxtLink" :to="p.hecho ? undefined : p.ruta"
+              class="tarjeta flex items-center gap-3 p-4" :class="i === siguiente ? '!border-rosa' : ''"
             >
-              Se está acabando
+              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full font-titulo text-lg font-extrabold" :class="p.hecho ? 'bg-verde-bg text-verde-text' : i === siguiente ? 'bg-rosa text-sobre' : 'bg-rosa-pastel text-rosa'">
+                <IconoApp v-if="p.hecho" n="listo" :z="20" /><template v-else>{{ i + 1 }}</template>
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-bold">{{ p.titulo }}<span v-if="p.hecho" class="sr-only"> (hecho)</span></span>
+                <span v-if="!p.hecho" class="block text-sm text-texto2">{{ p.texto }}</span>
+              </span>
+              <IconoApp v-if="!p.hecho" n="sigue" :z="18" class="text-texto2" />
+            </component>
+          </li>
+        </ol>
+      </section>
+
+      <!-- Sigue tejiendo -->
+      <section v-if="principal">
+        <div class="flex items-baseline justify-between gap-3">
+          <h2 class="titulo">Sigue tejiendo</h2>
+          <NuxtLink v-if="data.enProgreso > 3" to="/proyectos" class="py-1 text-sm font-bold text-rosa">Ver los {{ data.enProgreso }}</NuxtLink>
+        </div>
+        <article class="rounded-[22px] p-4" style="background: rgb(var(--portada-crema))">
+          <NuxtLink :to="`/proyectos/${principal.id}`" class="flex items-center gap-4">
+            <img v-if="principal.imagen" :src="principal.imagen" alt="" class="h-20 w-20 shrink-0 rounded-2xl object-cover">
+            <span v-else class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-blanco" aria-hidden="true">
+              <OvilloColor v-for="(c, i) in principal.colores" :key="i" :color="c" :z="principal.colores.length > 1 ? 36 : 50" :class="i ? '-ml-4' : ''" />
+              <IconoApp v-if="!principal.colores.length" n="proyectos" :z="34" class="text-rosa" />
             </span>
-
-            <!-- Acciones rápidas (abren el modal en el detalle) -->
-            <div class="flex shrink-0 flex-col gap-1.5">
-              <button
-                class="rounded-xl bg-durazno-bg px-3.5 py-2 text-[13px] font-bold leading-none text-durazno-text"
-                @click.prevent.stop="navigateTo(`/hilos/${hilo.id}?accion=usar`)"
-              >
-                Usar
-              </button>
-              <button
-                class="rounded-xl bg-verde-bg px-3.5 py-2 text-[13px] font-bold leading-none text-verde-text"
-                @click.prevent.stop="navigateTo(`/hilos/${hilo.id}?accion=reponer`)"
-              >
-                Reponer
-              </button>
-            </div>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate font-titulo text-xl font-extrabold leading-tight">{{ principal.nombre }}</span>
+              <span v-if="detalle(principal)" class="block text-texto">{{ detalle(principal) }}</span>
+              <span class="mt-0.5 block text-texto">
+                <template v-if="principal.total > 0">Te va costando <b class="font-extrabold">{{ dineroRedondo(principal.total) }}</b></template>
+                <template v-else>Anota lo que uses y verás cuánto te cuesta</template>
+              </span>
+            </span>
+          </NuxtLink>
+          <div class="mt-4 flex gap-2">
+            <NuxtLink :to="`/registrar?proyecto=${principal.id}`" class="flex-1 rounded-2xl bg-rosa px-4 py-3.5 text-center font-bold text-sobre">Registrar lo que usé</NuxtLink>
+            <NuxtLink :to="`/proyectos/${principal.id}`" class="rounded-2xl bg-blanco px-6 py-3.5 font-bold text-texto" :aria-label="`Ver ${principal.nombre}`">Ver</NuxtLink>
           </div>
+        </article>
+        <ul v-if="data.tejiendo.length > 1" class="mt-3 space-y-2.5">
+          <li v-for="p in data.tejiendo.slice(1)" :key="p.id">
+            <NuxtLink :to="`/proyectos/${p.id}`" class="tarjeta flex items-center gap-3 p-3.5">
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-bold">{{ p.nombre }}</span>
+                <span v-if="detalle(p) || !p.total" class="block text-sm text-texto2">{{ detalle(p) || 'Sin registros todavía' }}</span>
+              </span>
+              <span v-if="p.total > 0" class="font-titulo font-extrabold">{{ dineroRedondo(p.total) }}</span>
+              <IconoApp n="sigue" :z="18" class="text-texto2" />
+            </NuxtLink>
+          </li>
+        </ul>
+      </section>
+      <section v-else-if="siguiente < 0">
+        <h2 class="titulo">Sigue tejiendo</h2>
+        <div class="tarjeta p-5 text-center">
+          <p class="text-texto2">No tienes nada en progreso.</p>
+          <NuxtLink :to="tieneAcceso ? '/proyectos?nuevo=1' : '/plan'" class="mt-3 inline-block rounded-2xl bg-rosa px-5 py-3 font-bold text-sobre">Empezar un proyecto</NuxtLink>
+        </div>
+      </section>
 
-          <div class="mt-3 h-2 overflow-hidden rounded-full bg-crema">
-            <div
-              class="h-full rounded-full"
-              :class="stockBajo(hilo) ? 'bg-poco-text' : 'bg-verde-text'"
-              :style="{ width: `${porcentaje(hilo)}%` }"
-            />
+      <!-- Por comprar -->
+      <section v-if="data.porComprar.length">
+        <div class="flex items-baseline justify-between gap-3">
+          <h2 class="titulo">Por comprar</h2>
+          <button v-if="data.porComprar.length > 3" class="py-1 text-sm font-bold text-rosa" :aria-expanded="verTodo" @click="verTodo = !verTodo">{{ verTodo ? 'Ver menos' : `Ver los ${data.porComprar.length}` }}</button>
+        </div>
+        <ul class="space-y-2.5">
+          <li v-for="m in compras" :key="m.clave" class="tarjeta flex items-center gap-3 p-3.5">
+            <NuxtLink :to="`/${m.tipo}s/${m.id}`" class="flex min-w-0 flex-1 items-center gap-3">
+              <MaterialIcono :m="m" />
+              <span class="min-w-0 flex-1">
+                <span class="block truncate font-bold">{{ m.nombre }}</span>
+                <span class="block text-sm font-bold text-poco-text">{{ m.disponible > 0 ? `Te ${m.disponible / m.modos[0]!.factor === 1 ? 'queda' : 'quedan'} ${enModo(m.disponible, m.modos[0]!)}` : 'Se acabó' }}</span>
+              </span>
+            </NuxtLink>
+            <NuxtLink :to="tieneAcceso ? `/${m.tipo}s/${m.id}?accion=reponer` : '/plan'" class="rounded-2xl bg-verde-bg px-4 py-3 text-sm font-bold text-verde-text" :aria-label="`Reponer ${m.nombre}`">Reponer</NuxtLink>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Este mes -->
+      <section v-if="data.hayUsos">
+        <div class="flex items-baseline justify-between gap-3">
+          <h2 class="titulo">Este mes</h2>
+          <NuxtLink to="/resumen" class="py-1 text-sm font-bold text-rosa">Ver resumen</NuxtLink>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-[22px] bg-verde-bg p-4">
+            <p class="text-sm font-bold">En materiales</p>
+            <p class="cifra mt-1 text-2xl sm:text-3xl">{{ dineroRedondo(data.gastoMes) }}</p>
           </div>
-        </NuxtLink>
-      </li>
-    </ul>
+          <div class="rounded-[22px] bg-celeste p-4">
+            <p class="text-sm font-bold">Tejiendo</p>
+            <p class="cifra mt-1 text-2xl sm:text-3xl">{{ duracion(data.minutosMes) }}</p>
+          </div>
+        </div>
+      </section>
     </div>
-
+    </div>
   </main>
 </template>
+
+<style scoped>
+.titulo { @apply mb-3 text-xl font-extrabold; }
+</style>

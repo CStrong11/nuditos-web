@@ -80,7 +80,7 @@ const HACEMOS = [
             </dl>
             <NuxtLink to="/" class="boton claro">Conocer la app</NuxtLink>
           </div>
-          <div class="telefono"><img src="/capturas/proyectos.jpg" width="739" height="1600" alt="Proyectos en la app de NuditosCol, con el hilo usado y lo gastado en cada uno" loading="lazy"></div>
+          <div class="telefono"><img src="/capturas/proyectos.jpg" width="739" height="1600" alt="Proyectos en la app de NuditosCol, con el tiempo, el hilo y lo que cuesta cada uno" loading="lazy"></div>
         </div>
       </section>
 

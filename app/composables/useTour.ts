@@ -37,24 +37,17 @@ export function useTour() {
       },
     },
     {
-      element: '[data-tour="nuevo-hilo"]',
+      element: '[data-tour="nav-materiales"]',
       popover: {
-        title: 'Agrega tus hilos',
-        description: 'Empieza registrando tus hilos y lanas aquí, con su cantidad, costo y datos.',
-      },
-    },
-    {
-      element: '[data-tour="nav-insumos"]',
-      popover: {
-        title: 'Insumos',
-        description: 'Ojitos, relleno, etiquetas y demás materiales que usas en tus tejidos.',
+        title: 'Materiales',
+        description: 'Tus hilos y tus insumos (ojitos, relleno, etiquetas), con su cantidad y lo que costaron.',
       },
     },
     {
       element: '[data-tour="nav-proyectos"]',
       popover: {
         title: 'Proyectos',
-        description: 'Organiza tus tejidos y mira el hilo, el tiempo y el gasto de cada uno.',
+        description: 'Mira cuánto te cuesta cada tejido y en cuánto venderlo.',
       },
     },
     {
@@ -79,10 +72,10 @@ export function useTour() {
       },
     },
     {
-      element: '[data-tour="nuevo-hilo"]',
+      element: '[data-tour="empezar"]',
       popover: {
         title: '¡A tejer!',
-        description: 'Empieza agregando tu primer hilo. Si tienes dudas, entra a Perfil → Ayuda.',
+        description: 'Empieza agregando tu primer hilo en Materiales. Si tienes dudas, entra a Perfil → Ayuda.',
       },
     },
   ]

@@ -199,7 +199,7 @@ async function eliminar() {
   }
   modalEliminar.value = false
   await refreshNuxtData('resumen_hilos')
-  navigateTo('/inicio')
+  navigateTo('/hilos')
 }
 
 const tipoLabel: Record<string, string> = {
@@ -296,7 +296,7 @@ async function confirmarEliminarMov() {
 
 <template>
   <main>
-    <CabeceraApp :titulo="hilo?.nombre ?? 'Hilo'" :subtitulo="hilo?.marca ?? undefined" volver="/inicio" volver-texto="Mis hilos" angosta>
+    <CabeceraApp :titulo="hilo?.nombre ?? 'Hilo'" :subtitulo="hilo?.marca ?? undefined" volver="/hilos" volver-texto="Mis hilos" angosta>
       <template #acciones>
         <MenuAcciones v-if="hilo" :editar-a="`/hilos/${hiloID}/editar`" @eliminar="errorEliminar = null; modalEliminar = true" />
       </template>
@@ -434,7 +434,7 @@ async function confirmarEliminarMov() {
     </template>
 
     <VacioApp v-else titulo="No encontramos este hilo" texto="Puede que se haya eliminado o que falle la conexión." personaje="pinguino-gris">
-      <NuxtLink to="/inicio" class="inline-block rounded-2xl bg-rosa px-5 py-3 font-bold text-sobre">Volver a la lista</NuxtLink>
+      <NuxtLink to="/hilos" class="inline-block rounded-2xl bg-rosa px-5 py-3 font-bold text-sobre">Volver a la lista</NuxtLink>
     </VacioApp>
     </div>
 

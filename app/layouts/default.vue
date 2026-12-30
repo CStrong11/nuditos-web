@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const tabs = [
-  { to: '/inicio', label: 'Hilos', icon: 'hilos', tourId: 'nav-hilos' },
-  { to: '/insumos', label: 'Insumos', icon: 'insumos', tourId: 'nav-insumos' },
+  { to: '/inicio', label: 'Inicio', icon: 'inicio', tourId: 'nav-inicio' },
+  { to: '/hilos', label: 'Materiales', icon: 'hilos', tourId: 'nav-materiales' },
   { to: '/registrar', label: 'Registrar', icon: 'mas', tourId: 'nav-registrar' },
   { to: '/proyectos', label: 'Proyectos', icon: 'proyectos', tourId: 'nav-proyectos' },
   { to: '/resumen', label: 'Resumen', icon: 'resumen', tourId: 'nav-resumen' },
@@ -32,7 +32,7 @@ function destino(to: string): string {
 }
 
 function activa(to: string): boolean {
-  if (to === '/inicio') return route.path === '/inicio' || route.path.startsWith('/hilos')
+  if (to === '/hilos') return /^\/(hilos|insumos)/.test(route.path)
   return route.path.startsWith(to)
 }
 </script>

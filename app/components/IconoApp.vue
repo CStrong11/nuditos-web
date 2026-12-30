@@ -1,6 +1,7 @@
 <script setup lang="ts">
 // Iconos de línea de la app: un solo trazo y el color del texto que los rodea.
 const TRAZOS = {
+  inicio: 'M3.5 11.5L12 4l8.5 7.5M6 9.6V20h12V9.6M10 20v-5.5h4V20',
   hilos: 'M3.5 12a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0-15 0M5.2 8.6c4-1.9 8.2-1.5 11.7 1.2M3.7 13.6c4.2-2.5 9.3-2.2 13.5.9M17.3 16.5c1.3 2.1 2.5 2.6 4.2 2.2',
   insumos: 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0M9.3 9.3v.01M14.7 9.3v.01M9.3 14.7v.01M14.7 14.7v.01',
   proyectos: 'M4 9.5h16l-1.7 10.5H5.7zM8 9.5c0-6.5 8-6.5 8 0M9.5 13v3.5M14.5 13v3.5',
