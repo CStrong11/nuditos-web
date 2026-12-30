@@ -109,8 +109,8 @@ function porcentaje(h: ResumenHilo): number {
   <main>
     <CabeceraApp titulo="Mis hilos" :subtitulo="resumenLista" personaje="pinguino-rosa">
       <template #acciones>
-        <NuxtLink :to="tieneAcceso ? '/hilos/nuevo' : '/plan'" data-tour="nuevo-hilo" class="flex h-11 shrink-0 items-center gap-1 rounded-full bg-rosa pl-3 pr-4 font-bold text-sobre">
-          <IconoApp n="mas" :z="20" /> Nuevo hilo
+        <NuxtLink :to="tieneAcceso ? '/hilos/nuevo' : '/plan'" data-tour="nuevo-hilo" class="flex h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-rosa px-4 font-bold text-sobre">
+          Nuevo hilo
         </NuxtLink>
       </template>
     </CabeceraApp>

@@ -46,10 +46,10 @@ const secciones = [
             <p>¡Bienvenida a NuditosCol! Esta app te ayuda a saber <strong>qué materiales tienes, cuánto usaste y cuánto te costó cada proyecto</strong>.</p>
             <p>Te sugerimos empezar así:</p>
             <ol>
-              <li>Agrega tus <strong>hilos</strong> desde la pestaña Hilos → «+ Nuevo hilo».</li>
+              <li>Agrega tus <strong>hilos</strong> desde la pestaña Hilos → «Nuevo hilo».</li>
               <li>Agrega tus <strong>insumos</strong> (ojitos, rellenos, etiquetas…) en la pestaña Insumos.</li>
               <li>Crea un <strong>proyecto</strong> en la pestaña Proyectos.</li>
-              <li>Cada vez que tejas, registra lo que gastaste con el botón <strong>«Usar»</strong> y asígnalo a ese proyecto.</li>
+              <li>Cuando termines de tejer, toca el botón <strong>«Registrar»</strong> (el «+» del centro) y anota juntos los hilos, los insumos y el tiempo de ese proyecto.</li>
             </ol>
             <p>Con eso, la app calcula sola tu inventario, tu consumo y el costo de cada proyecto.</p>
           </template>
@@ -57,7 +57,7 @@ const secciones = [
           <!-- Hilos -->
           <template v-else-if="s.id === 'hilos'">
             <h3>Agregar un hilo</h3>
-            <p>Pestaña <strong>Hilos</strong> → «+ Nuevo hilo». Solo el nombre es obligatorio, pero mientras más completes, más te sirve la app.</p>
+            <p>Pestaña <strong>Hilos</strong> → «Nuevo hilo». Solo el nombre es obligatorio, pero mientras más completes, más te sirve la app.</p>
 
             <div class="tip">
               <strong>El dato más importante:</strong> llena <strong>«Peso por ovillo»</strong> y <strong>«Metros por ovillo»</strong> junto con el <strong>precio</strong>. Sin ellos la app no puede calcular cuántos ovillos te quedan ni cuánto dinero llevas gastado en cada proyecto.
@@ -111,15 +111,16 @@ const secciones = [
           <!-- Proyectos -->
           <template v-else-if="s.id === 'proyectos'">
             <h3>Crear un proyecto</h3>
-            <p>Pestaña <strong>Proyectos</strong> → «+ Nuevo». Ponle nombre, foto y estado: <strong>En progreso</strong>, <strong>Pausado</strong> o <strong>Terminado</strong>. Arriba puedes filtrar por estado.</p>
+            <p>Pestaña <strong>Proyectos</strong> → «Nuevo proyecto». Ponle nombre, foto y estado: <strong>En progreso</strong>, <strong>Pausado</strong> o <strong>Terminado</strong>. Arriba puedes filtrar por estado.</p>
 
             <h3>Cómo se llena el gasto</h3>
             <p>El costo de un proyecto <strong>no se escribe a mano</strong>: se arma solo. Cada vez que uses un hilo o un insumo y lo asignes a ese proyecto, su valor se suma.</p>
+            <p>Lo más rápido es el botón <strong>«Registrar»</strong>: eliges el proyecto, agregas todo lo que usaste, dices cuánto tiempo tejiste y guardas una sola vez.</p>
             <p>En el detalle del proyecto verás:</p>
             <ul>
               <li><strong>Consumo total</strong> y cuántos hilos distintos usaste.</li>
               <li><strong>Gasto total estimado</strong>, con el desglose «Hilos $X · Insumos $Y».</li>
-              <li>Un detalle en tres pestañas: <strong>Movimientos</strong> (cada uso), <strong>Por hilo</strong> (cuánto se llevó cada hilo) e <strong>Insumos</strong>.</li>
+              <li>Un detalle por pestañas: <strong>Movimientos</strong> (cada uso), <strong>Por hilo</strong> (cuánto se llevó cada hilo), <strong>Insumos</strong> y <strong>Tiempo</strong>.</li>
             </ul>
             <div class="tip">
               <strong>Al terminar un proyecto</strong> tendrás exactamente cuánto te costó en material — muy útil para ponerle precio a lo que vendes.
@@ -139,6 +140,7 @@ const secciones = [
 
           <!-- Perfil -->
           <template v-else-if="s.id === 'perfil'">
+            <p>Entras con el botón de la <strong>personita</strong>, arriba a la derecha en Hilos, Insumos, Proyectos y Resumen.</p>
             <h3>Tu cuenta</h3>
             <p>Puedes cambiar tu <strong>foto</strong>, tu <strong>nombre</strong> y tu <strong>nombre de usuario</strong> (@usuario). El usuario te sirve para iniciar sesión sin escribir el correo.</p>
 
@@ -175,7 +177,7 @@ const secciones = [
             <p>Sí. Tu información se guarda en la nube, así que entras con la misma cuenta desde donde quieras y ves lo mismo.</p>
 
             <h3>Me equivoqué en un movimiento</h3>
-            <p>En un hilo, abre su detalle y busca el movimiento en el <strong>Historial</strong>: con el lápiz lo corriges y con la papelera lo eliminas, y la cantidad se ajusta sola. En un insumo, compénsalo con el movimiento contrario: si anotaste de más, «repón» la diferencia.</p>
+            <p>En un hilo, abre su detalle y busca el movimiento en el <strong>Historial</strong>: con el lápiz lo corriges y con la papelera lo eliminas, y la cantidad se ajusta sola. En un insumo, compénsalo con el movimiento contrario: si anotaste de más, «repón» la diferencia. El tiempo se corrige o se elimina dentro del proyecto, en la pestaña <strong>Tiempo</strong>.</p>
 
             <h3>¿Se pierden mis datos si no entro por un tiempo?</h3>
             <p>No. Tu inventario queda guardado en tu cuenta.</p>

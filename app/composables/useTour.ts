@@ -54,7 +54,14 @@ export function useTour() {
       element: '[data-tour="nav-proyectos"]',
       popover: {
         title: 'Proyectos',
-        description: 'Organiza tus tejidos y registra el hilo, el tiempo y el gasto de cada uno.',
+        description: 'Organiza tus tejidos y mira el hilo, el tiempo y el gasto de cada uno.',
+      },
+    },
+    {
+      element: '[data-tour="nav-registrar"]',
+      popover: {
+        title: 'Registra lo que usaste',
+        description: 'Cuando termines de tejer, toca aquí y anota juntos los hilos, los insumos y el tiempo.',
       },
     },
     {

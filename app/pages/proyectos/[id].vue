@@ -3,7 +3,10 @@ const route = useRoute()
 const supabase = useSupabaseClient()
 const proyectoID = route.params.id as string
 
-const tab = ref<'movimientos' | 'porHilo' | 'insumos'>('movimientos')
+type Pestana = 'movimientos' | 'porHilo' | 'insumos' | 'tiempo'
+const elegida = ref<Pestana>('movimientos')
+
+interface RegistroTiempo { id: string, minutos: number, nota: string | null, created_at: string }
 
 const { data, status, refresh } = await useAsyncData(`proyecto-${proyectoID}`, async () => {
   const [proyectoRes, gastosRes, gastosInsumoRes, tiemposRes, perfilRes] = await Promise.all([
@@ -20,7 +23,7 @@ const { data, status, refresh } = await useAsyncData(`proyecto-${proyectoID}`, a
       .eq('proyecto_id', proyectoID)
       .eq('tipo', 'uso')
       .order('created_at', { ascending: false }),
-    supabase.from('tiempos_proyecto').select('minutos').eq('proyecto_id', proyectoID),
+    supabase.from('tiempos_proyecto').select('id, minutos, nota, created_at').eq('proyecto_id', proyectoID).order('created_at', { ascending: false }),
     supabase.from('perfiles').select('valor_hora').maybeSingle(),
   ])
   if (proyectoRes.error) throw proyectoRes.error
@@ -28,7 +31,7 @@ const { data, status, refresh } = await useAsyncData(`proyecto-${proyectoID}`, a
     proyecto: proyectoRes.data as any,
     gastos: (gastosRes.data ?? []) as unknown as GastoMovimiento[],
     gastosInsumo: (gastosInsumoRes.data ?? []) as unknown as GastoInsumo[],
-    tiempos: (tiemposRes.data ?? []) as { minutos: number }[],
+    tiempos: (tiemposRes.data ?? []) as RegistroTiempo[],
     valorHora: Number((perfilRes.data as any)?.valor_hora ?? 0),
   }
 })
@@ -37,22 +40,51 @@ const proyecto = computed(() => data.value?.proyecto)
 const gastos = computed(() => data.value?.gastos ?? [])
 const gastosInsumo = computed(() => data.value?.gastosInsumo ?? [])
 
-// Un proyecto que solo gastó insumos abre directo en esa pestaña.
-if (!gastos.value.length && gastosInsumo.value.length) tab.value = 'insumos'
+const tiempos = computed(() => data.value?.tiempos ?? [])
+
+// Solo las pestañas que tienen algo; si la elegida se queda vacía, pasa a la primera.
+const pestanas = computed(() => [
+  ...(gastos.value.length ? [{ id: 'movimientos', label: 'Movimientos' }, { id: 'porHilo', label: 'Por hilo' }] : []),
+  ...(gastosInsumo.value.length ? [{ id: 'insumos', label: 'Insumos' }] : []),
+  ...(tiempos.value.length ? [{ id: 'tiempo', label: 'Tiempo' }] : []),
+] as { id: Pestana, label: string }[])
+const tab = computed(() => pestanas.value.some(p => p.id === elegida.value) ? elegida.value : pestanas.value[0]?.id)
 
 // --- Tiempo y mano de obra ---
 const minutosTotales = computed(() =>
-  (data.value?.tiempos ?? []).reduce((s, t) => s + Number(t.minutos), 0),
+  tiempos.value.reduce((s, t) => s + Number(t.minutos), 0),
 )
 const valorHora = computed(() => data.value?.valorHora ?? 0)
 const costoManoObra = computed(() => (minutosTotales.value / 60) * valorHora.value)
 
-function formatoTiempo(min: number): string {
-  const h = Math.floor(min / 60)
-  const m = Math.round(min % 60)
-  if (h && m) return `${h}h ${m}min`
-  if (h) return `${h}h`
-  return `${m}min`
+// --- Corregir o quitar un tiempo ---
+const tiempoEditado = ref<RegistroTiempo | null>(null)
+const minutosEditados = ref(0)
+const tiempoABorrar = ref<RegistroTiempo | null>(null)
+const procesandoTiempo = ref(false)
+const errorTiempo = ref<string | null>(null)
+
+function editarTiempo(t: RegistroTiempo) {
+  errorTiempo.value = null
+  minutosEditados.value = Number(t.minutos)
+  tiempoEditado.value = t
+}
+
+async function cambiarTiempo(borrar: boolean) {
+  const t = borrar ? tiempoABorrar.value : tiempoEditado.value
+  if (!t || procesandoTiempo.value) return
+  procesandoTiempo.value = true
+  errorTiempo.value = null
+  const tabla = supabase.from('tiempos_proyecto')
+  const { data: hechas, error } = await (borrar ? tabla.delete() : tabla.update({ minutos: minutosEditados.value })).eq('id', t.id).select('id')
+  procesandoTiempo.value = false
+  // En solo lectura la base no da error: simplemente no cambia nada.
+  if (error || !hechas?.length) {
+    errorTiempo.value = error?.message ?? 'No se pudo cambiar. Revisa que tu plan esté activo.'
+    return
+  }
+  tiempoABorrar.value = tiempoEditado.value = null
+  await refresh()
 }
 
 // Por unidad: gramos y metros no se pueden sumar entre sí.
@@ -191,6 +223,10 @@ async function eliminar() {
         </span>
       </section>
 
+      <NuxtLink :to="`/registrar?proyecto=${proyectoID}`" class="mt-4 flex items-center justify-center gap-2 rounded-2xl bg-rosa py-3.5 font-bold text-sobre">
+        <IconoApp n="mas" :z="20" /> Registrar lo que usé
+      </NuxtLink>
+
       <!-- Consumo -->
       <section v-if="gastos.length" class="mt-4 tarjeta p-5 text-center">
         <h3 class="font-bold">Consumo total</h3>
@@ -217,7 +253,7 @@ async function eliminar() {
       <!-- Tiempo y mano de obra -->
       <section v-if="minutosTotales > 0" class="mt-4 tarjeta p-5 text-center">
         <h3 class="font-bold">Tiempo invertido</h3>
-        <p class="cifra mt-1 text-4xl text-rosa">{{ formatoTiempo(minutosTotales) }}</p>
+        <p class="cifra mt-1 text-4xl text-rosa">{{ duracion(minutosTotales) }}</p>
         <p v-if="valorHora > 0" class="mt-1 text-sm text-texto2">
           Mano de obra: <span class="font-semibold text-verde-text">{{ dinero(costoManoObra) }}</span>
         </p>
@@ -239,32 +275,16 @@ async function eliminar() {
       </section>
 
       <!-- Detalle de gastos -->
-      <section v-if="gastos.length || gastosInsumo.length" class="mt-6">
-        <h3 class="mb-3 font-bold">Detalle de gastos</h3>
+      <section v-if="pestanas.length" class="mt-6">
+        <h3 class="mb-3 font-bold">Detalle</h3>
 
         <div class="mb-4 flex rounded-xl border border-borde bg-blanco p-1">
           <button
-            class="flex-1 rounded-lg py-2 text-sm font-medium"
-            :class="tab === 'movimientos' ? 'bg-rosa-pastel text-rosa' : 'text-texto2'"
-            @click="tab = 'movimientos'"
-          >
-            Movimientos
-          </button>
-          <button
-            class="flex-1 rounded-lg py-2 text-sm font-medium"
-            :class="tab === 'porHilo' ? 'bg-rosa-pastel text-rosa' : 'text-texto2'"
-            @click="tab = 'porHilo'"
-          >
-            Por hilo
-          </button>
-          <button
-            v-if="gastosInsumo.length"
-            class="flex-1 rounded-lg py-2 text-sm font-medium"
-            :class="tab === 'insumos' ? 'bg-rosa-pastel text-rosa' : 'text-texto2'"
-            @click="tab = 'insumos'"
-          >
-            Insumos
-          </button>
+            v-for="p in pestanas" :key="p.id" :aria-pressed="tab === p.id"
+            class="flex-auto rounded-lg px-1 py-2.5 text-[13px] font-bold sm:text-sm"
+            :class="tab === p.id ? 'bg-rosa-pastel text-rosa' : 'text-texto2'"
+            @click="elegida = p.id"
+          >{{ p.label }}</button>
         </div>
 
         <!-- Insumos usados -->
@@ -298,6 +318,20 @@ async function eliminar() {
                 {{ new Date(mov.created_at).toLocaleDateString('es-CO') }}
               </time>
             </div>
+          </li>
+        </ul>
+
+        <!-- Tiempo -->
+        <ul v-else-if="tab === 'tiempo'" class="space-y-2">
+          <li v-for="t in tiempos" :key="t.id" class="tarjeta flex items-center gap-3 p-3">
+            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-verde-bg text-verde-text"><IconoApp n="reloj" :z="20" /></span>
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-bold">{{ duracion(t.minutos) }}</p>
+              <p v-if="t.nota" class="text-xs text-texto2">{{ t.nota }}</p>
+              <time class="text-xs text-texto2">{{ new Date(t.created_at).toLocaleDateString('es-CO') }}</time>
+            </div>
+            <button class="flex h-10 w-10 items-center justify-center rounded-xl border border-borde bg-blanco text-texto2" aria-label="Editar tiempo" @click="editarTiempo(t)"><IconoApp n="editar" :z="18" /></button>
+            <button class="flex h-10 w-10 items-center justify-center rounded-xl bg-poco-bg text-poco-text" aria-label="Eliminar tiempo" @click="errorTiempo = null; tiempoABorrar = t"><IconoApp n="basura" :z="18" /></button>
           </li>
         </ul>
 
@@ -402,6 +436,22 @@ async function eliminar() {
         </div>
       </div>
     </div>
+
+    <HojaApp v-if="tiempoEditado" titulo="Editar tiempo" @cerrar="tiempoEditado = null">
+      <EntradaTiempo v-model="minutosEditados" />
+      <p v-if="errorTiempo" role="alert" class="mt-3 rounded-2xl bg-poco-bg px-4 py-3 text-sm text-poco-text">{{ errorTiempo }}</p>
+      <button :disabled="minutosEditados <= 0 || procesandoTiempo" class="mt-4 w-full rounded-2xl bg-rosa py-3.5 font-bold text-sobre disabled:opacity-40" @click="cambiarTiempo(false)">{{ procesandoTiempo ? 'Guardando…' : 'Guardar' }}</button>
+    </HojaApp>
+
+    <ConfirmModal
+      :abierto="!!tiempoABorrar"
+      titulo="¿Eliminar este tiempo?"
+      :mensaje="tiempoABorrar ? `Se quitan ${duracion(tiempoABorrar.minutos)} del proyecto.` : ''"
+      :procesando="procesandoTiempo"
+      :error="errorTiempo"
+      @confirmar="cambiarTiempo(true)"
+      @cancelar="tiempoABorrar = null"
+    />
 
     <!-- Confirmación de eliminación -->
     <ConfirmModal

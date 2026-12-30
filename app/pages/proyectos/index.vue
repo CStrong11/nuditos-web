@@ -103,8 +103,8 @@ async function crearProyecto() {
   <main>
     <CabeceraApp titulo="Proyectos" :subtitulo="resumenLista" color="crema" personaje="abejita">
       <template #acciones>
-        <button class="flex h-11 shrink-0 items-center gap-1 rounded-full bg-rosa pl-3 pr-4 font-bold text-sobre" @click="nuevoProyecto">
-          <IconoApp n="mas" :z="20" /> Nuevo
+        <button class="flex h-11 shrink-0 items-center whitespace-nowrap rounded-full bg-rosa px-4 font-bold text-sobre" @click="nuevoProyecto">
+          Nuevo proyecto
         </button>
       </template>
     </CabeceraApp>

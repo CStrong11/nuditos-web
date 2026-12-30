@@ -2,9 +2,9 @@
 const tabs = [
   { to: '/inicio', label: 'Hilos', icon: 'hilos', tourId: 'nav-hilos' },
   { to: '/insumos', label: 'Insumos', icon: 'insumos', tourId: 'nav-insumos' },
+  { to: '/registrar', label: 'Registrar', icon: 'mas', tourId: 'nav-registrar' },
   { to: '/proyectos', label: 'Proyectos', icon: 'proyectos', tourId: 'nav-proyectos' },
   { to: '/resumen', label: 'Resumen', icon: 'resumen', tourId: 'nav-resumen' },
-  { to: '/perfil', label: 'Perfil', icon: 'perfil', tourId: 'nav-perfil' },
 ] as const
 
 useHead({ link: FUENTES })
@@ -25,9 +25,14 @@ onMounted(() => {
   }
 })
 
+// Desde un proyecto, «Registrar» ya va con ese proyecto elegido.
+function destino(to: string): string {
+  const p = to === '/registrar' ? /^\/proyectos\/([^/]+)$/.exec(route.path)?.[1] : null
+  return p ? `/registrar?proyecto=${p}` : to
+}
+
 function activa(to: string): boolean {
   if (to === '/inicio') return route.path === '/inicio' || route.path.startsWith('/hilos')
-  if (to === '/perfil') return ['/perfil', '/plan', '/lanacoins', '/ayuda'].some(p => route.path.startsWith(p))
   return route.path.startsWith(to)
 }
 </script>
@@ -47,13 +52,16 @@ function activa(to: string): boolean {
         <NuxtLink
           v-for="tab in tabs"
           :key="tab.to"
-          :to="tab.to"
+          :to="destino(tab.to)"
           :data-tour="tab.tourId"
           class="relative flex flex-1 flex-col items-center gap-0.5 px-1 py-2 text-[11.5px] font-bold sm:text-xs"
           :aria-current="activa(tab.to) ? 'page' : undefined"
           :class="activa(tab.to) ? 'text-rosa' : 'text-texto2'"
         >
-          <span class="flex h-8 w-14 items-center justify-center rounded-full" :class="activa(tab.to) ? 'salta bg-rosa-pastel' : ''">
+          <span v-if="tab.icon === 'mas'" class="-mt-7 mb-0.5 flex h-[58px] w-[58px] items-center justify-center rounded-full border-4 border-blanco bg-rosa text-sobre" :class="activa(tab.to) ? 'salta' : ''">
+            <IconoApp n="mas" :z="28" />
+          </span>
+          <span v-else class="flex h-8 w-14 items-center justify-center rounded-full" :class="activa(tab.to) ? 'salta bg-rosa-pastel' : ''">
             <IconoApp :n="tab.icon" :z="25" />
           </span>
           {{ tab.label }}

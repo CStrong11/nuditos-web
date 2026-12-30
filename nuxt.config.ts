@@ -63,7 +63,7 @@ export default defineNuxtConfig({
       // buscadores no podían saber que la página no existía). El panel admin
       // lo controla el middleware global host-isolation.
       // OJO: al crear una pantalla privada nueva, agregarla aquí.
-      include: ['/inicio*', '/hilos*', '/insumos*', '/proyectos*', '/resumen*', '/perfil*', '/plan*', '/lanacoins*'],
+      include: ['/inicio*', '/hilos*', '/insumos*', '/proyectos*', '/resumen*', '/perfil*', '/plan*', '/lanacoins*', '/registrar*'],
     },
   },
   app: {

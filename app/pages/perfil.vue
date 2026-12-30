@@ -528,7 +528,7 @@ async function cerrarSesion() {
 
     <!-- Ver tutorial de nuevo -->
     <button
-      class="mt-3 flex w-full items-center gap-3 tarjeta p-4 text-left transition hover:border-rosa"
+      class="mt-3 flex w-full items-center gap-3 tarjeta bg-blanco p-4 text-left transition hover:border-rosa"
       @click="navigateTo('/inicio?tour=1')"
     >
       <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rosa-pastel text-rosa">
