@@ -11,6 +11,7 @@ export async function enviarCorreo(opts: {
   subject: string
   html: string
   headers?: Record<string, string>
+  idempotencia?: string // la misma clave en 24 h no envía dos veces
 }): Promise<boolean> {
   const c = useRuntimeConfig()
   const apiKey = c.resendApiKey as string
@@ -21,7 +22,11 @@ export async function enviarCorreo(opts: {
   try {
     await $fetch('https://api.resend.com/emails', {
       method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+        ...(opts.idempotencia ? { 'Idempotency-Key': opts.idempotencia } : {}),
+      },
       body: { from: REMITENTE, reply_to: CORREO_SOPORTE, to: opts.to, subject: opts.subject, html: opts.html, headers: opts.headers },
     })
     return true
@@ -139,4 +144,31 @@ export function correoOpinion(opts: { titulo: string; opinarUrl: string; thumbna
         ${letraChica(`Solo te preguntamos una vez por cada patrón. <a href="${opts.opinarUrl}?baja=1" style="color:#7D7368;">No quiero recibir más correos como este</a>`)}`,
     }),
   }
+}
+
+/// Aviso interno: entró un mensaje a un buzón de Resend. Remitente y asunto los
+/// escribe quien manda el correo, así que siempre van escapados.
+export function correoAvisoBuzon(opts: { buzon: string; de: string; asunto: string; adjuntos: number }): { subject: string; html: string } {
+  const asunto = recortarLinea(opts.asunto, 120) || '(sin asunto)'
+  const de = recortarLinea(opts.de, 120)
+  return {
+    subject: `📩 ${opts.buzon.split('@')[0]}: ${asunto}`,
+    html: plantilla({
+      titulo: 'Tienes un mensaje nuevo',
+      resumen: esc(`De ${de}`),
+      cuerpo: `${parrafo(`Llegó a <strong>${esc(opts.buzon)}</strong>.`)}
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;"><tr>
+          <td style="padding:18px 22px;background-color:#FBE9C9;border-radius:22px;font-size:15px;line-height:1.6;color:#4A443D;word-break:break-word;">
+            <strong>De:</strong> ${esc(de)}<br><strong>Asunto:</strong> ${esc(asunto)}${opts.adjuntos ? `<br><strong>Adjuntos:</strong> ${opts.adjuntos}` : ''}
+          </td>
+        </tr></table>
+        ${boton('https://resend.com/inboxes', 'Leer y responder')}
+        ${letraChica('Responde desde Resend, no desde este aviso: así a la persona le llega desde tu correo de NuditosCol.')}`,
+    }),
+  }
+}
+
+const recortarLinea = (s: string, max: number) => {
+  const l = [...s.replace(/\s+/g, ' ').trim()]
+  return l.length > max ? `${l.slice(0, max - 1).join('')}…` : l.join('')
 }

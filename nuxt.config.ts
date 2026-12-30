@@ -27,6 +27,8 @@ export default defineNuxtConfig({
     lemonsqueezyVariantPatron: process.env.LEMONSQUEEZY_VARIANT_PATRON || '',
     // Resend: envío de correos transaccionales (entrega del PDF).
     resendApiKey: process.env.RESEND_API_KEY || '',
+    // Firma de los avisos de Resend (webhook «inbox.email.received»).
+    resendWebhookSecret: process.env.RESEND_WEBHOOK_SECRET || '',
     // Protege el cron de entrega de preventas (Fase 3).
     cronSecret: process.env.CRON_SECRET || '',
     // Base pública para armar enlaces en los correos.
