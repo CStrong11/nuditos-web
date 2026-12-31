@@ -60,14 +60,11 @@ const ENTREGA_PDF = {
   shippingDestination: PAISES.map(addressCountry => ({ '@type': 'DefinedRegion', addressCountry })),
   deliveryTime: { '@type': 'ShippingDeliveryTime', handlingTime: CERO_DIAS, transitTime: CERO_DIAS },
 }
-// Lo mismo que dice /reembolsos: si cambia allá, cambiarlo aquí.
+// Solo el enlace a la política, que Google acepta en vez del detalle. Con el
+// detalle pide «returnMethod» (correo, tienda o quiosco), y un PDF no se devuelve
+// por ninguno de los tres: se reembolsa y ya.
 const DEVOLUCION = {
   '@type': 'MerchantReturnPolicy',
-  applicableCountry: PAISES,
-  returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-  merchantReturnDays: 5,
-  returnFees: 'https://schema.org/FreeReturn',
-  refundType: 'https://schema.org/FullRefund',
   merchantReturnLink: `${SITIO}/reembolsos#patrones`,
 }
 useSeo(() => {
