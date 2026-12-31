@@ -3,6 +3,8 @@
 
 const REMITENTE = 'NuditosCol <hola@nuditoscol.com>'
 const WEB = 'https://www.nuditoscol.com'
+/// A dónde llegan los avisos internos (mensajes a los buzones y opiniones).
+export const CORREO_AVISOS = 'cristianvabusiness@gmail.com'
 const LOGO = `${WEB}/nuditos-logo.png`
 
 /// Envía un correo HTML. Devuelve true si Resend lo aceptó.
@@ -164,6 +166,30 @@ export function correoAvisoBuzon(opts: { buzon: string; de: string; asunto: stri
         </tr></table>
         ${boton('https://resend.com/inboxes', 'Leer y responder')}
         ${letraChica('Responde desde Resend, no desde este aviso: así a la persona le llega desde tu correo de NuditosCol.')}`,
+    }),
+  }
+}
+
+/// Aviso interno: alguien opinó sobre un patrón, o cambió lo que había opinado.
+/// Nombre y comentario los escribe esa persona: siempre van escapados.
+export function correoAvisoOpinion(opts: { titulo: string; slug: string; nombre: string; estrellas: number; comentario: string | null; cambio: boolean }): { subject: string; html: string } {
+  const titulo = recortarLinea(opts.titulo, 80)
+  const enlace = `${WEB}/tienda-de-patrones/${encodeURIComponent(opts.slug)}#opiniones`
+  return {
+    subject: `${opts.cambio ? 'Cambiaron una opinión' : 'Nueva opinión'}: ${opts.estrellas} de 5 en "${titulo}"`,
+    html: plantilla({
+      titulo: opts.cambio ? 'Cambiaron una opinión' : 'Tienes una opinión nueva',
+      resumen: esc(`${opts.nombre}: ${recortarLinea(opts.comentario ?? 'sin comentario', 120)}`),
+      cuerpo: `${parrafo(`Sobre el patrón <strong>${esc(titulo)}</strong>. ${opts.cambio ? 'Así quedó ahora:' : 'Ya está publicada.'}`)}
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 22px;"><tr>
+          <td style="padding:20px 22px;background-color:#FBE9C9;border-radius:22px;font-size:16px;line-height:1.6;color:#4A443D;word-break:break-word;">
+            <span role="img" aria-label="${opts.estrellas} de 5 estrellas" style="font-size:24px;line-height:1.2;letter-spacing:2px;color:#C47F12;">${'★'.repeat(opts.estrellas)}<span style="color:#DCC79F;">${'★'.repeat(5 - opts.estrellas)}</span></span><br>
+            ${opts.comentario ? esc(opts.comentario).replace(/\n/g, '<br>') : '<em>Solo dejó las estrellas, sin comentario.</em>'}<br>
+            <strong>${esc(opts.nombre)}</strong>
+          </td>
+        </tr></table>
+        ${boton(enlace, 'Verla en la página')}
+        ${letraChica('Si es spam, tiene insultos o muestra datos personales, puedes ocultarla en <a href="https://admin.nuditoscol.com/panel/opiniones" style="color:#A94F6D;">el panel de opiniones</a>.')}`,
     }),
   }
 }

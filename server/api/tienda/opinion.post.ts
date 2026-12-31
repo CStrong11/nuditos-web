@@ -1,9 +1,13 @@
 import { supabaseAdmin } from '../../utils/admin'
+import { CORREO_AVISOS, correoAvisoOpinion, enviarCorreo } from '../../utils/correos'
 import { compraParaOpinar } from '../../utils/opiniones'
 
 // Opinión de quien recibió un patrón. Se entra con el token de su compra.
 // Body: { token, accion: 'ver' | 'guardar' | 'baja', estrellas?, nombre?, comentario? }
 const ENLACE = /https?:|www\.|\b[\w-]+\.(com|net|org|co|io|shop|info|ru|xyz)\b/i
+// Quien corrige varias veces seguidas manda un solo aviso por hora: el cupo
+// diario de Resend es el mismo que entrega los patrones.
+const ENTRE_AVISOS = 60 * 60 * 1000
 
 export default defineEventHandler(async (event) => {
   const b = (await readBody<Record<string, unknown>>(event)) ?? {}
@@ -40,5 +44,14 @@ export default defineEventHandler(async (event) => {
     comentario: comentario || null,
   }, { onConflict: 'compra_id' })
   if (error) throw error
+
+  // Aviso a Cristian. Si el correo falla, la opinión ya quedó guardada.
+  const previa = c.opinion
+  const cambio = !!previa && (previa.estrellas !== estrellas || previa.nombre !== nombre || (previa.comentario ?? '') !== comentario)
+  const reciente = !!c.guardadaEn && Date.now() - Date.parse(c.guardadaEn) < ENTRE_AVISOS
+  if (!previa || (cambio && !reciente)) {
+    const { subject, html } = correoAvisoOpinion({ titulo: c.patron.titulo, slug: c.patron.slug, nombre, estrellas, comentario: comentario || null, cambio })
+    await enviarCorreo({ to: CORREO_AVISOS, subject, html })
+  }
   return { ok: true }
 })

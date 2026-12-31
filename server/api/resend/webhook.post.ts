@@ -1,9 +1,8 @@
-import { correoAvisoBuzon, enviarCorreo } from '../../utils/correos'
+import { CORREO_AVISOS, correoAvisoBuzon, enviarCorreo } from '../../utils/correos'
 import { firmaResendValida } from '../../utils/firmaResend'
 
 // Resend llama aquí cuando entra un mensaje a soporte@ o hola@ (evento
 // «inbox.email.received») y le avisamos a Cristian en su Gmail.
-const AVISAR_A = 'cristianvabusiness@gmail.com'
 // Informes DMARC diarios de Google y otros: llegan a hola@ y no los lee nadie.
 const INFORME_DMARC = /^\s*(\[[^\]]*\]\s*)?report domain:/i
 
@@ -39,7 +38,7 @@ export default defineEventHandler(async (event) => {
   })
   // Si no sale, se responde con error y Resend lo reintenta; la clave evita que
   // un reintento mande el aviso dos veces.
-  if (!await enviarCorreo({ to: AVISAR_A, subject, html, idempotencia: `aviso-${id}` })) {
+  if (!await enviarCorreo({ to: CORREO_AVISOS, subject, html, idempotencia: `aviso-${id}` })) {
     throw createError({ statusCode: 502, statusMessage: 'No se pudo enviar el aviso' })
   }
   return { ok: true }

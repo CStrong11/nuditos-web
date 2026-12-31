@@ -34,16 +34,18 @@ export async function compraParaOpinar(db: SupabaseClient, token: unknown) {
   if (e2) throw e2
 
   const { data: opinion, error: e3 } = await db
-    .from('opiniones_patron').select('nombre, estrellas, comentario')
+    .from('opiniones_patron').select('nombre, estrellas, comentario, actualizado_en')
     .eq('compra_id', primera.id).maybeSingle()
   if (e3) throw e3
 
+  const { actualizado_en: guardadaEn = null, ...previa } = (opinion ?? {}) as any
   return {
     compraId: primera.id as string,
     patronId: compra.patron_id as string,
     email: compra.email as string,
     patron: compra.patron as { titulo: string; slug: string; thumbnail_path: string | null },
     puede: compra.estado === 'entregada' && !(await esDelEquipo(db, compra.email)),
-    opinion: opinion as { nombre: string; estrellas: number; comentario: string | null } | null,
+    opinion: opinion ? previa as { nombre: string; estrellas: number; comentario: string | null } : null,
+    guardadaEn: guardadaEn as string | null,
   }
 }
